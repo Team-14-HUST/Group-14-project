@@ -31,3 +31,7 @@ SOICT_DATN_Research_VIE_Template.zip
 
 # OS files
 .DS_Store
+
+# Local project knowledge base (never push to remote)
+/knowledge-base/
+/.agents/skills/project-knowledge-base/
