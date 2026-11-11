@@ -6,7 +6,6 @@
 LATEX_DIR := tieu-luan-nhom-14-latex
 MAIN      := DoAn
 ZIP_OUT   := tieu-luan-nhom-14-overleaf.zip
-REPO      ?= https://doanduccuong@github.com/doanduccuong/Group-14-project.git
 
 # Tự động nối thêm /Library/TeX/texbin trên macOS nếu chưa có trong PATH
 export PATH := /Library/TeX/texbin:$(PATH)
@@ -18,7 +17,7 @@ REQUIRED_STYS := vietnam.sty scrextend.sty subfiles.sty titletoc.sty \
                  glossaries.sty glossary-superragged.sty biblatex.sty \
                  ieee.bbx algorithm2e.sty appendix.sty xurl.sty hypcap.sty
 
-.PHONY: help setup check build clean zip docker-build push
+.PHONY: help setup check build clean zip docker-build
 
 all: build
 
@@ -30,7 +29,6 @@ help:
 	@echo "  make clean         - Xoá toàn bộ file tạm (.aux, .bbl, .log, .toc, .out...)"
 	@echo "  make zip           - Đóng gói file sạch $(ZIP_OUT) để upload lên Overleaf"
 	@echo "  make docker-build  - Biên dịch PDF bằng Docker (không cần cài LaTeX lên máy)"
-	@echo "  make push REPO=... - Commit toàn bộ thay đổi mới nhất và đẩy lên GitHub repo chỉ định"
 
 setup:
 	@bash scripts/setup-latex.sh
@@ -90,13 +88,3 @@ docker-build:
 	docker run --rm -v "$(CURDIR)/$(LATEX_DIR):/workdir" -w /workdir texlive/texlive:latest \
 		sh -c "pdflatex -interaction=nonstopmode DoAn.tex && bibtex DoAn && pdflatex -interaction=nonstopmode DoAn.tex && pdflatex -interaction=nonstopmode DoAn.tex"
 	@echo "[HOÀN TẤT] Đã xuất PDF qua Docker tại: $(LATEX_DIR)/$(MAIN).pdf"
-
-push:
-	git config user.name "doanduccuong"
-	git config user.email "cuong12c12000@gmail.com"
-	git config commit.gpgsign false
-	git add -A
-	git diff --cached --quiet || git commit -m "Add LaTeX setup automation (Makefile, scripts, VS Code config)"
-	git remote set-url origin "$(REPO)" 2>/dev/null || git remote add origin "$(REPO)"
-	git branch -M main
-	git push -u origin main
