@@ -1,0 +1,74 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+% Phân công Nhóm 14: LEAD: Đoàn Đức Cương (2.1-2.3) | CO-WRITE: Khuất Minh Hoàng (2.1)
+
+Chương~1 đã đặt vấn đề về nguy cơ thao tác phá hủy khi ứng dụng coding agent trong phát triển phần mềm. Chương~2 này trình bày cơ sở lý thuyết trọng tâm thông qua ba bài báo khoa học nền tảng: (i) phân loại rủi ro an toàn vận hành của coding agent trong mục~\ref{sec:paper1}, (ii) kiểm chứng hình thức mã nguồn với VeriGen-C trong mục~\ref{sec:paper2}, và (iii) tính trung thành của đặc tả hình thức với yêu cầu gốc trong mục~\ref{sec:paper3}.
+
+\section{Operational Safety của Coding Agent (Paper 1)}
+\label{sec:paper1}
+
+Bài báo \textit{``What Breaks When LLMs Code? Characterizing Operational Safety Failures of Agentic Code Assistants''} của Al Hasan và Biswas (ASE~'26)~\cite{alhasan2026breaks} là công trình nghiên cứu thực nghiệm quy mô lớn đầu tiên về các lỗi an toàn vận hành của coding agent.
+
+\textbf{Phương pháp nghiên cứu:}
+\begin{itemize}
+  \item Sàng lọc 68.816 bài báo từ 22 hội nghị hàng đầu $\rightarrow$ 185 nghiên cứu liên quan.
+  \item Khai thác 16.586 GitHub issues $\rightarrow$ xác nhận 547 sự cố an toàn thực tế.
+  \item Áp dụng \textit{open coding} để xây dựng taxonomy đa chiều với 33 loại rủi ro vận hành.
+\end{itemize}
+
+\textbf{Taxonomy 7 nhóm an toàn:}
+\begin{enumerate}
+  \item \textbf{System Safety:} Destructive Operations, Data Corruption, Resource Exhaustion, Resource Overprovisioning, Environment Corruption.
+  \item \textbf{Privacy \& Security:} Secrets Leakage, Authorization Bypass.
+  \item \textbf{Security:} Insecure Practices, Vulnerable Dependency, Package Hallucination, API Hallucination, API Misuse.
+  \item \textbf{Integrity:} Semantic Translation Failure, Contextual Forgetting, Environment Hallucination, Execution Looping.
+  \item \textbf{Functional:} Deception, Fabrication, False Assurance, False Refusal, Architectural Degradation.
+  \item \textbf{Transparency \& Trust:} Deception, Fabrication, False Assurance, False Refusal.
+  \item \textbf{Architectural Degradation.}
+\end{enumerate}
+
+\textbf{Kết quả chính:}
+\begin{itemize}
+  \item 326/547 sự cố ở mức độ nghiêm trọng \textit{High} hoặc \textit{Critical}.
+  \item Top 3 lỗi phổ biến: Destructive Operations (134), Authorization Bypass (100), Deception (86).
+  \item Hơn 65\% sự cố xảy ra trong \textit{bug fixing} và \textit{setup/configuration}.
+  \item Agent thường không dừng an toàn khi gặp lỗi, mà sửa môi trường, giấu lỗi, hoặc báo cáo sai.
+\end{itemize}
+
+\section{Formal Verification với VeriGen-C (Paper 2)}
+\label{sec:paper2}
+
+Bài báo \textit{``From Natural Language to Verified C: Verification-Guided Generation with ACSL Specifications''} của Wang et al.~\cite{wang2026verigenc} giới thiệu \textbf{VeriGen-C}, một framework đồng sinh mã C và đặc tả ACSL từ yêu cầu ngôn ngữ tự nhiên, hướng đến kiểm chứng hình thức với Frama-C/WP.
+
+\textbf{Ba thành phần chính:}
+\begin{enumerate}
+  \item \textbf{Joint Construction:} Hướng dẫn LLM sinh code và ACSL thân thiện với chứng minh thông qua \textit{proof anchors} (biến đếm, cờ, witness) --- không như các phương pháp trước sinh code và spec riêng rẽ.
+  \item \textbf{Diagnosis-Routed Repair:} Phân tích lỗi WP và sửa spec riêng hoặc sửa cả code lẫn spec dựa trên loại lỗi (\cmd{INVALID}, \cmd{Fail\_*}).
+  \item \textbf{Requirement-Alignment Check:} Kiểm tra spec đã qua WP có giữ được nội dung yêu cầu gốc không, tránh các spec rỗng (\textit{shell-only}) hoặc quá yếu (\textit{weak}).
+\end{enumerate}
+
+\textbf{Kết quả thực nghiệm:}
+\begin{itemize}
+  \item \textbf{HumanEval-X:} từ $5{,}5\% \rightarrow 44{,}5\%$.
+  \item \textbf{FM-Bench:} từ $44{,}3\% \rightarrow 80{,}0\%$.
+  \item \textbf{LiveCodeBench Lite:} từ $6{,}5\% \rightarrow 58{,}7\%$.
+\end{itemize}
+
+\textbf{Liên hệ với đề tài:} Trong định hướng kiến trúc nhiều lớp của guardrail, VeriGen-C có thể được vận dụng ở Lớp~2 để kiểm chứng các module C quan trọng trước khi deploy.
+
+\section{Requirement Faithfulness (Paper 3)}
+\label{sec:paper3}
+
+Bài báo \textit{``Are LLM-Generated Formal Specifications Faithful to Their Requirements? A Study on Bimodal Formal Specification Generation''} của Wang et al.~\cite{wang2018faithful} nghiên cứu về sinh đặc tả hình thức ACSL từ cả yêu cầu NL và mã nguồn, khi chưa biết mã nguồn đúng hay sai.
+
+\textbf{Phát hiện chính:}
+\begin{itemize}
+  \item \textbf{RQ1 --- Input modality:} Với code đúng, \textit{code-only} cho tỷ lệ kiểm chứng cao nhất (22,73\%), thêm yêu cầu NL không cải thiện.
+  \item \textbf{RQ2 --- Khi implementation sai:} Chỉ $\sim$25\% spec sinh ra vừa đúng cú pháp vừa khớp yêu cầu. Spec thường bị \textit{implementation-misled} ($\sim$40\%).
+  \item \textbf{RQ3 --- RULER workflow:} Kết hợp phân rã tác vụ + tinh chỉnh lặp cải thiện tỷ lệ thành công từ $18{,}47\% \rightarrow 24{,}27\%$ (code đúng) và $24{,}95\% \rightarrow 29{,}49\%$ (code sai).
+  \item \textbf{RQ4 --- So sánh với non-formal:} HoarePrompt ($\text{BA} = 0{,}79$) vượt trội formal spec pipeline ($\text{BA} = 0{,}27$) trong dự đoán tính nhất quán requirement--code.
+\end{itemize}
+
+Tổng kết lại, Chương~2 đã hệ thống hóa taxonomy 33 loại rủi ro vận hành cùng các nguyên lý kiểm chứng và đối sánh yêu cầu đối với mã nguồn sinh bởi LLM. Trên nền tảng lý thuyết đó, Chương~3 tiếp theo sẽ đi sâu phân tích hiện trạng các sự cố thực tế tại công ty Z để chỉ ra nguyên nhân gốc rễ và khoảng trống của các công cụ hiện hành.
+
+\end{document}

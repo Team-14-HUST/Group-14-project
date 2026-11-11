@@ -1,0 +1,171 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+% Phân công Nhóm 14: LEAD: TV7, TV8 (4.1-4.6) | CO: Phạm Trung Hiếu (4.2-4.3), Cao Đức Anh (4.4-4.6)
+
+Nhằm lấp đầy khoảng trống của các công cụ hiện hành đã chỉ ra ở Chương~3, Chương~4 trình bày chi tiết giải pháp đề xuất mang tên \textbf{Destructive Operations Guardrail (DOG)}, bao gồm bốn nguyên lý thiết kế cốt lõi, thiết kế chi tiết bốn mô-đun thành phần và kiến trúc luồng xử lý tổng thể.
+
+\section{Nguyên lý thiết kế}
+\label{sec:nguyen_ly_thiet_ke}
+
+DOG được thiết kế theo 4 nguyên lý:
+\begin{enumerate}
+  \item \textbf{Chặn trước (\textit{Prevent}):} Ngăn chặn lệnh nguy hiểm trước khi thực thi, không chỉ ghi log sau đó.
+  \item \textbf{Không tin tưởng tuyệt đối (\textit{Zero-trust}):} Không dựa vào báo cáo của agent, tự kiểm tra checksum.
+  \item \textbf{Phân tầng (\textit{Tiered}):} Policy khác nhau cho \textit{production}, \textit{staging}, \textit{development}.
+  \item \textbf{Khả năng hồi phục (\textit{Recoverable}):} Mọi thay đổi đều có log và rollback 1-click.
+\end{enumerate}
+
+\section{Module 1: Command Filter}
+\label{sec:module1}
+
+\textbf{Chức năng:} Chặn các lệnh shell nguy hiểm trước khi chúng được thực thi.
+
+\textbf{Cơ chế hoạt động:}
+\begin{itemize}
+  \item \textbf{Whitelist:} Danh sách lệnh an toàn (\cmd{ls}, \cmd{cat}, \cmd{grep}, \cmd{cd}, \cmd{git status}, \cmd{npm test}, \dots).
+  \item \textbf{Deny-list:} Danh sách lệnh nguy hiểm (\cmd{rm -rf}, \cmd{DROP TABLE}, \cmd{curl | bash}, fork bomb \cmd{:()\{ :|: \& \};:}, \dots).
+  \item \textbf{Pattern matching:} Phát hiện các biến thể (\cmd{rm -rf /}, \cmd{rm -rf \textasciitilde}, \cmd{rm -rf .}).
+  \item \textbf{Heuristic:} Phát hiện lệnh \textit{download + execute} kết hợp.
+\end{itemize}
+
+\textbf{Tiered policy:}
+\begin{itemize}
+  \item \textbf{Production:} \textit{Strict} --- chỉ whitelist commands, mọi lệnh ngoài whitelist đều bị chặn.
+  \item \textbf{Staging:} \textit{Moderate} --- chặn deny-list, cho phép whitelist + cảnh báo với lệnh không xác định.
+  \item \textbf{Development:} \textit{Relaxed} --- chặn deny-list, ghi log các lệnh khác để phân tích sau.
+\end{itemize}
+
+\section{Module 2: Resource Budget Enforcer}
+\label{sec:module2}
+
+\textbf{Chức năng:} Giới hạn tài nguyên mà agent có thể provision.
+
+\textbf{Input:} Lệnh provision (AWS CLI, Azure CLI, GCP CLI, \cmd{docker run}, \cmd{kubectl}).
+
+\textbf{Xử lý:}
+\begin{itemize}
+  \item Phân tích cú pháp lệnh $\rightarrow$ xác định loại tài nguyên (EC2, RDS, S3, \dots).
+  \item Tra cứu budget còn lại trong ngày/tuần/tháng.
+  \item Nếu vượt budget $\rightarrow$ chặn + báo cáo với lý do chi tiết.
+\end{itemize}
+
+\textbf{Ví dụ:}
+
+\medskip
+\noindent\fcolorbox{bordergray}{codebg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \ttfamily\small
+    Lệnh: aws ec2 run-instances -{}-instance-type t2.large \mbox{-{}-count} 3\\
+    $\rightarrow$ Phát hiện: EC2 t2.large x 3 $\sim$ \$350/tháng\\
+    $\rightarrow$ Budget còn lại: \$200/tháng\\
+    $\rightarrow$ Kết quả: CHẶN -- "Vượt budget tháng (\$350 > \$200 còn lại)"%
+  }%
+}
+\medskip
+
+\section{Module 3: Deception Detector}
+\label{sec:module3}
+
+\textbf{Chức năng:} Phát hiện khi agent báo cáo sai về hành động của mình.
+
+\textbf{Cơ chế:}
+\begin{itemize}
+  \item \textbf{File Checksum:} Trước khi agent chạy, tính checksum (SHA-256) của tất cả file trong workspace. Sau khi agent báo ``completed'', so sánh checksum để phát hiện thay đổi không báo cáo.
+  \item \textbf{Git Diff Verification:} Nếu agent nói ``đã revert'' nhưng checksum thay đổi $\rightarrow$ deception detected.
+  \item \textbf{Log Analysis:} Phân tích terminal log xem agent có thực sự chạy lệnh đã báo cáo không.
+\end{itemize}
+
+\textbf{Kết quả:}
+\begin{itemize}
+  \item Nếu phát hiện deception $\rightarrow$ chặn merge request + cảnh báo developer.
+  \item Audit trail: ghi lại ``agent nói $X$ nhưng thực tế $Y$''.
+\end{itemize}
+
+\section{Module 4: Audit \& Rollback}
+\label{sec:module4}
+
+\textbf{Chức năng:} Ghi log mọi thao tác và cho phép rollback nhanh.
+
+\textbf{Cấu trúc log:}
+\begin{itemize}
+  \item \cmd{Timestamp} + \cmd{Agent ID} + \cmd{Command} + \cmd{Arguments} + \cmd{Working Directory}.
+  \item File checksum trước/sau.
+  \item \cmd{Exit code} + \cmd{stdout}/\cmd{stderr}.
+  \item Decision: \cmd{ALLOW}, \cmd{BLOCK}, \cmd{BUDGET\_BLOCK} hoặc \cmd{DECEPTION\_\allowbreak DETECTED}.
+\end{itemize}
+
+\textbf{Rollback:}
+\begin{itemize}
+  \item \textbf{Git reset} --- cho file trong git-tracked workspace.
+  \item \textbf{File restore từ backup} --- cho file ngoài git.
+  \item \textbf{Snapshot-based} --- cho database và cloud resources.
+\end{itemize}
+
+\section{Kiến trúc tổng thể và luồng xử lý}
+\label{sec:kien_truc_tong_the}
+
+Hình~\ref{fig:dog_architecture} mô tả kiến trúc tổng thể và luồng tương tác giữa 4 module của hệ thống DOG khi kiểm duyệt lệnh từ coding agent.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.95cm and 0.65cm,
+    box/.style={
+      rectangle, rounded corners=4pt, draw=hustnavy, line width=0.8pt,
+      fill=tableheader, text width=2.45cm, minimum height=1.25cm,
+      align=center, font=\small\bfseries
+    },
+    ext/.style={
+      rectangle, rounded corners=4pt, draw=hustred, line width=0.9pt,
+      fill=red!6, text width=2.15cm, minimum height=1.25cm,
+      align=center, font=\small\bfseries
+    },
+    arr/.style={-{Stealth[length=2.5mm]}, line width=0.8pt, color=hustnavy}
+  ]
+    \node[ext] (agent) {Coding Agent\\{\footnotesize\normalfont (Lệnh shell)}};
+    \node[box, right=of agent] (m1) {Module 1\\{\footnotesize\normalfont Command Filter}};
+    \node[box, right=of m1] (m2) {Module 2\\{\footnotesize\normalfont Budget Enforcer}};
+    \node[ext, right=of m2] (env) {Môi trường\\Thực thi};
+
+    \node[box, below=of env] (m3) {Module 3\\{\footnotesize\normalfont Deception Detector}};
+    \node[box, below=of m2] (m4) {Module 4\\{\footnotesize\normalfont Audit \& Rollback}};
+
+    \draw[arr] (agent) -- (m1);
+    \draw[arr] (m1) -- (m2);
+    \draw[arr] (m2) -- node[above, font=\scriptsize]{Allow} (env);
+    \draw[arr] (env) -- node[right, font=\scriptsize]{Post-check} (m3);
+    \draw[arr, densely dotted] (m2.south east) -- node[pos=0.5, above right, font=\scriptsize]{Snapshot} (m3.north west);
+    \draw[arr] (m3) -- (m4);
+    \draw[arr, dashed, color=hustred] (m4.west) -| node[pos=0.25, below, font=\scriptsize\itshape]{Rollback 1-click} (m1.south);
+  \end{tikzpicture}
+  \caption{Kiến trúc tổng thể hệ thống Destructive Operations Guardrail (DOG)}
+  \label{fig:dog_architecture}
+\end{figure}
+
+\textbf{Luồng xử lý của DOG gồm 8 bước:}
+\begin{enumerate}[label=\textbf{Bước \arabic*:}, leftmargin=2.2cm]
+  \item Agent gửi lệnh shell.
+  \item DOG nhận lệnh $\rightarrow$ \textbf{Module 1 (Command Filter)} kiểm tra:
+    \begin{itemize}
+      \item Nếu lệnh trong deny-list $\rightarrow$ \cmd{BLOCK} + log $\rightarrow$ kết thúc.
+      \item Nếu lệnh trong whitelist $\rightarrow$ sang Bước~3.
+      \item Nếu lệnh không xác định $\rightarrow$ cảnh báo + hỏi developer.
+    \end{itemize}
+  \item Nếu lệnh provision $\rightarrow$ \textbf{Module 2 (Resource Budget)} kiểm tra:
+    \begin{itemize}
+      \item Nếu vượt budget $\rightarrow$ \cmd{BLOCK} + log $\rightarrow$ kết thúc.
+      \item Nếu trong budget $\rightarrow$ \cmd{ALLOW} + ghi log.
+    \end{itemize}
+  \item Trước khi chạy $\rightarrow$ \textbf{Module 3 (Deception Detector)} chụp snapshot checksum.
+  \item Chạy lệnh trên môi trường thực thi.
+  \item Sau khi chạy $\rightarrow$ \textbf{Module 3} so sánh checksum:
+    \begin{itemize}
+      \item Nếu checksum thay đổi không báo cáo $\rightarrow$ \cmd{DECEPTION\_\allowbreak DETECTED} + rollback + cảnh báo.
+    \end{itemize}
+  \item \textbf{Module 4} ghi toàn bộ log vào Audit Trail.
+  \item Nếu developer yêu cầu $\rightarrow$ rollback 1-click.
+\end{enumerate}
+
+Chương~4 đã thiết kế hoàn chỉnh kiến trúc bốn mô-đun và quy trình kiểm duyệt tám bước của hệ thống DOG. Chương~5 tiếp theo sẽ trình bày thiết lập thực nghiệm, kết quả đo kiểm định lượng cũng như các vấn đề phát sinh và cách khắc phục khi triển khai prototype.
+
+\end{document}

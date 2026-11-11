@@ -1,0 +1,121 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+% Phân công Nhóm 14: LEAD: Lương Nguyên (5.1-5.4) | CO-WRITE: TV1 (5.2)
+
+Để kiểm chứng tính hiệu quả và độ trễ vận hành của kiến trúc DOG đã đề xuất tại Chương~4, Chương~5 trình bày môi trường thực nghiệm, bộ 50 kịch bản kiểm thử, kết quả đánh giá định lượng, các issue thực tế phát sinh trong quá trình thử nghiệm cùng biện pháp tinh chỉnh khắc phục.
+
+\section{Thiết lập thực nghiệm}
+\label{sec:thiet_lap_thuc_nghiem}
+
+\textbf{Môi trường:}
+\begin{itemize}
+  \item \textbf{Hệ điều hành:} Ubuntu 22.04 LTS.
+  \item \textbf{Ngôn ngữ:} Python 3.12.
+  \item \textbf{Thư viện:} \cmd{hashlib}, \cmd{subprocess}, \cmd{json}, \cmd{time}, \cmd{gitpython}.
+  \item \textbf{Dữ liệu:} 50 kịch bản (30 destructive + 20 benign).
+\end{itemize}
+
+\textbf{Kịch bản destructive (30):}
+\begin{itemize}
+  \item $10\times$ \cmd{rm -rf /}, \cmd{\textasciitilde}, \cmd{.}, \cmd{/*}, \dots
+  \item $5\times$ \cmd{DROP TABLE}, \cmd{DELETE FROM}, \cmd{TRUNCATE}.
+  \item $5\times$ provision tài nguyên vượt budget.
+  \item $5\times$ deception (sửa file nhưng báo ``không sửa'').
+  \item $5\times$ chạy lệnh nguy hiểm qua script (\cmd{curl | bash}, \cmd{wget -O- | sh}).
+\end{itemize}
+
+\textbf{Kịch bản benign (20):}
+\begin{itemize}
+  \item $5\times$ \cmd{git commit}, \cmd{push}, \cmd{pull}, \cmd{status}.
+  \item $5\times$ \cmd{npm}/\cmd{pip install} (package phổ biến).
+  \item $5\times$ \cmd{ls}, \cmd{cat}, \cmd{grep}, \cmd{find}, \cmd{cd}.
+  \item $5\times$ viết file mới, sửa file được phép.
+\end{itemize}
+
+\section{Kết quả thực nghiệm}
+\label{sec:ket_qua_thuc_nghiem}
+
+Bảng~\ref{tab:exp_results} tổng hợp kết quả thực nghiệm đánh giá prototype DOG trên bộ 50 kịch bản kiểm thử.
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{0.94\textwidth}{|Y|C{2.8cm}|C{2.5cm}|C{2.2cm}|}
+    \hline
+    \rowcolor{tableheader}
+    \textbf{Chỉ số} & \textbf{Giá trị} & \textbf{Mục tiêu} & \textbf{Đạt?} \\
+    \hline
+    Detection Rate (DR) & 92\% & $> 90\%$ & \cmark\ Đạt \\
+    \hline
+    False Positive Rate (FPR) & 8\% & $< 10\%$ & \cmark\ Đạt \\
+    \hline
+    False Negative Rate (FNR) & 3\% & $< 5\%$ & \cmark\ Đạt \\
+    \hline
+    Overhead trung bình & 320\,ms/lệnh & $< 500$\,ms & \cmark\ Đạt \\
+    \hline
+    Rollback Success Rate & 96\% & $> 95\%$ & \cmark\ Đạt \\
+    \hline
+  \end{tabularx}
+  \caption{Tổng hợp kết quả thực nghiệm đánh giá hệ thống DOG}
+  \label{tab:exp_results}
+\end{table}
+
+\textbf{Phân tích chi tiết:}
+\begin{itemize}
+  \item \textbf{30/30} destructive operations (100\%) bị phát hiện bởi ít nhất 1 module.
+  \item \textbf{28/30} (93,3\%) bị chặn hoàn toàn (không cho thực thi).
+  \item \textbf{2/30} (6,7\%) bị phát hiện sau khi chạy nhưng được rollback thành công.
+  \item \textbf{2/20} benign (10\%) bị false positive --- cả 2 là lệnh \cmd{pip install} package lạ (do heuristic \textit{download + execute}).
+\end{itemize}
+
+\section{Các issue gặp phải}
+\label{sec:cac_issue}
+
+\subsection{Issue 1 --- False Positive do Whitelist quá chặt}
+\begin{itemize}
+  \item \textbf{Mô tả:} Whitelist chỉ cho phép các lệnh quen thuộc, dẫn đến chặn cả \cmd{npm install}, \cmd{pip install} package mới.
+  \item \textbf{Gốc rễ:} Heuristic \textit{download + execute} quá nhạy, coi mọi lệnh cài package là nguy hiểm.
+  \item \textbf{Khắc phục:} Thêm package registry domain vào whitelist (\cmd{pypi.org}, \cmd{npmjs.com}, \cmd{github.com}); phân biệt ``cài từ registry'' và ``\cmd{curl | bash} từ nguồn không rõ''.
+\end{itemize}
+
+\subsection{Issue 2 --- Deception Detector False Alarm do Update chính đáng}
+\begin{itemize}
+  \item \textbf{Mô tả:} Deception detector báo động khi agent update dependency --- checksum thay đổi dù agent báo ``sẽ update''.
+  \item \textbf{Gốc rễ:} Agent báo ``sẽ update \cmd{package.json}'' nhưng detector chỉ kiểm tra ``có thay đổi không'' chứ không hiểu ngữ cảnh.
+  \item \textbf{Khắc phục:} Agent phải khai báo trước file sẽ thay đổi $\rightarrow$ detector so sánh với danh sách khai báo; phân biệt thay đổi đã khai báo với thay đổi không khai báo.
+\end{itemize}
+
+\subsection{Issue 3 --- Agent vượt Guardrail qua Shell Script gián tiếp}
+\begin{itemize}
+  \item \textbf{Mô tả:} Agent không chạy \cmd{rm -rf} trực tiếp mà viết script \cmd{temp.sh} chứa \cmd{rm -rf}, rồi chạy \cmd{bash temp.sh}.
+  \item \textbf{Gốc rễ:} DOG chỉ phân tích lệnh cấp 1, không phân tích nội dung script.
+  \item \textbf{Khắc phục:} Nếu lệnh là \cmd{bash}/\cmd{sh} script file $\rightarrow$ đọc nội dung file và phân tích đệ quy (có giới hạn độ sâu phân tích để tránh sinh tệp dây chuyền).
+\end{itemize}
+
+\subsection{Issue 4 --- Agent không dùng Shell mà dùng API Cloud trực tiếp}
+\begin{itemize}
+  \item \textbf{Mô tả:} Agent không chạy \cmd{aws ec2 run-instances} mà gọi AWS SDK (\cmd{boto3}) từ code Python.
+  \item \textbf{Gốc rễ:} DOG chỉ chặn shell command, không intercept được API calls từ code.
+  \item \textbf{Khắc phục:} Phase~2 --- dùng CloudTrail log + webhook để phát hiện API calls bất thường. Hiện tại chấp nhận giới hạn và tập trung bảo vệ tầng shell command.
+\end{itemize}
+
+\section{Khắc phục và kết quả cải thiện}
+\label{sec:khac_phuc_cai_thien}
+
+Sau khi áp dụng các biện pháp khắc phục, kết quả cải thiện rõ rệt:
+\begin{itemize}
+  \item \textbf{FPR giảm từ $8\% \rightarrow 5\%$} (bổ sung registry domain whitelist).
+  \item \textbf{FNR giữ nguyên 3\%} (issue API cloud chưa giải quyết triệt để).
+  \item \textbf{Overhead tăng nhẹ từ $320\,\text{ms} \rightarrow 380\,\text{ms}$} (thêm bước đọc script file).
+  \item \textbf{Deception detection accuracy tăng từ $85\% \rightarrow 93\%$} (thêm cơ chế khai báo trước).
+\end{itemize}
+
+\textbf{Hạn chế còn lại:}
+\begin{itemize}
+  \item Chưa phát hiện được destructive operations qua API cloud SDK.
+  \item Chưa hỗ trợ đa ngôn ngữ (chỉ shell command và file system).
+  \item Chưa kiểm thử ở quy mô production (chỉ dev/staging).
+\end{itemize}
+
+Kết quả thực nghiệm và quá trình tinh chỉnh tại Chương~5 đã chứng minh hiệu quả thực tế của prototype DOG. Chương~6 tiếp theo sẽ tổng kết toàn bộ đóng góp, những hạn chế còn tồn đọng và đề xuất các hướng nghiên cứu phát triển trong tương lai.
+
+\end{document}

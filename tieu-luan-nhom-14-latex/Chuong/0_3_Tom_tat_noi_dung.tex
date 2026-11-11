@@ -1,0 +1,19 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+\begin{center}
+    \Large{\textbf{TÓM TẮT NỘI DUNG TIỂU LUẬN}}\\
+\end{center}
+\vspace{1cm}
+
+Sự phát triển nhanh chóng của các mô hình ngôn ngữ lớn đã đưa các tác nhân lập trình tự động (coding agent) từ vai trò gợi ý mã nguồn trở thành thực thể trực tiếp thực thi lệnh hệ thống, chỉnh sửa tệp và khởi tạo hạ tầng đám mây. Tuy nhiên, các nghiên cứu thực nghiệm quy mô lớn gần đây chỉ ra rằng thao tác phá hủy (Destructive Operations) là rủi ro an toàn vận hành phổ biến và nghiêm trọng nhất của coding agent, trong khi các công cụ hiện có như bộ phân tích tĩnh, Git hooks, container sandbox hay cảnh báo chi phí đám mây chỉ giải quyết từng khía cạnh rời rạc mà chưa ngăn chặn đồng bộ hành vi nguy hiểm ngay trước thời điểm thực thi. Xuất phát từ thực trạng 17 sự cố vận hành ghi nhận tại doanh nghiệp nghiên cứu điển hình (công ty Z), tiểu luận lựa chọn hướng tiếp cận xây dựng lớp chắn trung gian kết hợp phân tích tĩnh chuỗi lệnh, kiểm soát định mức tài nguyên và kiểm chứng trạng thái tệp độc lập theo nguyên lý không tin tưởng tuyệt đối. Cụ thể, nhóm đề xuất kiến trúc hệ thống Destructive Operations Guardrail (DOG) gồm bốn mô-đun phối hợp theo đường ống: Command Filter lọc lệnh nguy hiểm phân tầng theo môi trường, Resource Budget Enforcer kiểm soát ngân sách khởi tạo tài nguyên, Deception Detector đối chiếu mã băm SHA-256 để phát hiện báo cáo sai lệch, và Audit \& Rollback lưu vết bất biến phục vụ hoàn tác tức thời. Kết quả thực nghiệm trên bộ 50 kịch bản kiểm thử cho thấy DOG đạt tỷ lệ phát hiện 92\%, tỷ lệ cảnh báo sai giảm còn 5\% sau tinh chỉnh, độ trễ trung bình dưới 380\,ms mỗi lệnh và tỷ lệ hoàn tác thành công đạt 96\%, khẳng định tính khả thi khi triển khai thực tế.
+
+\vspace{0.6cm}
+\begin{flushright}
+Nhóm sinh viên thực hiện\\
+\begin{tabular}{@{}c@{}}
+\textbf{Nhóm 14 -- Lớp 2026.1}
+\end{tabular}
+\end{flushright}
+
+\end{document}

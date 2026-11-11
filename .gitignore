@@ -1,0 +1,33 @@
+# LaTeX auxiliary & build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*-blx.bib
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex
+*.synctex.gz
+*.toc
+*.vrb
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+
+# Redundant archives already extracted in workspace
+Detai7.Chapter15-*.zip
+SOICT_DATN_Research_VIE_Template.zip
+
+# OS files
+.DS_Store

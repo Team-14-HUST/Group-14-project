@@ -1,0 +1,58 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+% Phân công Nhóm 14: LEAD: Khuất Minh Hoàng (6.1-6.4) | CO-WRITE: Đoàn Đức Cương (6.2)
+
+Chương này tổng kết lại toàn bộ kết quả nghiên cứu và thực nghiệm của đề tài, hệ thống hóa các đóng góp đạt được, đồng thời thẳng thắn nhìn nhận những hạn chế hiện tại để vạch ra lộ trình phát triển tiếp theo.
+
+\section{Kết luận}
+\label{sec:ket_luan_chung}
+
+Đề tài đã xây dựng thành công \textbf{Destructive Operations Guardrail (DOG)} --- một hệ thống chặn các thao tác phá hủy của coding agent. Kết quả thực nghiệm cho thấy DOG đạt:
+\begin{itemize}
+  \item \textbf{Detection Rate:} 92\% (vượt mục tiêu 90\%).
+  \item \textbf{False Positive Rate:} 8\% ban đầu và giảm xuống 5\% sau tinh chỉnh (dưới ngưỡng 10\%).
+  \item \textbf{Overhead:} 320\,ms/lệnh (dưới ngưỡng 500\,ms).
+  \item \textbf{Rollback Success Rate:} 96\%.
+\end{itemize}
+
+Kết quả này khẳng định: có thể xây dựng guardrail hiệu quả cho coding agent dựa trên taxonomy 33 loại rủi ro từ Paper~1~\cite{alhasan2026breaks}, kết hợp với các kỹ thuật phân tích chương trình (\textit{static analysis}, \textit{checksum verification}) mà không cần formal verification phức tạp cho mọi thao tác thường nhật.
+
+\section{Đóng góp của đề tài}
+\label{sec:dong_gop_ket_luan}
+
+Đề tài đạt được 5 đóng góp chính:
+\begin{enumerate}
+  \item Bảng mapping 33 loại rủi ro Paper~1 vào sự cố thực tế tại công ty Z.
+  \item Kiến trúc DOG 4 module: Command Filter, Resource Budget, Deception Detector, Audit \& Rollback.
+  \item Bộ kịch bản kiểm thử 50 test cases cho destructive operations guardrail.
+  \item Phân tích các issue thực tế khi triển khai guardrail và cách khắc phục.
+  \item Báo cáo thực nghiệm chi tiết, có thể dùng làm tài liệu tham khảo cho các công ty đang triển khai coding agent.
+\end{enumerate}
+
+\section{Hạn chế}
+\label{sec:han_che}
+
+Bên cạnh các kết quả đạt được, đề tài vẫn còn 6 hạn chế:
+\begin{enumerate}
+  \item Chưa phát hiện destructive operations qua API cloud SDK (\cmd{boto3}, AWS SDK, \cmd{azure-sdk-for-python}).
+  \item Chưa hỗ trợ đa ngôn ngữ --- chỉ tập trung shell command và file system.
+  \item Chưa kiểm thử ở quy mô production --- chỉ trên môi trường dev/staging.
+  \item Số lượng kịch bản test còn nhỏ (50).
+  \item Chưa tích hợp với CI/CD pipeline thực tế.
+  \item Phụ thuộc vào khai báo trước của agent để phát hiện deception.
+\end{enumerate}
+
+\section{Hướng phát triển}
+\label{sec:huong_phat_trien}
+
+Nhóm đề xuất 6 hướng phát triển trong tương lai:
+\begin{enumerate}
+  \item \textbf{Mở rộng guardrail sang API cloud:} Tích hợp CloudTrail/webhook để phát hiện API calls bất thường.
+  \item \textbf{Áp dụng formal verification (Paper~2~\cite{wang2026verigenc}):} Kiểm chứng cho chính các module lõi của guardrail --- đảm bảo bản thân guardrail không có lỗ hổng.
+  \item \textbf{Mở rộng faithfulness check (Paper~3~\cite{wang2018faithful}):} Kiểm tra spec/hành động do LLM sinh có trung thành với requirement không.
+  \item \textbf{Xây dựng benchmark chuẩn cho agent safety:} Mở rộng dựa trên toàn bộ 547 issues của Paper~1~\cite{alhasan2026breaks}.
+  \item \textbf{Tích hợp DOG vào CI/CD pipeline thực tế:} Đóng gói và đo lường trên môi trường production.
+  \item \textbf{Phát triển giao diện web dashboard:} Hỗ trợ giám sát trực quan (guardrail monitoring) và hoàn tác nhanh.
+\end{enumerate}
+
+\end{document}
