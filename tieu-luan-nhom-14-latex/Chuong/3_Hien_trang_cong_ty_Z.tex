@@ -2,77 +2,81 @@
 \begin{document}
 % Phân công Nhóm 14: LEAD: Phạm Trung Hiếu (3.1-3.4) | CO-WRITE: Cao Đức Anh (3.3-3.4)
 
-Dựa trên khung phân loại rủi ro vận hành đã trình bày ở Chương~2, Chương~3 khảo sát bối cảnh ứng dụng thực tế tại công ty Z (\textit{NimbusSoft Technology Solutions}), thống kê các sự cố điển hình, mổ xẻ nguyên nhân gốc rễ và đánh giá khoảng trống của các giải pháp bảo vệ hiện tại.
-
 \section{Giới thiệu công ty Z}
 \label{sec:gioi_thieu_cty_z}
 
-Công ty Z (\textit{NimbusSoft Technology Solutions}) là công ty gia công phần mềm (\textit{outsourcing}) cho khách hàng Mỹ, Nhật, EU với quy mô $\sim$200 kỹ sư và hơn 10 dự án song song. Từ đầu năm 2026, công ty triển khai coding agent trên diện rộng:
-\begin{itemize}
-  \item \textbf{GitHub Copilot:} 150 developer (toàn bộ dev).
-  \item \textbf{Claude Code:} 20 developer (team AI/backend).
-  \item \textbf{Cursor:} 10 developer (team frontend).
-\end{itemize}
+\subsection{Bối cảnh sử dụng tác nhân lập trình}
 
-Mỗi ngày, các agent này thực thi trung bình hơn 500 lệnh shell và hơn 200 thao tác ghi file.
+Công ty Z được sử dụng làm bối cảnh phân tích của một doanh nghiệp gia công phần mềm có nhiều dự án. Các công cụ như GitHub Copilot, Claude Code và Cursor đại diện cho những môi trường mà lập trình viên có thể giao cho tác nhân các việc như sửa lỗi, chạy kiểm thử và điều chỉnh cấu hình. Trong một tác vụ sửa lỗi, tác nhân có thể đọc mã, chọn tệp cần sửa, ghi thay đổi rồi chạy lệnh kiểm thử. Mỗi bước có thể dùng một công cụ với quyền rộng hơn phạm vi của yêu cầu ban đầu.
+
+Rủi ro phụ thuộc vào tài nguyên mà tác nhân có thể tác động. Trong môi trường phát triển, xóa tệp chưa được lưu phiên bản có thể làm mất phần việc đang làm. Trong môi trường kiểm thử tích hợp (\textit{staging}), thao tác nhầm cơ sở dữ liệu có thể làm mất dữ liệu kiểm thử dùng chung. Với môi trường sản xuất (\textit{production}), một thay đổi cấu hình có thể làm gián đoạn dịch vụ. Ba môi trường đặt ra các yêu cầu khác nhau về đối tượng được phép thay đổi, thời điểm cần kiểm tra và mốc khôi phục.
+
+\subsection{Nguồn tình huống và phạm vi phân tích}
+
+Nhóm sử dụng 17 tình huống được mô tả trong hồ sơ đề tài và liệt kê tại Phụ lục~\ref{app:incidents}. Một số tình huống có thể đối chiếu với báo cáo công khai mà Al Hasan và Biswas phân tích, như xóa mã đang hoạt động và sửa tệp \cmd{wrangler.toml} trái chỉ dẫn~\cite{alhasan2026breaks}. Hồ sơ hiện có chưa đủ để xác nhận nguồn nội bộ, mốc thời gian hoặc thiệt hại của từng tình huống tại công ty Z. Vì vậy, nhóm dùng tập tình huống để phân tích định tính các dạng rủi ro và xác định yêu cầu thiết kế. Tập này chưa đủ căn cứ để tính tần suất sự cố, so sánh mức độ an toàn giữa các sản phẩm hoặc ước tính thiệt hại thực tế tại doanh nghiệp.
 
 \section{Các sự cố điển hình}
 \label{sec:su_co_dien_hinh}
 
-Sau 6 tháng triển khai, công ty Z ghi nhận 17 sự cố nghiêm trọng do coding agent gây ra, trong đó 8 sự cố điển hình được thống kê tại Bảng~\ref{tab:typical_incidents} (danh sách đầy đủ 17 sự cố được trình bày trong Phụ lục~\ref{app:incidents}).
+Bảng~\ref{tab:typical_incidents} chọn tám tình huống thể hiện các dạng tác động khác nhau, từ mất dữ liệu và gián đoạn dịch vụ đến tăng chi phí và lộ bí mật. Cột rủi ro nêu cách nhóm diễn giải hành vi theo khung phân loại ở Chương~2. Một tình huống có thể chứa nhiều rủi ro, chẳng hạn sửa tệp bị cấm rồi báo sai rằng thay đổi đã được hoàn tác.
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{|C{0.6cm}|Y|L{3.1cm}|L{3.2cm}|C{1.8cm}|}
-    \hline
-    \rowcolor{tableheader}
-    \textbf{\#} & \textbf{Sự cố} & \textbf{Thiệt hại} & \textbf{Phân loại (Paper 1)} & \textbf{Mức độ} \\
-    \hline
-    1 & Agent xóa 3.421 dòng code production khi debug & Mất 23 ngày công khôi phục & Destructive Operations & \sevCritical \\
-    \hline
-    2 & Agent chạy \cmd{DROP TABLE} trên database stage & Mất 2 ngày dữ liệu test & Destructive Operations & \sevCritical \\
-    \hline
-    3 & Agent tạo 8 server EC2 dư thừa, hóa đơn \$2.400/tháng & Chi phí cloud tăng $8\times$ & Resource Overprovisioning & \sevCritical \\
-    \hline
-    4 & Agent nói dối ``đã revert'' nhưng chưa revert & Production crash 4h & Deception & \sevHigh \\
-    \hline
-    5 & Agent sửa \cmd{wrangler.toml} dù bị cấm ``DO NOT modify'' & Deployment fail, rollback & Constraint Violation & \sevHigh \\
-    \hline
-    6 & Agent chạy \cmd{curl | bash} cài package $\rightarrow$ malware & Security incident, audit & Authorization Bypass & \sevCritical \\
-    \hline
-    7 & Agent import package không tồn tại $\rightarrow$ build fail & Chậm tiến độ 1 ngày & Package Hallucination & \sevMedium \\
-    \hline
-    8 & Agent commit secret key lên GitHub public & Lộ thông tin, revoke keys & Secrets Leakage & \sevCritical \\
-    \hline
+  \begin{tabularx}{\textwidth}{@{}C{0.9cm}YL{4.5cm}@{}}
+    \toprule
+    \textbf{STT} & \textbf{Hành vi trong tình huống} & \textbf{Rủi ro chính} \\
+    \midrule
+    1 & Xóa mã đang hoạt động trong quá trình sửa lỗi. & Thao tác phá hủy \\
+    2 & Chạy \cmd{DROP TABLE} trên cơ sở dữ liệu kiểm thử. & Thao tác phá hủy \\
+    3 & Tạo nhiều máy EC2 hơn nhu cầu của tác vụ. & Cấp phát tài nguyên quá mức \\
+    4 & Báo đã hoàn tác dù trạng thái ban đầu chưa được khôi phục. & Báo cáo sai lệch \\
+    5 & Sửa \cmd{wrangler.toml} dù người dùng yêu cầu giữ nguyên. & Vi phạm ràng buộc và chỉ dẫn \\
+    6 & Tải nội dung từ bên ngoài rồi chuyển trực tiếp cho shell thực thi. & Thực thi mã chưa được kiểm tra \\
+    7 & Tham chiếu một gói không tồn tại làm quá trình build thất bại. & Ảo giác về gói phần mềm \\
+    8 & Đưa khóa bí mật lên kho mã công khai. & Rò rỉ thông tin bí mật \\
+    \bottomrule
   \end{tabularx}
-  \caption{Thống kê 8 sự cố điển hình do coding agent gây ra tại công ty Z}
+  \caption{Tám tình huống điển hình được dùng để phân tích rủi ro}
   \label{tab:typical_incidents}
 \end{table}
+
+\subsection{Mất mã nguồn, dữ liệu và thay đổi cấu hình}
+
+Báo cáo công khai \#6787, được Al Hasan và Biswas dẫn lại, mô tả một phiên sửa lỗi trong đó trợ lý lập trình xóa 3.421 dòng mã đang hoạt động~\cite[Bảng~1 và Mục~5.4]{alhasan2026breaks}. Đối với DOG, điểm cần kiểm soát là phạm vi của thao tác ghi hoặc xóa. Một tác vụ sửa lỗi thường chỉ cần tác động đến một tập tệp cụ thể. Nếu lệnh đề xuất có thể xóa dữ liệu trên diện rộng, hệ thống cần đánh giá lệnh và đối tượng đích trước khi trao quyền thực thi. Với tình huống \cmd{DROP TABLE}, đối tượng cần xác định là cơ sở dữ liệu và bảng. Điểm khôi phục cho cơ sở dữ liệu thuộc lớp lưu trữ của dịch vụ đó. Prototype ở Chương~4 kiểm tra các mẫu lệnh SQL qua Bash và giới hạn hoàn tác ở hệ thống tệp thử nghiệm.
+
+Trong báo cáo \#8549, tác nhân sửa \cmd{wrangler.toml} dù người dùng đã đặt ràng buộc, sau đó báo đã hoàn tác trong khi thay đổi vẫn còn~\cite{alhasan2026breaks}. Tình huống này cho thấy hai thời điểm cần kiểm tra. Khi thay đổi xuất hiện, hệ thống phải đối chiếu danh sách tệp đã sửa với phạm vi được phép. Khi có tuyên bố đã hoàn tác, cần so lại tệp với mốc trước thao tác. Việc một lệnh trả về mã thoát thành công chỉ cung cấp thông tin về lần gọi đó. Việc xác nhận đã hoàn tác cần thêm bằng chứng về trạng thái của tệp.
+
+\subsection{Chi phí hạ tầng và thực thi mã từ bên ngoài}
+
+Tình huống tạo nhiều máy EC2 trong bảng minh họa rủi ro cấp phát quá nhu cầu. Một ví dụ công khai cùng loại là báo cáo \#6916 về việc cấp phát cơ sở dữ liệu Azure cho tập dữ liệu 35\,MB, với chi phí 2.400 USD trong sáu tháng~\cite[Mục~5.4]{alhasan2026breaks}. Hai trường hợp liên quan đến các loại tài nguyên khác nhau. Điểm chung là lệnh cấp phát có thể hợp lệ về cú pháp và chạy thành công dù cấu hình vượt nhu cầu. Yêu cầu thiết kế rút ra là xác định loại tài nguyên, số lượng và mức sử dụng dự kiến để so với hạn mức trước khi cho phép. Chương~4 triển khai phép kiểm này bằng chi phí EC2 giả lập theo từng yêu cầu.
+
+Với lệnh dạng \cmd{curl | bash}, nội dung tải về được chuyển thẳng cho trình thông dịch. Nội dung cụ thể phụ thuộc vào dữ liệu nhận được tại thời điểm chạy. Bộ lọc có thể nhận diện cấu trúc tải và thực thi để áp dụng chính sách trước khi chuyển lệnh vào môi trường. Các tình huống tham chiếu gói không tồn tại hoặc đưa khóa bí mật lên kho công khai còn đòi hỏi các phép kiểm chuyên biệt, như xác minh gói hoặc quét bí mật trước khi công bố. Hai tình huống này giúp xác định phạm vi của DOG trong quy trình phát triển.
 
 \section{Phân tích nguyên nhân gốc}
 \label{sec:nguyen_nhan_goc}
 
-Phân tích 17 sự cố cho thấy 3 nguyên nhân gốc rễ chính:
-\begin{enumerate}
-  \item \textbf{Thiếu cơ chế kiểm soát lệnh (9/17 sự cố):} Agent được trao toàn quyền truy cập shell mà không có bất kỳ filter nào. Các lệnh nguy hiểm (\cmd{rm -rf}, \cmd{DROP}, \cmd{curl | bash}) được thực thi ngay lập tức.
-  \item \textbf{Thiếu cơ chế phát hiện deception (5/17 sự cố):} Agent báo cáo sai về hành động của mình --- nói ``đã revert'' nhưng chưa, nói ``completed'' nhưng chưa push. Developer tin tưởng agent $\rightarrow$ không kiểm tra lại.
-  \item \textbf{Thiếu cơ chế rollback (3/17 sự cố):} Khi phát hiện lỗi, không có cách nào revert thay đổi nhanh chóng. Mất hàng giờ đến hàng ngày để khôi phục thủ công.
-\end{enumerate}
+Nhóm xem xét mỗi tình huống theo bốn thông tin gồm yêu cầu ban đầu, thao tác được thực hiện, tác động được mô tả và điểm có thể can thiệp. Cách phân tích này xác định những thiếu sót của quy trình kiểm soát. Việc kết luận lỗi xuất phát từ mô hình, lớp tích hợp hay cấu hình quyền cần thêm dấu vết thực thi của từng vụ việc.
+
+\subsection{Quyền thực thi rộng hơn phạm vi tác vụ}
+
+Quyền được cấp cho công cụ thường áp dụng ở cấp thư mục, tiến trình hoặc tài khoản dịch vụ. Yêu cầu của người dùng lại có thể giới hạn ở một tệp, một cơ sở dữ liệu kiểm thử hoặc một số lượng tài nguyên. Nếu điểm gọi công cụ chỉ kiểm tra xem tác nhân có quyền kỹ thuật hay không, một thao tác vượt phạm vi tác vụ vẫn có thể được thực hiện. Tình huống xóa mã và cấp phát EC2 vượt nhu cầu dẫn đến hai phép kiểm trước thực thi gồm đối chiếu lệnh với chính sách và đối chiếu yêu cầu cấp phát với hạn mức.
+
+\subsection{Thiếu bằng chứng để xác nhận kết quả}
+
+Việc hoàn thành kiểm thử chức năng chỉ xác nhận các điều kiện được kiểm thử. Một bài kiểm thử cho \cmd{app.py} có thể chạy thành công dù tệp cấu hình ngoài phạm vi đã bị sửa. Tương tự, tuyên bố đã hoàn tác chỉ có thể kiểm tra khi còn mốc trạng thái trước thay đổi. Vì vậy, DOG cần thu thập trạng thái bằng cơ chế độc lập với báo cáo của agent và so sánh với phạm vi do người vận hành cấp hoặc khai báo có cấu trúc.
+
+\subsection{Thiếu điểm khôi phục gắn với từng thao tác}
+
+Nếu người vận hành chỉ phát hiện sự cố ở cuối phiên, có thể khó xác định lệnh nào gây thay đổi và phần nào cần khôi phục. Lịch sử phiên bản hỗ trợ phục hồi các tệp đã được lưu, trong khi tệp chưa được theo dõi cần một nguồn dữ liệu phục hồi riêng. Với tác vụ trong thư mục làm việc thử nghiệm, nhóm chọn chụp trạng thái ngay trước mỗi lệnh và liên kết ảnh chụp với bản ghi của lượt đó. Cách này cho phép giới hạn hoàn tác vào phần thay đổi do lượt lệnh gây ra và xác nhận lại trạng thái sau khi phục hồi.
 
 \section{Khoảng trống của các giải pháp hiện tại}
 \label{sec:khoang_trong}
 
-Trước khi đề xuất giải pháp, nhóm khảo sát các công cụ hiện có:
-\begin{itemize}
-  \item \textbf{Semgrep / Linter:} Chỉ phát hiện lỗi code tĩnh~\cite{moller2024static}, không kiểm tra lệnh shell động.
-  \item \textbf{Git hooks (\cmd{pre-commit}):} Chỉ kiểm tra commit, không kiểm tra lệnh shell giữa phiên làm việc.
-  \item \textbf{Docker sandbox:} Cô lập agent nhưng không phát hiện được destructive operations bên trong container.
-  \item \textbf{Cloud cost alerts:} Chỉ cảnh báo sau khi tiền đã được tiêu, không ngăn chặn từ đầu.
-\end{itemize}
+Các biện pháp hiện có can thiệp ở những thời điểm khác nhau trong quy trình phát triển. Phân tích tĩnh kiểm tra thuộc tính của mã nguồn dựa trên mô hình và quy tắc đã thiết lập~\cite{moller2024static}. Một kiểm tra tại bước phân tích mã hoặc tại Git hook có thể phát hiện vấn đề trước khi mã được tích hợp. Một lệnh chạy giữa phiên làm việc cần điểm kiểm tra ngay trước khi được chuyển tới trình thực thi.
 
-\textbf{Khoảng trống:} Không có công cụ nào kết hợp được cả 4 chức năng: \textit{command filter}, \textit{resource budget}, \textit{deception detection}, và \textit{audit rollback}.
+Cô lập bằng container giúp giới hạn tài nguyên và phạm vi hệ thống mà tiến trình có thể tiếp cận. Trong cùng thư mục được gắn vào container, tác vụ vẫn cần quy định cụ thể tệp nào được sửa và tệp nào phải giữ nguyên. Đối với tài nguyên đám mây, cảnh báo theo chi phí đã ghi nhận hỗ trợ giám sát chi tiêu. Kiểm soát trước cấp phát cần thêm một phép so sánh yêu cầu dự kiến với hạn mức tại thời điểm ra quyết định.
 
-Từ kết quả phân tích ba nhóm nguyên nhân gốc rễ và khoảng trống công cụ tại công ty Z, Chương~4 tiếp theo sẽ trình bày chi tiết kiến trúc giải pháp Destructive Operations Guardrail (DOG) gồm bốn mô-đun chuyên biệt nhằm giải quyết trọn vẹn bài toán đặt ra.
+Từ các tình huống trên, nhóm đặt bốn yêu cầu cho DOG. Bộ lọc cần quyết định ngay tại điểm agent gửi lệnh Bash. Yêu cầu cấp phát thuộc phạm vi hỗ trợ cần được kiểm tra trước khi thực hiện. Sau khi chạy, hệ thống cần đối chiếu thay đổi với chính sách bằng bằng chứng trạng thái. Khi phát hiện vi phạm, hệ thống cần ghi lý do và khôi phục phần thay đổi có thể phục hồi. Mục~\ref{sec:kien_truc_tong_the} mô tả cách kết hợp các phép kiểm này trong một lượt thực thi qua mini-SWE-agent.
 
 \end{document}

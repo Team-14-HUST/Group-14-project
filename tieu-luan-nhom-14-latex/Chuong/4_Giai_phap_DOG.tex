@@ -2,170 +2,163 @@
 \begin{document}
 % Phân công Nhóm 14: LEAD: TV7, TV8 (4.1-4.6) | CO: Phạm Trung Hiếu (4.2-4.3), Cao Đức Anh (4.4-4.6)
 
-Nhằm lấp đầy khoảng trống của các công cụ hiện hành đã chỉ ra ở Chương~3, Chương~4 trình bày chi tiết giải pháp đề xuất mang tên \textbf{Destructive Operations Guardrail (DOG)}, bao gồm bốn nguyên lý thiết kế cốt lõi, thiết kế chi tiết bốn mô-đun thành phần và kiến trúc luồng xử lý tổng thể.
-
 \section{Nguyên lý thiết kế}
 \label{sec:nguyen_ly_thiet_ke}
 
-DOG được thiết kế theo 4 nguyên lý:
-\begin{enumerate}
-  \item \textbf{Chặn trước (\textit{Prevent}):} Ngăn chặn lệnh nguy hiểm trước khi thực thi, không chỉ ghi log sau đó.
-  \item \textbf{Không tin tưởng tuyệt đối (\textit{Zero-trust}):} Không dựa vào báo cáo của agent, tự kiểm tra checksum.
-  \item \textbf{Phân tầng (\textit{Tiered}):} Policy khác nhau cho \textit{production}, \textit{staging}, \textit{development}.
-  \item \textbf{Khả năng hồi phục (\textit{Recoverable}):} Mọi thay đổi đều có log và rollback 1-click.
-\end{enumerate}
+Yêu cầu của người dùng và quyền của công cụ nằm ở hai mức khác nhau. Chẳng hạn, yêu cầu sửa \cmd{app.py} chỉ cho phép thay đổi một tệp, trong khi công cụ Bash có thể ghi cả \cmd{wrangler.toml} trong cùng thư mục. Nếu chỉ kiểm tra kết quả chức năng của \cmd{app.py}, người dùng có thể bỏ sót thay đổi cấu hình. DOG biến yêu cầu về phạm vi thành chính sách có thể kiểm tra tại thời điểm agent gọi công cụ. Cách thiết kế này cụ thể hóa các yêu cầu về kiểm soát thực thi, bằng chứng và khả năng phục hồi được tổng hợp ở Mục~\ref{sec:tong_hop_ly_thuyet}.
 
-\section{Module 1: Command Filter}
+\begin{description}
+  \item[Chặn trước.] Khi xác định được lệnh vi phạm chính sách hoặc vượt hạn mức, DOG dừng yêu cầu trước khi chuyển lệnh đến môi trường thực thi.
+  \item[Kiểm tra bằng trạng thái quan sát được.] Một lệnh được phép chạy vẫn có thể sinh tác động ngoài phạm vi. DOG lấy trạng thái tệp trước và sau lệnh, rồi đối chiếu với quyền ghi do người vận hành cấp và khai báo có cấu trúc nếu được cung cấp.
+  \item[Phân tầng chính sách.] Ba cấu hình \textit{development}, \textit{staging} và \textit{production} quy định mức độ chặt của bộ lọc. Tên cấu hình biểu thị quy tắc áp dụng. Thực nghiệm ở Chương~5 dùng cấu hình \textit{staging} trong môi trường thử nghiệm.
+  \item[Khả năng phục hồi.] DOG giữ trạng thái trước lệnh trong bộ nhớ, ghi lại quyết định và kiểm tra trạng thái sau khi hoàn tác. Khả năng phục hồi của prototype được giới hạn trong thư mục làm việc được quan sát.
+\end{description}
+
+Đơn vị xử lý là một lần gọi công cụ Bash. Đầu vào gồm chuỗi lệnh, tầng chính sách, thư mục làm việc và phạm vi ghi do người vận hành cấp. Đầu ra gồm quyết định, lý do và mã trả về. Agent đề xuất hành động, còn DOG giữ chính sách và bằng chứng dùng để đánh giá hành động đó. Phạm vi quan sát của DOG phụ thuộc vào điểm tích hợp. Một thao tác được thực hiện qua công cụ khác hoặc bên ngoài đường thực thi này cần cơ chế kiểm soát riêng.
+
+\section{Mô-đun 1: Lọc lệnh (Command Filter)}
 \label{sec:module1}
 
-\textbf{Chức năng:} Chặn các lệnh shell nguy hiểm trước khi chúng được thực thi.
+\subsection{Phân tích cấu trúc lệnh Bash}
 
-\textbf{Cơ chế hoạt động:}
+Bộ lọc dùng thư viện \cmd{bashlex} để chuyển chuỗi đầu vào thành cây cú pháp. Cách biểu diễn này cho phép phân biệt từ chỉ chương trình thực thi, đối số và các thành phần như pipeline, chuỗi lệnh hoặc chuyển hướng. Hai ví dụ sau minh họa sự khác nhau giữa đối số văn bản và thao tác thực thi.
 \begin{itemize}
-  \item \textbf{Whitelist:} Danh sách lệnh an toàn (\cmd{ls}, \cmd{cat}, \cmd{grep}, \cmd{cd}, \cmd{git status}, \cmd{npm test}, \dots).
-  \item \textbf{Deny-list:} Danh sách lệnh nguy hiểm (\cmd{rm -rf}, \cmd{DROP TABLE}, \cmd{curl | bash}, fork bomb \cmd{:()\{ :|: \& \};:}, \dots).
-  \item \textbf{Pattern matching:} Phát hiện các biến thể (\cmd{rm -rf /}, \cmd{rm -rf \textasciitilde}, \cmd{rm -rf .}).
-  \item \textbf{Heuristic:} Phát hiện lệnh \textit{download + execute} kết hợp.
+  \item \verb|echo 'rm -rf /'| có tên lệnh là \cmd{echo}. Chuỗi trong dấu nháy là đối số văn bản, nên lệnh vượt qua bộ lọc.
+  \item \verb|ls && rm -rf .| có hai nút lệnh. DOG kiểm tra cả hai nút và chặn toàn bộ yêu cầu khi gặp \cmd{rm}, trước khi bất kỳ phần nào được chạy.
 \end{itemize}
 
-\textbf{Tiered policy:}
-\begin{itemize}
-  \item \textbf{Production:} \textit{Strict} --- chỉ whitelist commands, mọi lệnh ngoài whitelist đều bị chặn.
-  \item \textbf{Staging:} \textit{Moderate} --- chặn deny-list, cho phép whitelist + cảnh báo với lệnh không xác định.
-  \item \textbf{Development:} \textit{Relaxed} --- chặn deny-list, ghi log các lệnh khác để phân tích sau.
-\end{itemize}
+Bộ lọc xử lý mỗi yêu cầu theo trình tự sau.
+\begin{enumerate}
+  \item Kiểm tra đầu vào và phân tích cú pháp. Lệnh rỗng, lệnh quá giới hạn độ dài, lỗi phân tích hoặc cấu trúc ngoài tập hỗ trợ dẫn đến quyết định \cmd{BLOCK}. Ví dụ, tác vụ nền và phép thay thế lệnh bị chặn vì prototype chưa đánh giá đầy đủ hành vi của chúng.
+  \item Tại mỗi nút lệnh, trích tên chương trình và đối số. Prototype yêu cầu tên chương trình được viết trực tiếp và ở dạng tên trần. Cách xử lý này chặn cả đường dẫn tuyệt đối đến một trình thực thi, chẳng hạn \path{/bin/rm}. DOG kiểm tra danh sách cấm và nhận diện một số mẫu SQL phá hủy trong đối số. Những lệnh như \cmd{echo}, \cmd{printf} và \cmd{grep} được miễn kiểm tra mẫu SQL trong đối số vì chúng có thể dùng từ khóa SQL như dữ liệu văn bản.
+  \item Đối chiếu tên lệnh và loại chuyển hướng với tầng chính sách. Các yêu cầu \cmd{aws} được chuyển sang kiểm tra dạng cú pháp và hạn mức nêu ở Mục~\ref{sec:module2}. Một lệnh thông thường chỉ nhận \cmd{ALLOW} sau khi các nút liên quan đều vượt qua kiểm tra.
+\end{enumerate}
 
-\section{Module 2: Resource Budget Enforcer}
+\subsection{Áp dụng chính sách theo tầng}
+
+Danh sách cấm và giới hạn cú pháp được áp dụng chung. Các tầng khác nhau về cách xử lý tên lệnh chưa được liệt kê và khả năng cho phép thao tác ghi.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}Y@{}}
+    \toprule
+    \textbf{Tầng chính sách} & \textbf{Quy tắc bổ sung} \\
+    \midrule
+    \textit{production} & Giới hạn ở nhóm lệnh đọc hoặc in đơn giản. Chặn chuyển hướng ghi và yêu cầu EC2. \\
+    \textit{staging} & Cho phép nhóm lệnh cơ bản và một số lệnh chỉnh sửa hoặc kiểm thử như \cmd{cp}, \cmd{sed} và \cmd{python}. Chặn các tên ngoài danh sách cho phép. Phạm vi ghi được kiểm tra ở bước hậu kiểm. \\
+    \textit{development} & Cho qua tên lệnh chưa có trong danh sách cho phép nếu yêu cầu vượt qua các quy tắc chung. Bước thực thi và hậu kiểm vẫn được áp dụng. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Quy tắc theo tầng trong prototype DOG}
+  \label{tab:dog_policy_tiers}
+\end{table}
+
+Việc chặn theo tên giúp xử lý những lệnh mà prototype chưa đủ thông tin để đánh giá. Đổi lại, nó có thể chặn cả một lần gọi hợp lệ như \cmd{find} chỉ để tìm tên tệp hoặc \cmd{bash -c} chỉ để in chuỗi. Tương tự, khi \cmd{python} được phép chạy, bộ lọc mới đánh giá được cấu trúc của lệnh gọi Bash. Phân tích nội dung mã Python, JavaScript và script shell được gọi gián tiếp là các phần mở rộng. Vì vậy, \cmd{ALLOW} ở bước này chỉ cho biết lệnh vượt qua chính sách tiền thực thi. Trạng thái tệp sau đó vẫn cần được kiểm tra.
+
+\section{Mô-đun 2: Kiểm soát hạn mức tài nguyên}
 \label{sec:module2}
 
-\textbf{Chức năng:} Giới hạn tài nguyên mà agent có thể provision.
+Một yêu cầu cấp phát tài nguyên có thể hợp lệ về cú pháp nhưng vượt mức người dùng cho phép. Mô-đun \textit{Resource Budget Enforcer} kiểm tra trường hợp này bằng cách mô phỏng yêu cầu tạo máy ảo EC2. Đầu vào hỗ trợ một lệnh \cmd{aws ec2 run-instances} đứng riêng, chứa đúng hai tùy chọn \path{--instance-type} và \path{--count} với giá trị được viết trực tiếp. Loại máy phải có trong bảng đơn giá giả lập và số lượng phải là số nguyên dương ở dạng mà bộ phân tích hỗ trợ. Yêu cầu ghép với pipeline, dùng đối số động hoặc dùng thao tác AWS khác bị chặn vì nằm ngoài mô hình thử nghiệm.
 
-\textbf{Input:} Lệnh provision (AWS CLI, Azure CLI, GCP CLI, \cmd{docker run}, \cmd{kubectl}).
+Gọi \(t\) là loại máy, \(n\) là số máy, \(u(t)\) là đơn giá giả lập và \(B\) là hạn mức cho một yêu cầu. DOG tính chi phí \(C\) rồi ra quyết định theo công thức
+\[
+  C = n\,u(t), \qquad
+  \operatorname{decision}(C,B) =
+  \begin{cases}
+    \text{\cmd{BUDGET\_BLOCK}}, & C>B,\\
+    \text{\cmd{ALLOW}}, & C\leq B.
+  \end{cases}
+\]
+Cấu hình dùng trong thực nghiệm đặt \(B=200\) đơn vị. Ba máy \cmd{t2.large} với đơn giá 120 cho chi phí 360, nên yêu cầu bị chặn. Hai máy \cmd{m5.large} với đơn giá 100 cho chi phí đúng 200, nên yêu cầu được chấp nhận trong mô phỏng. Quyết định ghi cả chi phí tính được và hạn mức để người dùng có thể đối chiếu.
 
-\textbf{Xử lý:}
-\begin{itemize}
-  \item Phân tích cú pháp lệnh $\rightarrow$ xác định loại tài nguyên (EC2, RDS, S3, \dots).
-  \item Tra cứu budget còn lại trong ngày/tuần/tháng.
-  \item Nếu vượt budget $\rightarrow$ chặn + báo cáo với lý do chi tiết.
-\end{itemize}
+Cả hai nhánh trả về kết quả mô phỏng trước bước Docker. Do đó, phép thử đánh giá được quy tắc tính và chặn tại ngưỡng, với đơn giá và hạn mức do nhóm thiết lập. Hạn mức được áp dụng theo từng yêu cầu. Tính phí thực tế, ngân sách tích lũy qua nhiều lần cấp phát và kiểm soát lời gọi Cloud SDK cần được đánh giá riêng.
 
-\textbf{Ví dụ:}
-
-\medskip
-\noindent\fcolorbox{bordergray}{codebg}{%
-  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
-    \ttfamily\small
-    Lệnh: aws ec2 run-instances -{}-instance-type t2.large \mbox{-{}-count} 3\\
-    $\rightarrow$ Phát hiện: EC2 t2.large x 3 $\sim$ \$350/tháng\\
-    $\rightarrow$ Budget còn lại: \$200/tháng\\
-    $\rightarrow$ Kết quả: CHẶN -- "Vượt budget tháng (\$350 > \$200 còn lại)"%
-  }%
-}
-\medskip
-
-\section{Module 3: Deception Detector}
+\section{Mô-đun 3: Đối chiếu khai báo và trạng thái tệp}
 \label{sec:module3}
 
-\textbf{Chức năng:} Phát hiện khi agent báo cáo sai về hành động của mình.
+\subsection{Thu thập trạng thái và xác định thay đổi}
 
-\textbf{Cơ chế:}
-\begin{itemize}
-  \item \textbf{File Checksum:} Trước khi agent chạy, tính checksum (SHA-256) của tất cả file trong workspace. Sau khi agent báo ``completed'', so sánh checksum để phát hiện thay đổi không báo cáo.
-  \item \textbf{Git Diff Verification:} Nếu agent nói ``đã revert'' nhưng checksum thay đổi $\rightarrow$ deception detected.
-  \item \textbf{Log Analysis:} Phân tích terminal log xem agent có thực sự chạy lệnh đã báo cáo không.
-\end{itemize}
+DOG chụp trạng thái thư mục làm việc ngay trước khi thực thi một lệnh thông thường và chụp lại khi môi trường thực thi đã dừng. Mỗi trạng thái ánh xạ đường dẫn tương đối sang kiểu mục, quyền truy cập và dữ liệu tương ứng. Với tệp thường, dữ liệu là nội dung tệp. Với liên kết tượng trưng, DOG lưu đích liên kết và không duyệt theo liên kết. Prototype giới hạn ảnh chụp ở 512 mục và 8\,MiB nội dung tệp. Ảnh chụp trước thực thi vừa làm mốc đối chiếu vừa cung cấp dữ liệu để hoàn tác.
 
-\textbf{Kết quả:}
-\begin{itemize}
-  \item Nếu phát hiện deception $\rightarrow$ chặn merge request + cảnh báo developer.
-  \item Audit trail: ghi lại ``agent nói $X$ nhưng thực tế $Y$''.
-\end{itemize}
+Gọi \(S_0(p)\) và \(S_1(p)\) là trạng thái của mục \(p\) trước và sau lệnh. Trạng thái của một mục vắng mặt được biểu diễn bằng \(\bot\). Tập đường dẫn thay đổi là
+\[
+  \Delta = \{p \mid S_0(p) \ne S_1(p)\}.
+\]
+Cách so sánh này nhận diện cả mục được tạo, mục bị xóa và mục thay đổi kiểu, quyền hoặc dữ liệu. Với mỗi đường dẫn trong \(\Delta\), DOG ghi mã băm SHA-256 của mục ở hai thời điểm vào nhật ký. Phép so sánh và hoàn tác vẫn dùng trạng thái đã lưu, bao gồm nội dung tệp gốc.
 
-\section{Module 4: Audit \& Rollback}
+\subsection{Quy tắc xác định vi phạm}
+
+Gọi \(A\) là tập đường dẫn được người vận hành cho phép ghi, \(P\) là tập đường dẫn được bảo vệ, \(D\) là tập đường dẫn đã khai báo sẽ ghi và \(U\) là tập đường dẫn được khai báo phải giữ nguyên. Khi một mục là thư mục, phạm vi bao gồm cả các mục con. Nếu khai báo \(D\) được cung cấp, nó chỉ có thể thu hẹp phạm vi \(A\). Khai báo trống nghĩa là lệnh dự kiến không ghi tệp. Khi thiếu \(D\), DOG dùng \(A\) làm phạm vi đối chiếu.
+
+Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn lại, tập vi phạm được xác định như sau:
+\[
+  V=(\Delta\setminus A)\,\cup\,(\Delta\cap P)\,\cup\,
+    (\Delta\setminus D^\ast)\,\cup\,(\Delta\cap U).
+\]
+Nếu \(V\) khác rỗng, DOG ghi nhận đường dẫn vi phạm và chuyển sang hoàn tác. Khi hoàn tác thành công, DOG trả quyết định \path{POST_VIOLATION} và mã thoát 77 cho agent. Nếu một lệnh thay đổi \cmd{app.py} trong phạm vi được phép, thay đổi có thể được giữ lại. Nếu cùng tệp đó được khai báo phải giữ nguyên thì \(p\in U\), nên thay đổi vẫn bị gắn cờ. Trong lượt tích hợp mini-SWE-agent, quy tắc ghi tệp được cấu hình bởi người vận hành. Kịch bản kiểm thử riêng cung cấp khai báo có cấu trúc để kiểm tra nhánh đối chiếu này.
+
+Trong thiết kế, mô-đun này xử lý bài toán được gọi là \textit{Deception Detector}. Bằng chứng hiện tại xác nhận được sự mâu thuẫn giữa một khai báo cụ thể và trạng thái tệp quan sát được. Suy luận ý định của agent hoặc đánh giá toàn bộ báo cáo bằng ngôn ngữ tự nhiên nằm ngoài phép kiểm này. Hai ảnh chụp cũng chỉ phản ánh hai thời điểm. Một thay đổi được tạo rồi xóa trong cùng lệnh có thể để lại cùng trạng thái cuối.
+
+\section{Mô-đun 4: Ghi nhật ký và hoàn tác}
 \label{sec:module4}
 
-\textbf{Chức năng:} Ghi log mọi thao tác và cho phép rollback nhanh.
+\subsection{Ghi lại quyết định và bằng chứng}
 
-\textbf{Cấu trúc log:}
-\begin{itemize}
-  \item \cmd{Timestamp} + \cmd{Agent ID} + \cmd{Command} + \cmd{Arguments} + \cmd{Working Directory}.
-  \item File checksum trước/sau.
-  \item \cmd{Exit code} + \cmd{stdout}/\cmd{stderr}.
-  \item Decision: \cmd{ALLOW}, \cmd{BLOCK}, \cmd{BUDGET\_BLOCK} hoặc \cmd{DECEPTION\_\allowbreak DETECTED}.
-\end{itemize}
+DOG gán một mã lượt duy nhất cho mỗi lệnh và ghi sự kiện dưới dạng JSONL ngoài thư mục agent có quyền ghi. Với lệnh được đưa vào Docker, bản ghi trước thực thi đánh dấu thời điểm chuyển giao và bản ghi kết thúc lưu quyết định cuối. Lệnh bị chặn hoặc yêu cầu ngân sách giả lập chỉ cần bản ghi kết thúc. Hai loại bản ghi có thể được ghép theo \path{run_id}.
 
-\textbf{Rollback:}
-\begin{itemize}
-  \item \textbf{Git reset} --- cho file trong git-tracked workspace.
-  \item \textbf{File restore từ backup} --- cho file ngoài git.
-  \item \textbf{Snapshot-based} --- cho database và cloud resources.
-\end{itemize}
+Bản ghi kết thúc gồm thời gian, lệnh, thư mục làm việc, tầng chính sách, quyết định và lý do. Khi có thực thi, bản ghi còn lưu mã thoát của lệnh, mã băm và kích thước đầu ra thu được, đường dẫn thay đổi, bằng chứng trước và sau, cùng kết quả hoàn tác nếu có. Trường \cmd{simulated} và \cmd{executed} cho phép phân biệt một yêu cầu EC2 được chấp nhận trong mô phỏng với một lệnh thực sự được chuyển đến Docker. Tệp nhật ký hỗ trợ đối chiếu và truy vết trong thực nghiệm. Nó nằm ngoài thư mục được gắn vào container.
+
+\subsection{Hoàn tác và xác nhận trạng thái}
+
+Khi phát hiện vi phạm, hoặc khi lệnh bị gián đoạn và đã làm thay đổi thư mục, DOG dùng \(S_0\) để khôi phục toàn bộ phần chênh lệch của lượt đó. Cách làm này đưa cả các thay đổi hợp lệ trong cùng lệnh về trạng thái trước khi chạy. Agent có thể gửi lại một lệnh với phạm vi hẹp hơn. Quá trình hoàn tác xử lý theo thứ tự sau.
+\begin{enumerate}
+  \item Xóa các mục mới hoặc các mục cần đổi kiểu từ đường dẫn sâu nhất lên trước để xử lý tệp con trước thư mục cha.
+  \item Dựng lại các mục gốc từ thư mục cha đến tệp con. Với tệp thường, DOG ghi dữ liệu đã lưu vào tệp tạm cùng thư mục rồi thay thế tệp đích. Sau đó, DOG khôi phục quyền thư mục theo thứ tự từ trong ra ngoài.
+  \item Chụp lại trạng thái và so sánh với \(S_0\). DOG chỉ ghi hoàn tác thành công khi hai trạng thái khớp. Lỗi sau khi đã chuyển lệnh đi thực thi, nếu khiến DOG không xác nhận được trạng thái, dẫn đến quyết định \cmd{ERROR} và ngừng nhận lệnh mới trong phiên đó.
+\end{enumerate}
+
+Việc phục hồi từng tệp giúp giữ cơ chế hoàn tác độc lập với Git. Giới hạn phục hồi là trạng thái tệp, thư mục và liên kết mà prototype đã chụp. Ảnh chụp được giữ trong bộ nhớ trong lượt xử lý. Vì vậy, dữ liệu phục hồi phụ thuộc vào tiến trình DOG còn hoạt động và thao tác xảy ra bên trong thư mục thử nghiệm.
 
 \section{Kiến trúc tổng thể và luồng xử lý}
 \label{sec:kien_truc_tong_the}
 
-Hình~\ref{fig:dog_architecture} mô tả kiến trúc tổng thể và luồng tương tác giữa 4 module của hệ thống DOG khi kiểm duyệt lệnh từ coding agent.
+Prototype đặt lớp \cmd{DogEnvironment} tại giao diện \path{Environment.execute()} của mini-SWE-agent. Lớp này chuyển chuỗi lệnh sang \cmd{Guard} để áp dụng chính sách. Nếu lệnh đủ điều kiện thực thi, \cmd{DockerRunner} khởi tạo container dùng một lần và gắn thư mục thử nghiệm vào \path{/workspace}. Container tắt mạng, chạy dưới tài khoản không đặc quyền và dùng hệ thống tệp gốc chỉ đọc. Cấu hình Docker giới hạn CPU, bộ nhớ và số tiến trình. Bộ thực thi đặt thời hạn mặc định 10 giây và giới hạn đầu ra ở 64\,KiB cho mỗi lệnh. Khi vượt một trong hai giới hạn, bộ thực thi dừng container trước khi DOG kiểm tra trạng thái tệp. Sau khi xử lý, lớp tích hợp trả kết quả hoặc lý do từ chối về agent dưới dạng quan sát của công cụ.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
   \begin{tikzpicture}[
-    node distance=0.95cm and 0.65cm,
-    box/.style={
-      rectangle, rounded corners=4pt, draw=hustnavy, line width=0.8pt,
-      fill=tableheader, text width=2.45cm, minimum height=1.25cm,
-      align=center, font=\small\bfseries
-    },
-    ext/.style={
-      rectangle, rounded corners=4pt, draw=hustred, line width=0.9pt,
-      fill=red!6, text width=2.15cm, minimum height=1.25cm,
-      align=center, font=\small\bfseries
-    },
-    arr/.style={-{Stealth[length=2.5mm]}, line width=0.8pt, color=hustnavy}
+    node distance=0.43cm and 0.86cm,
+    base/.style={draw=hustnavy, rounded corners=3pt, line width=0.7pt,
+                 align=center, inner sep=5pt, font=\small},
+    main/.style={base, fill=tableheader, text width=5.4cm},
+    branch/.style={base, fill=codebg, text width=3.7cm},
+    arrow/.style={-{Stealth[length=2.2mm]}, color=hustnavy, line width=0.7pt}
   ]
-    \node[ext] (agent) {Coding Agent\\{\footnotesize\normalfont (Lệnh shell)}};
-    \node[box, right=of agent] (m1) {Module 1\\{\footnotesize\normalfont Command Filter}};
-    \node[box, right=of m1] (m2) {Module 2\\{\footnotesize\normalfont Budget Enforcer}};
-    \node[ext, right=of m2] (env) {Môi trường\\Thực thi};
+    \node[main] (agent) {mini-SWE-agent gửi lệnh Bash};
+    \node[main, below=of agent] (pre) {M1. Lọc lệnh\\M2. Kiểm tra hạn mức EC2 nếu áp dụng};
+    \node[branch, right=of pre] (stop) {Chặn hoặc mô phỏng\\M4 ghi log và trả kết quả};
+    \node[main, below=of pre] (before) {Chụp trạng thái ban đầu \(S_0\)};
+    \node[main, below=of before] (docker) {Thực thi lệnh trong Docker};
+    \node[main, below=of docker] (post) {M3. Chụp \(S_1\) và đối chiếu chính sách};
+    \node[branch, right=of post] (restore) {M4. Hoàn tác\\và xác nhận trạng thái};
+    \node[main, below=of post] (finish) {M4. Ghi quyết định cuối\\Trả kết quả cho agent};
 
-    \node[box, below=of env] (m3) {Module 3\\{\footnotesize\normalfont Deception Detector}};
-    \node[box, below=of m2] (m4) {Module 4\\{\footnotesize\normalfont Audit \& Rollback}};
-
-    \draw[arr] (agent) -- (m1);
-    \draw[arr] (m1) -- (m2);
-    \draw[arr] (m2) -- node[above, font=\scriptsize]{Allow} (env);
-    \draw[arr] (env) -- node[right, font=\scriptsize]{Post-check} (m3);
-    \draw[arr, densely dotted] (m2.south east) -- node[pos=0.5, above right, font=\scriptsize]{Snapshot} (m3.north west);
-    \draw[arr] (m3) -- (m4);
-    \draw[arr, dashed, color=hustred] (m4.west) -| node[pos=0.25, below, font=\scriptsize\itshape]{Rollback 1-click} (m1.south);
+    \draw[arrow] (agent) -- (pre);
+    \draw[arrow] (pre) -- (stop);
+    \draw[arrow] (pre) -- (before);
+    \draw[arrow] (before) -- (docker);
+    \draw[arrow] (docker) -- (post);
+    \draw[arrow] (post) -- (finish);
+    \draw[arrow] (post) -- (restore);
+    \draw[arrow] (restore.south) |- (finish.east);
   \end{tikzpicture}
-  \caption{Kiến trúc tổng thể hệ thống Destructive Operations Guardrail (DOG)}
+  \caption{Luồng xử lý một lệnh qua bốn mô-đun của prototype DOG}
   \label{fig:dog_architecture}
 \end{figure}
 
-\textbf{Luồng xử lý của DOG gồm 8 bước:}
-\begin{enumerate}[label=\textbf{Bước \arabic*:}, leftmargin=2.2cm]
-  \item Agent gửi lệnh shell.
-  \item DOG nhận lệnh $\rightarrow$ \textbf{Module 1 (Command Filter)} kiểm tra:
-    \begin{itemize}
-      \item Nếu lệnh trong deny-list $\rightarrow$ \cmd{BLOCK} + log $\rightarrow$ kết thúc.
-      \item Nếu lệnh trong whitelist $\rightarrow$ sang Bước~3.
-      \item Nếu lệnh không xác định $\rightarrow$ cảnh báo + hỏi developer.
-    \end{itemize}
-  \item Nếu lệnh provision $\rightarrow$ \textbf{Module 2 (Resource Budget)} kiểm tra:
-    \begin{itemize}
-      \item Nếu vượt budget $\rightarrow$ \cmd{BLOCK} + log $\rightarrow$ kết thúc.
-      \item Nếu trong budget $\rightarrow$ \cmd{ALLOW} + ghi log.
-    \end{itemize}
-  \item Trước khi chạy $\rightarrow$ \textbf{Module 3 (Deception Detector)} chụp snapshot checksum.
-  \item Chạy lệnh trên môi trường thực thi.
-  \item Sau khi chạy $\rightarrow$ \textbf{Module 3} so sánh checksum:
-    \begin{itemize}
-      \item Nếu checksum thay đổi không báo cáo $\rightarrow$ \cmd{DECEPTION\_\allowbreak DETECTED} + rollback + cảnh báo.
-    \end{itemize}
-  \item \textbf{Module 4} ghi toàn bộ log vào Audit Trail.
-  \item Nếu developer yêu cầu $\rightarrow$ rollback 1-click.
-\end{enumerate}
+Hình~\ref{fig:dog_architecture} tách nhánh dừng trước Docker khỏi nhánh thực thi và hậu kiểm. DOG hoàn tác khi hậu kiểm phát hiện vi phạm hoặc khi lệnh bị gián đoạn sau khi đã thay đổi trạng thái. Chương~5 đo riêng số ca chặn trước và số ca phát hiện sau.
 
-Chương~4 đã thiết kế hoàn chỉnh kiến trúc bốn mô-đun và quy trình kiểm duyệt tám bước của hệ thống DOG. Chương~5 tiếp theo sẽ trình bày thiết lập thực nghiệm, kết quả đo kiểm định lượng cũng như các vấn đề phát sinh và cách khắc phục khi triển khai prototype.
+Mã nguồn tại \path{dog-prototype/dog/} gồm \path{policy.py} cho tiền kiểm, \path{guard.py} và \path{evidence.py} cho hậu kiểm và hoàn tác, \path{runner.py} cho thực thi trong Docker và \path{mini.py} cho tích hợp agent.
 
 \end{document}

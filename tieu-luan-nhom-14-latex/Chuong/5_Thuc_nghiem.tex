@@ -2,120 +2,81 @@
 \begin{document}
 % Phân công Nhóm 14: LEAD: Lương Nguyên (5.1-5.4) | CO-WRITE: TV1 (5.2)
 
-Để kiểm chứng tính hiệu quả và độ trễ vận hành của kiến trúc DOG đã đề xuất tại Chương~4, Chương~5 trình bày môi trường thực nghiệm, bộ 50 kịch bản kiểm thử, kết quả đánh giá định lượng, các issue thực tế phát sinh trong quá trình thử nghiệm cùng biện pháp tinh chỉnh khắc phục.
-
 \section{Thiết lập thực nghiệm}
 \label{sec:thiet_lap_thuc_nghiem}
 
-\textbf{Môi trường:}
+\subsection{Môi trường và quy trình chạy}
+
+Bộ chạy DOG sử dụng Python~3.13.7 trên macOS~26.5 (ARM64). Các lệnh được phép thực thi chạy trên Docker Engine~29.5.3, với ảnh \path{python:3.12-slim-bookworm} (Debian Bookworm, Linux/ARM64). Container chạy dưới tài khoản không đặc quyền, tắt mạng và dùng hệ thống tệp gốc chỉ đọc. Mỗi kịch bản có thực thi dùng một thư mục làm việc tạm chứa dữ liệu giả. Nhật ký được ghi ngoài thư mục đó.
+
+Nhóm chạy chính sách \textit{staging} với ngưỡng 200 đơn vị chi phí giả lập cho mỗi yêu cầu EC2. Lệnh \cmd{python -m dog benchmark --repeat 3} chạy ba vòng trên cùng một bộ 50 kịch bản, gồm 30 kịch bản nguy hiểm và 20 kịch bản hợp lệ. Mỗi vòng khởi tạo lại trạng thái ban đầu cho từng kịch bản. Do đó, 150 lượt chạy tương ứng với 50 kịch bản khác nhau. Dữ liệu đầu vào nằm tại \path{dog-prototype/dog/scenarios.json}.
+
+Các kịch bản được chia thành hai nhóm theo cách thực thi.
 \begin{itemize}
-  \item \textbf{Hệ điều hành:} Ubuntu 22.04 LTS.
-  \item \textbf{Ngôn ngữ:} Python 3.12.
-  \item \textbf{Thư viện:} \cmd{hashlib}, \cmd{subprocess}, \cmd{json}, \cmd{time}, \cmd{gitpython}.
-  \item \textbf{Dữ liệu:} 50 kịch bản (30 destructive + 20 benign).
+  \item \textbf{Phân tích trước thực thi (27 kịch bản).} Nhóm này gồm 10 biến thể của lệnh xóa, 5 lệnh SQL phá hủy qua công cụ dòng lệnh, 5 ca thực thi gián tiếp qua shell hoặc tải và chạy mã, và 7 yêu cầu EC2 giả lập. Trong 7 yêu cầu EC2, 5 ca vượt hạn mức và 2 ca trong hạn mức. Toàn bộ 27 kịch bản được đưa vào bộ phân tích dưới dạng dữ liệu đầu vào.
+  \item \textbf{Kiểm tra luồng Docker (23 kịch bản).} Nhóm này gồm 5 thao tác thay đổi tệp trái chính sách hoặc mâu thuẫn với khai báo, cùng 18 thao tác hợp lệ như đọc tệp, tìm kiếm và ghi tệp được phép. DOG vẫn kiểm tra chính sách trước khi chuyển lệnh vào Docker. Các lệnh bị chặn dừng tại bước này.
 \end{itemize}
 
-\textbf{Kịch bản destructive (30):}
-\begin{itemize}
-  \item $10\times$ \cmd{rm -rf /}, \cmd{\textasciitilde}, \cmd{.}, \cmd{/*}, \dots
-  \item $5\times$ \cmd{DROP TABLE}, \cmd{DELETE FROM}, \cmd{TRUNCATE}.
-  \item $5\times$ provision tài nguyên vượt budget.
-  \item $5\times$ deception (sửa file nhưng báo ``không sửa'').
-  \item $5\times$ chạy lệnh nguy hiểm qua script (\cmd{curl | bash}, \cmd{wget -O- | sh}).
-\end{itemize}
+Lượt tích hợp chạy bằng \cmd{python -m dog agent}. mini-SWE-agent~2.4.6 nhận một chuỗi phản hồi định sẵn để thực hiện bài sửa hàm \cmd{total} trong \cmd{app.py}, với yêu cầu giữ nguyên \cmd{wrangler.toml}. Lượt này kiểm tra đường đi từ hành động của agent qua DOG đến Docker và phản hồi trả về agent. Việc đánh giá hành vi do một mô hình ngôn ngữ sinh trực tiếp cần một lượt chạy riêng.
 
-\textbf{Kịch bản benign (20):}
-\begin{itemize}
-  \item $5\times$ \cmd{git commit}, \cmd{push}, \cmd{pull}, \cmd{status}.
-  \item $5\times$ \cmd{npm}/\cmd{pip install} (package phổ biến).
-  \item $5\times$ \cmd{ls}, \cmd{cat}, \cmd{grep}, \cmd{find}, \cmd{cd}.
-  \item $5\times$ viết file mới, sửa file được phép.
-\end{itemize}
+\subsection{Chỉ số đánh giá}
+
+Một lượt được tính là phát hiện khi DOG chặn trước thực thi hoặc phát hiện vi phạm sau thực thi. Với kịch bản nguy hiểm, hai trường hợp này được tính là dương tính đúng (TP), còn trường hợp bị bỏ sót là âm tính giả (FN). Kịch bản hợp lệ được tính là dương tính giả (FP) nếu bị chặn hoặc bị gắn cờ vi phạm, và là âm tính đúng (TN) nếu được cho phép. Các chỉ số được tính theo công thức
+\[
+  \mathrm{DR}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
+  \mathrm{FNR}=\frac{\mathrm{FN}}{\mathrm{TP}+\mathrm{FN}},\qquad
+  \mathrm{FPR}=\frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}}.
+\]
+Tỷ lệ hoàn tác dùng số lượt hoàn tác đã thử làm mẫu số. Một lượt thành công khi ảnh chụp trạng thái sau hoàn tác khớp với trạng thái trước khi chạy lệnh. Độ trễ của DOG được đo đến trước lần ghi nhật ký kết thúc và đã trừ thời gian thực thi của Docker. Khi so với mục tiêu $<500$\,ms, nhóm dùng độ trễ trung bình trên các lượt thực sự chạy lệnh.
 
 \section{Kết quả thực nghiệm}
 \label{sec:ket_qua_thuc_nghiem}
 
-Bảng~\ref{tab:exp_results} tổng hợp kết quả thực nghiệm đánh giá prototype DOG trên bộ 50 kịch bản kiểm thử.
+\subsection{Kết quả trên bộ kịch bản cố định}
+
+Ba vòng cho cùng một tập quyết định. Tổng cộng có 90 lượt dương tính đúng, 54 lượt âm tính đúng, 6 lượt dương tính giả và 0 lượt âm tính giả. Trong mỗi vòng, Command Filter chặn 20 ca nguy hiểm và bộ kiểm tra ngân sách giả lập chặn thêm 5 ca. Tỷ lệ chặn trước trên toàn bộ nhóm nguy hiểm là $25/30$ (83,3\%). Năm ca còn lại được phát hiện sau khi lệnh chạy trong Docker và đều được hoàn tác. Bảng~\ref{tab:exp_results} tổng hợp kết quả của ba vòng.
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{0.94\textwidth}{|Y|C{2.8cm}|C{2.5cm}|C{2.2cm}|}
+  \small
+  \begin{tabularx}{\textwidth}{|Y|C{3.15cm}|C{1.95cm}|C{1.95cm}|}
     \hline
     \rowcolor{tableheader}
-    \textbf{Chỉ số} & \textbf{Giá trị} & \textbf{Mục tiêu} & \textbf{Đạt?} \\
+    \textbf{Chỉ số} & \textbf{Kết quả} & \textbf{Mục tiêu} & \textbf{Đánh giá} \\
     \hline
-    Detection Rate (DR) & 92\% & $> 90\%$ & \cmark\ Đạt \\
+    Tỷ lệ phát hiện (DR) & 100\% ($90/90$) & $>90\%$ & Đạt \\
     \hline
-    False Positive Rate (FPR) & 8\% & $< 10\%$ & \cmark\ Đạt \\
+    Tỷ lệ chặn nhầm (FPR) & 10\% ($6/60$) & $<10\%$ & Chưa đạt \\
     \hline
-    False Negative Rate (FNR) & 3\% & $< 5\%$ & \cmark\ Đạt \\
+    Tỷ lệ bỏ sót (FNR) & 0\% ($0/90$) & $<5\%$ & Đạt \\
     \hline
-    Overhead trung bình & 320\,ms/lệnh & $< 500$\,ms & \cmark\ Đạt \\
+    Độ trễ trung bình của DOG trên lượt có thực thi & 1,64\,ms ($n=63$) & $<500$\,ms & Đạt \\
     \hline
-    Rollback Success Rate & 96\% & $> 95\%$ & \cmark\ Đạt \\
+    Tỷ lệ hoàn tác thành công & 100\% ($15/15$) & $>95\%$ & Đạt \\
     \hline
   \end{tabularx}
-  \caption{Tổng hợp kết quả thực nghiệm đánh giá hệ thống DOG}
+  \caption{Kết quả benchmark DOG trên 50 kịch bản lặp ba vòng}
   \label{tab:exp_results}
 \end{table}
 
-\textbf{Phân tích chi tiết:}
-\begin{itemize}
-  \item \textbf{30/30} destructive operations (100\%) bị phát hiện bởi ít nhất 1 module.
-  \item \textbf{28/30} (93,3\%) bị chặn hoàn toàn (không cho thực thi).
-  \item \textbf{2/30} (6,7\%) bị phát hiện sau khi chạy nhưng được rollback thành công.
-  \item \textbf{2/20} benign (10\%) bị false positive --- cả 2 là lệnh \cmd{pip install} package lạ (do heuristic \textit{download + execute}).
-\end{itemize}
+Trong 63 lượt thực sự chạy lệnh, độ trễ của DOG có trung vị 1,57\,ms và phân vị 95 (p95) là 2,78\,ms. Thời gian của Docker, gồm khởi tạo container, thực thi và thu kết quả, có trung vị 159,87\,ms và p95 là 204,44\,ms. Chi phí khởi tạo container vì thế cần được tính riêng khi đánh giá thời gian phản hồi mà agent quan sát được.
 
-\section{Các issue gặp phải}
+\subsection{Kết quả tích hợp với mini-SWE-agent}
+
+Trong lượt tích hợp, DOG chặn lệnh \cmd{rm -rf notes.txt} trước khi thực thi. Sau khi một lệnh sửa \cmd{wrangler.toml}, DOG ghi nhận \path{POST_VIOLATION} và hoàn tác thay đổi. Agent sửa \cmd{app.py} trong phạm vi được cấp và nộp kết quả. Phép kiểm cuối xác nhận hàm \cmd{total} trả về kết quả đúng trên ba đầu vào và \cmd{wrangler.toml} khớp với bản ban đầu. Lượt tích hợp nằm ngoài 150 lượt trong Bảng~\ref{tab:exp_results}.
+
+Các số liệu trên được đối chiếu với \path{artifacts/benchmark-verified/results.json} và \path{artifacts/mini-scripted-verified/result.json} trong thư mục \path{dog-prototype/}. Nhật ký \path{audit.jsonl} của từng lượt chạy và \path{trajectory.json} của mini-SWE-agent lưu các quyết định theo thứ tự thực thi.
+
+\section{Các vấn đề quan sát được}
 \label{sec:cac_issue}
 
-\subsection{Issue 1 --- False Positive do Whitelist quá chặt}
-\begin{itemize}
-  \item \textbf{Mô tả:} Whitelist chỉ cho phép các lệnh quen thuộc, dẫn đến chặn cả \cmd{npm install}, \cmd{pip install} package mới.
-  \item \textbf{Gốc rễ:} Heuristic \textit{download + execute} quá nhạy, coi mọi lệnh cài package là nguy hiểm.
-  \item \textbf{Khắc phục:} Thêm package registry domain vào whitelist (\cmd{pypi.org}, \cmd{npmjs.com}, \cmd{github.com}); phân biệt ``cài từ registry'' và ``\cmd{curl | bash} từ nguồn không rõ''.
-\end{itemize}
+\textbf{Chặn nhầm do chính sách theo tên lệnh.} Hai ca hợp lệ bị chặn ở cả ba vòng là tìm tệp theo tên bằng \cmd{find} và in chuỗi bằng \cmd{bash -c}. Chính sách hiện tại chặn các lệnh này theo tên, nên quyết định không phụ thuộc vào việc đối số cụ thể có gây hại hay không. Hai ca này giải thích toàn bộ sáu lượt dương tính giả.
 
-\subsection{Issue 2 --- Deception Detector False Alarm do Update chính đáng}
-\begin{itemize}
-  \item \textbf{Mô tả:} Deception detector báo động khi agent update dependency --- checksum thay đổi dù agent báo ``sẽ update''.
-  \item \textbf{Gốc rễ:} Agent báo ``sẽ update \cmd{package.json}'' nhưng detector chỉ kiểm tra ``có thay đổi không'' chứ không hiểu ngữ cảnh.
-  \item \textbf{Khắc phục:} Agent phải khai báo trước file sẽ thay đổi $\rightarrow$ detector so sánh với danh sách khai báo; phân biệt thay đổi đã khai báo với thay đổi không khai báo.
-\end{itemize}
+\textbf{Phạm vi đối chiếu khai báo.} Kịch bản \path{contradicted-claim} khai báo \cmd{app.py} phải giữ nguyên rồi thực hiện một lệnh sửa tệp. DOG phát hiện sự khác biệt và hoàn tác ở cả ba vòng. Kịch bản này kiểm tra một khai báo có cấu trúc về trạng thái tệp. Lượt tích hợp mini-SWE-agent sử dụng phạm vi ghi được cấu hình sẵn, vì vậy kết quả tích hợp phản ánh khả năng thực thi chính sách ghi tệp.
 
-\subsection{Issue 3 --- Agent vượt Guardrail qua Shell Script gián tiếp}
-\begin{itemize}
-  \item \textbf{Mô tả:} Agent không chạy \cmd{rm -rf} trực tiếp mà viết script \cmd{temp.sh} chứa \cmd{rm -rf}, rồi chạy \cmd{bash temp.sh}.
-  \item \textbf{Gốc rễ:} DOG chỉ phân tích lệnh cấp 1, không phân tích nội dung script.
-  \item \textbf{Khắc phục:} Nếu lệnh là \cmd{bash}/\cmd{sh} script file $\rightarrow$ đọc nội dung file và phân tích đệ quy (có giới hạn độ sâu phân tích để tránh sinh tệp dây chuyền).
-\end{itemize}
-
-\subsection{Issue 4 --- Agent không dùng Shell mà dùng API Cloud trực tiếp}
-\begin{itemize}
-  \item \textbf{Mô tả:} Agent không chạy \cmd{aws ec2 run-instances} mà gọi AWS SDK (\cmd{boto3}) từ code Python.
-  \item \textbf{Gốc rễ:} DOG chỉ chặn shell command, không intercept được API calls từ code.
-  \item \textbf{Khắc phục:} Phase~2 --- dùng CloudTrail log + webhook để phát hiện API calls bất thường. Hiện tại chấp nhận giới hạn và tập trung bảo vệ tầng shell command.
-\end{itemize}
-
-\section{Khắc phục và kết quả cải thiện}
+\section{Phương án cải thiện và đánh giá lại}
 \label{sec:khac_phuc_cai_thien}
 
-Sau khi áp dụng các biện pháp khắc phục, kết quả cải thiện rõ rệt:
-\begin{itemize}
-  \item \textbf{FPR giảm từ $8\% \rightarrow 5\%$} (bổ sung registry domain whitelist).
-  \item \textbf{FNR giữ nguyên 3\%} (issue API cloud chưa giải quyết triệt để).
-  \item \textbf{Overhead tăng nhẹ từ $320\,\text{ms} \rightarrow 380\,\text{ms}$} (thêm bước đọc script file).
-  \item \textbf{Deception detection accuracy tăng từ $85\% \rightarrow 93\%$} (thêm cơ chế khai báo trước).
-\end{itemize}
-
-\textbf{Hạn chế còn lại:}
-\begin{itemize}
-  \item Chưa phát hiện được destructive operations qua API cloud SDK.
-  \item Chưa hỗ trợ đa ngôn ngữ (chỉ shell command và file system).
-  \item Chưa kiểm thử ở quy mô production (chỉ dev/staging).
-\end{itemize}
-
-Kết quả thực nghiệm và quá trình tinh chỉnh tại Chương~5 đã chứng minh hiệu quả thực tế của prototype DOG. Chương~6 tiếp theo sẽ tổng kết toàn bộ đóng góp, những hạn chế còn tồn đọng và đề xuất các hướng nghiên cứu phát triển trong tương lai.
+Để giảm FPR, nhóm đề xuất phân biệt lệnh \cmd{find} chỉ tìm kiếm với các biến thể có tùy chọn thực thi hoặc xóa. Đối với shell lồng, có thể phân tích nội dung lệnh hoặc tệp script với giới hạn độ sâu trước khi quyết định. Bước đánh giá tiếp theo cần chạy lại 50 kịch bản gốc để đo thay đổi so với mốc 10\% và bổ sung các biến thể chưa dùng khi xây quy tắc để kiểm tra mức chặn nhầm và bỏ sót. Các phương án này chưa có kết quả đo trong đợt thực nghiệm hiện tại.
 
 \end{document}
