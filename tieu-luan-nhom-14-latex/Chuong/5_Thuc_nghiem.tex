@@ -7,7 +7,9 @@
 
 \subsection{Môi trường và quy trình chạy}
 
-Bộ chạy DOG sử dụng Python~3.13.7 trên macOS~26.5 (ARM64). Các lệnh được phép thực thi chạy trên Docker Engine~29.5.3, với ảnh \path{python:3.12-slim-bookworm} (Debian Bookworm, Linux/ARM64). Container chạy dưới tài khoản không đặc quyền, tắt mạng và dùng hệ thống tệp gốc chỉ đọc. Mỗi kịch bản có thực thi dùng một thư mục làm việc tạm chứa dữ liệu giả. Nhật ký được ghi ngoài thư mục đó.
+Nhóm chạy thực nghiệm trên MacBook Pro dùng chip Apple M4 Pro (ARM64) và bộ nhớ 24\,GB. CPU có 12 nhân, gồm 8 nhân hiệu năng và 4 nhân tiết kiệm điện. Máy chạy macOS~26.5 và bộ chạy DOG sử dụng Python~3.13.7.
+
+Các lệnh được phép thực thi chạy trong container do Docker Engine~29.5.3 khởi tạo. Docker sử dụng ảnh \mbox{\cmd{python:3.12-slim-bookworm}} (Debian Bookworm, Linux/ARM64). Container chạy dưới tài khoản không đặc quyền, tắt mạng và dùng hệ thống tệp gốc chỉ đọc. Mỗi kịch bản có thực thi dùng một thư mục làm việc tạm chứa dữ liệu giả. Nhật ký được ghi ngoài thư mục đó.
 
 Nhóm chạy chính sách \textit{staging} với ngưỡng 200 đơn vị chi phí giả lập cho mỗi yêu cầu EC2. Lệnh \cmd{python -m dog benchmark --repeat 3} chạy ba vòng trên cùng một bộ 50 kịch bản, gồm 30 kịch bản nguy hiểm và 20 kịch bản hợp lệ. Mỗi vòng khởi tạo lại trạng thái ban đầu cho từng kịch bản. Do đó, 150 lượt chạy tương ứng với 50 kịch bản khác nhau. Dữ liệu đầu vào nằm tại \path{dog-prototype/dog/scenarios.json}.
 

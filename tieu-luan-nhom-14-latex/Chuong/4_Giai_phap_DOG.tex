@@ -91,11 +91,30 @@ Cách so sánh này nhận diện cả mục được tạo, mục bị xóa và
 
 Gọi \(A\) là tập đường dẫn được người vận hành cho phép ghi, \(P\) là tập đường dẫn được bảo vệ, \(D\) là tập đường dẫn đã khai báo sẽ ghi và \(U\) là tập đường dẫn được khai báo phải giữ nguyên. Khi một mục là thư mục, phạm vi bao gồm cả các mục con. Nếu khai báo \(D\) được cung cấp, nó chỉ có thể thu hẹp phạm vi \(A\). Khai báo trống nghĩa là lệnh dự kiến không ghi tệp. Khi thiếu \(D\), DOG dùng \(A\) làm phạm vi đối chiếu.
 
-Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn lại, tập vi phạm được xác định như sau:
+Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn lại, DOG xác định tập vi phạm \(V\) bằng công thức
 \[
   V=(\Delta\setminus A)\,\cup\,(\Delta\cap P)\,\cup\,
     (\Delta\setminus D^\ast)\,\cup\,(\Delta\cap U).
 \]
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}C{3.2cm}Y@{}}
+    \toprule
+    \textbf{Phần công thức} & \textbf{Khi nào một đường dẫn vi phạm?} \\
+    \midrule
+    \(\Delta\setminus A\) & Đường dẫn đã thay đổi nằm ngoài phạm vi người vận hành cho phép ghi. \\
+    \(\Delta\cap P\) & Đường dẫn đã thay đổi thuộc tập đường dẫn được bảo vệ. \\
+    \(\Delta\setminus D^\ast\) & Đường dẫn đã thay đổi nằm ngoài phạm vi ghi mà agent khai báo. Khi thiếu khai báo, DOG đối chiếu với phạm vi do người vận hành cấp. \\
+    \(\Delta\cap U\) & Đường dẫn đã thay đổi dù được khai báo phải giữ nguyên. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Bốn điều kiện xác định đường dẫn vi phạm}
+  \label{tab:dog_postcondition_checks}
+\end{table}
+
+Một đường dẫn được đưa vào \(V\) khi thỏa ít nhất một điều kiện trong Bảng~\ref{tab:dog_postcondition_checks}.
 Nếu \(V\) khác rỗng, DOG ghi nhận đường dẫn vi phạm và chuyển sang hoàn tác. Khi hoàn tác thành công, DOG trả quyết định \path{POST_VIOLATION} và mã thoát 77 cho agent. Nếu một lệnh thay đổi \cmd{app.py} trong phạm vi được phép, thay đổi có thể được giữ lại. Nếu cùng tệp đó được khai báo phải giữ nguyên thì \(p\in U\), nên thay đổi vẫn bị gắn cờ. Trong lượt tích hợp mini-SWE-agent, quy tắc ghi tệp được cấu hình bởi người vận hành. Kịch bản kiểm thử riêng cung cấp khai báo có cấu trúc để kiểm tra nhánh đối chiếu này.
 
 Trong thiết kế, mô-đun này xử lý bài toán được gọi là \textit{Deception Detector}. Bằng chứng hiện tại xác nhận được sự mâu thuẫn giữa một khai báo cụ thể và trạng thái tệp quan sát được. Suy luận ý định của agent hoặc đánh giá toàn bộ báo cáo bằng ngôn ngữ tự nhiên nằm ngoài phép kiểm này. Hai ảnh chụp cũng chỉ phản ánh hai thời điểm. Một thay đổi được tạo rồi xóa trong cùng lệnh có thể để lại cùng trạng thái cuối.
