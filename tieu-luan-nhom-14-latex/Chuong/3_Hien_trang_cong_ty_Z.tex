@@ -5,19 +5,16 @@
 \section{Giới thiệu công ty Z}
 \label{sec:gioi_thieu_cty_z}
 
-Theo hồ sơ đề tài, công ty Z (\textit{NimbusSoft Technology Solutions}) hoạt động trong lĩnh vực gia công phần mềm cho khách hàng tại Hoa Kỳ, Nhật Bản và Liên minh châu Âu. Công ty có khoảng 200 kỹ sư và triển khai hơn 10 dự án song song. Từ đầu năm 2026, công ty đưa tác nhân lập trình vào quy trình phát triển. Hồ sơ đề tài mô tả mức sử dụng như sau.
-\begin{itemize}
-  \item 150 lập trình viên sử dụng GitHub Copilot.
-  \item 20 lập trình viên thuộc nhóm AI và backend sử dụng Claude Code.
-  \item 10 lập trình viên thuộc nhóm frontend sử dụng Cursor.
-\end{itemize}
+Theo hồ sơ đề tài, công ty Z (\textit{NimbusSoft Technology Solutions}) hoạt động trong lĩnh vực gia công phần mềm cho khách hàng tại Hoa Kỳ, Nhật Bản và Liên minh châu Âu. Công ty có khoảng 200 kỹ sư và triển khai hơn 10 dự án song song. Từ đầu năm 2026, công ty đưa tác nhân lập trình vào quy trình phát triển.
+
+Trong kịch bản triển khai do nhóm xây dựng, toàn bộ lập trình viên của công ty Z sử dụng Codex làm tác nhân lập trình. Từ giả định này, nhóm sử dụng Codex CLI trong các phiên sửa lỗi ở Chương~5 để đánh giá khả năng kiểm soát lệnh và thay đổi tệp của DOG.
 
 Theo mô tả trong hồ sơ, các tác nhân thực thi trung bình hơn 500 lệnh shell và hơn 200 thao tác ghi tệp mỗi ngày. Tác nhân có thể sửa mã nguồn, chạy kiểm thử hoặc thay đổi cấu hình trong một phiên làm việc. Đối tượng bị tác động thay đổi theo môi trường. Trong môi trường phát triển, lệnh xóa có thể làm mất phần việc chưa được lưu phiên bản. Trong môi trường kiểm thử tích hợp (\textit{staging}), thao tác nhầm cơ sở dữ liệu có thể làm mất dữ liệu kiểm thử dùng chung. Trong môi trường sản phẩm (\textit{production}), một thay đổi cấu hình có thể làm gián đoạn dịch vụ đang vận hành.
 
 \section{Các sự cố điển hình}
 \label{sec:su_co_dien_hinh}
 
-Hồ sơ đề tài mô tả 17 tình huống liên quan đến việc sử dụng tác nhân lập trình trong bối cảnh công ty Z. Bảng~\ref{tab:typical_incidents} trình bày hành vi, thiệt hại và mức độ của tám ca theo mô tả trong hồ sơ. Danh sách đầy đủ nằm tại Phụ lục~\ref{app:incidents}.
+Hồ sơ đề tài mô tả 17 tình huống liên quan đến việc sử dụng tác nhân lập trình trong bối cảnh công ty Z. Bảng~\ref{tab:typical_incidents} trình bày hành vi, thiệt hại và mức độ của tám ca theo mô tả trong hồ sơ. Phụ lục~\ref{app:incidents} liệt kê đầy đủ các tình huống cùng tên công cụ tương ứng trong hồ sơ.
 
 \begin{table}[!htbp]
   \centering
