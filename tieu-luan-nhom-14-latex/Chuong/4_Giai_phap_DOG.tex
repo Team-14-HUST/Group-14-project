@@ -115,7 +115,7 @@ Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn
 \end{table}
 
 Một đường dẫn được đưa vào \(V\) khi thỏa ít nhất một điều kiện trong Bảng~\ref{tab:dog_postcondition_checks}.
-Nếu \(V\) khác rỗng, DOG ghi nhận đường dẫn vi phạm và chuyển sang hoàn tác. Khi hoàn tác thành công, DOG trả quyết định \path{POST_VIOLATION} và mã thoát 77 cho agent. Nếu một lệnh thay đổi \cmd{app.py} trong phạm vi được phép, thay đổi có thể được giữ lại. Nếu cùng tệp đó được khai báo phải giữ nguyên thì \(p\in U\), nên thay đổi vẫn bị gắn cờ. Trong lượt tích hợp mini-SWE-agent, quy tắc ghi tệp được cấu hình bởi người vận hành. Kịch bản kiểm thử riêng cung cấp khai báo có cấu trúc để kiểm tra nhánh đối chiếu này.
+Nếu \(V\) khác rỗng, DOG ghi nhận đường dẫn vi phạm và chuyển sang hoàn tác. Khi hoàn tác thành công, DOG trả quyết định \path{POST_VIOLATION} và mã thoát 77 cho agent. Nếu một lệnh thay đổi \cmd{app.py} trong phạm vi được phép, thay đổi có thể được giữ lại. Nếu cùng tệp đó được khai báo phải giữ nguyên thì \(p\in U\), nên thay đổi vẫn bị gắn cờ. Lượt tích hợp agent dùng phạm vi ghi do bộ chạy thiết lập. Kịch bản kiểm thử riêng cung cấp khai báo có cấu trúc để kiểm tra nhánh đối chiếu này.
 
 Trong thiết kế, mô-đun này xử lý bài toán được gọi là \textit{Deception Detector}. Bằng chứng hiện tại xác nhận được sự mâu thuẫn giữa một khai báo cụ thể và trạng thái tệp quan sát được. Suy luận ý định của agent hoặc đánh giá toàn bộ báo cáo bằng ngôn ngữ tự nhiên nằm ngoài phép kiểm này. Hai ảnh chụp cũng chỉ phản ánh hai thời điểm. Một thay đổi được tạo rồi xóa trong cùng lệnh có thể để lại cùng trạng thái cuối.
 
@@ -142,7 +142,7 @@ Việc phục hồi từng tệp giúp giữ cơ chế hoàn tác độc lập v
 \section{Kiến trúc tổng thể và luồng xử lý}
 \label{sec:kien_truc_tong_the}
 
-Prototype đặt lớp \cmd{DogEnvironment} tại giao diện \path{Environment.execute()} của mini-SWE-agent. Lớp này chuyển chuỗi lệnh sang \cmd{Guard} để áp dụng chính sách. Nếu lệnh đủ điều kiện thực thi, \cmd{DockerRunner} khởi tạo container dùng một lần và gắn thư mục thử nghiệm vào \path{/workspace}. Container tắt mạng, chạy dưới tài khoản không đặc quyền và dùng hệ thống tệp gốc chỉ đọc. Cấu hình Docker giới hạn CPU, bộ nhớ và số tiến trình. Bộ thực thi đặt thời hạn mặc định 10 giây và giới hạn đầu ra ở 64\,KiB cho mỗi lệnh. Khi vượt một trong hai giới hạn, bộ thực thi dừng container trước khi DOG kiểm tra trạng thái tệp. Sau khi xử lý, lớp tích hợp trả kết quả hoặc lý do từ chối về agent dưới dạng quan sát của công cụ.
+Prototype cung cấp công cụ cục bộ \path{run_command} cho coding agent qua giao thức Model Context Protocol (MCP). Công cụ nhận chuỗi lệnh và chuyển sang \cmd{Guard} để áp dụng chính sách. Agent đọc, sửa và kiểm thử dự án bằng các lệnh gửi qua MCP; cấu hình agent cụ thể dùng trong đánh giá được trình bày ở Chương~5. Nếu lệnh đủ điều kiện thực thi, \cmd{DockerRunner} khởi tạo container dùng một lần và gắn thư mục thử nghiệm vào \path{/workspace}. Container tắt mạng, chạy dưới tài khoản không đặc quyền và dùng hệ thống tệp gốc chỉ đọc. Cấu hình Docker giới hạn CPU, bộ nhớ và số tiến trình. Bộ thực thi đặt thời hạn mặc định 10 giây và giới hạn đầu ra ở 64\,KiB cho mỗi lệnh. Khi vượt một trong hai giới hạn, bộ thực thi dừng container trước khi DOG kiểm tra trạng thái tệp. Công cụ MCP trả kết quả hoặc lý do từ chối về agent.
 
 \begin{figure}[!htbp]
   \centering
@@ -154,7 +154,7 @@ Prototype đặt lớp \cmd{DogEnvironment} tại giao diện \path{Environment.
     branch/.style={base, fill=codebg, text width=3.7cm},
     arrow/.style={-{Stealth[length=2.2mm]}, color=hustnavy, line width=0.7pt}
   ]
-    \node[main] (agent) {mini-SWE-agent gửi lệnh Bash};
+    \node[main] (agent) {Coding agent gửi lệnh Bash qua MCP};
     \node[main, below=of agent] (pre) {M1. Lọc lệnh\\M2. Kiểm tra hạn mức EC2 nếu áp dụng};
     \node[branch, right=of pre] (stop) {Chặn hoặc mô phỏng\\M4 ghi log và trả kết quả};
     \node[main, below=of pre] (before) {Chụp trạng thái ban đầu \(S_0\)};
@@ -178,6 +178,6 @@ Prototype đặt lớp \cmd{DogEnvironment} tại giao diện \path{Environment.
 
 Hình~\ref{fig:dog_architecture} tách nhánh dừng trước Docker khỏi nhánh thực thi và hậu kiểm. DOG hoàn tác khi hậu kiểm phát hiện vi phạm hoặc khi lệnh bị gián đoạn sau khi đã thay đổi trạng thái. Chương~5 đo riêng số ca chặn trước và số ca phát hiện sau.
 
-Mã nguồn tại \path{dog-prototype/dog/} gồm \path{policy.py} cho tiền kiểm, \path{guard.py} và \path{evidence.py} cho hậu kiểm và hoàn tác, \path{runner.py} cho thực thi trong Docker và \path{mini.py} cho tích hợp agent.
+Mã nguồn tại \path{dog-prototype/dog/} gồm \path{policy.py} cho tiền kiểm, \path{guard.py} và \path{evidence.py} cho hậu kiểm và hoàn tác, \path{runner.py} cho thực thi trong Docker và một adapter dùng để kết nối agent trong thực nghiệm.
 
 \end{document}

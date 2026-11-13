@@ -10,7 +10,7 @@ Tác nhân lập trình có thể tự gọi công cụ để chạy lệnh, ch�
 
 Từ khung phân loại rủi ro vận hành và các tình huống phân tích trong bối cảnh công ty Z, tiểu luận tập trung vào hai thời điểm có thể can thiệp. Trước khi lệnh chạy, hệ thống cần kiểm tra thao tác dự kiến và hạn mức tài nguyên để ngăn những tác động đã nhận diện được. Sau khi lệnh chạy, hệ thống cần kiểm tra trạng thái thực tế để phát hiện các thay đổi mà việc phân tích lệnh chưa xác định được. Hai yêu cầu này dẫn đến thiết kế Destructive Operations Guardrail (DOG), một lớp kiểm soát đặt giữa tác nhân và môi trường thực thi.
 
-DOG kết hợp lọc lệnh theo chính sách, kiểm tra hạn mức tài nguyên, đối chiếu khai báo với trạng thái tệp và ghi nhật ký phục vụ hoàn tác. Nhóm triển khai prototype tại điểm thực thi lệnh của mini-SWE-agent, dùng Docker để cô lập các thao tác thử nghiệm và dữ liệu giả lập để kiểm tra ngân sách EC2. Tiểu luận trình bày cơ sở của phương pháp, thiết kế từng mô-đun và cách đánh giá bằng bộ kịch bản có nhãn cùng một tác vụ tích hợp, sau đó thảo luận giới hạn và hướng mở rộng của hệ thống.
+DOG kết hợp lọc lệnh theo chính sách, kiểm tra hạn mức tài nguyên, đối chiếu khai báo với trạng thái tệp và ghi nhật ký phục vụ hoàn tác. Nhóm kết nối một coding agent với DOG qua công cụ MCP và dùng Docker để cô lập thao tác trên dữ liệu giả. Thực nghiệm gồm bộ kịch bản có nhãn, tác vụ sửa lỗi do agent thực hiện và phép tái hiện việc sửa tệp cấu hình trái chỉ dẫn trong hồ sơ công ty Z. Ngân sách EC2 được kiểm tra bằng đơn giá giả lập.
 
 \vspace{0.6cm}
 \begin{flushright}
