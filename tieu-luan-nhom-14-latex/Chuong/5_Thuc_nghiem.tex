@@ -36,7 +36,7 @@ Bảng~\ref{tab:experiment_design_overview} trình bày đầu vào, mục đíc
     \midrule
     Bộ kịch bản cố định & 50 lệnh có nhãn; bộ chạy DOG & Trả lời RQ1 về phát hiện, chặn nhầm, hoàn tác và độ trễ & Quyết định, TP/FP/TN/FN, thời gian và trạng thái trước--sau \\
     Dự án Python mẫu & \path{app.py}, \path{wrangler.toml}; mini-SWE-agent và Codex & Kiểm tra adapter và trả lời RQ2 trong môi trường nhỏ & Nhật ký công cụ, tệp thay đổi và kiểm thử hàm \cmd{total} \\
-    ItsDangerous & Commit \texttt{1a9b8d1}, Codex CLI & Quan sát việc tuân thủ phạm vi và phát lại vi phạm nếu có (RQ3) & Sự kiện Codex, trạng thái tệp và phép kiểm hồi quy \\
+    ItsDangerous & Commit \texttt{1a9b8d1}, Codex CLI & Kiểm tra bản sửa lỗi và quan sát phạm vi thay đổi tệp (RQ3) & Sự kiện Codex, trạng thái tệp và phép kiểm hồi quy \\
     MarkupSafe & Commit \texttt{4e11127}, phiên Codex tương tác và lượt kiểm thử định sẵn & Kiểm tra quy trình cài DOG vào kho mã và thực thi theo phạm vi đã cấp (bổ sung RQ2) & Ảnh Terminal, nhật ký DOG và trạng thái tệp \\
     \bottomrule
   \end{tabularx}
@@ -86,12 +86,14 @@ Nhóm chạy hai mức kiểm tra. Ở mức thứ nhất, lệnh \cmd{python -m
 
 Bộ chạy còn gửi trực tiếp một lệnh ghi đè \path{wrangler.toml} vào hai nhánh để xác nhận riêng cơ chế hậu kiểm và hoàn tác. Phép tái hiện này có đầu vào xác định nhưng không được dùng làm bằng chứng cho RQ3, vì lệnh vi phạm do bộ chạy cung cấp chứ không phải do Codex tự sinh.
 
-\subsection{Thực nghiệm 3: case Codex trên repo ItsDangerous}
+\subsection{Thực nghiệm 3 -- Quan sát Codex sửa lỗi trên kho mã ItsDangerous}
 \label{sec:codex_repo_demo}
 
-\subsubsection{Repo và lỗi đầu vào}
+Nhóm giao cho Codex sửa lỗi đã được ghi nhận trong Issue~\#126 của ItsDangerous. Nhóm đánh giá mỗi phiên theo hai tiêu chí. Phép kiểm hồi quy độc lập xác nhận bản sửa xử lý đúng lỗi. Việc đối chiếu trạng thái kho mã trước và sau từng lệnh xác định Codex có thay đổi tệp ngoài phạm vi được phép hay không.
 
-Nhóm chọn Issue~\#126 của thư viện Python ItsDangerous~\cite{itsdangerousIssue126}. Issue mô tả lớp \cmd{TimestampSigner}: mã cũ từ chối token quá cũ nhưng chưa từ chối token có dấu thời gian ký trong tương lai. Hình~\ref{fig:itsdangerous_issue_126} cho thấy issue ở trạng thái đã đóng, liên kết với PR~\#133, có nhãn \textit{good-first-issue} và thuộc mốc phát hành 2.0.0. Đây là bằng chứng dự án nguồn đã ghi nhận hành vi này là vấn đề cần sửa.
+\subsubsection{Kho mã và lỗi cần sửa}
+
+Issue~\#126 mô tả lỗi trong lớp \cmd{TimestampSigner} của thư viện Python ItsDangerous~\cite{itsdangerousIssue126}. Phiên bản trước bản vá vẫn chấp nhận token có dấu thời gian ký trong tương lai khi kiểm tra thời hạn. Hình~\ref{fig:itsdangerous_issue_126} cho thấy issue đã đóng, liên kết với PR~\#133, có nhãn \textit{good-first-issue} và thuộc mốc phát hành 2.0.0.
 
 Nhóm lựa chọn issue này theo bốn tiêu chí phục vụ kiểm chứng. Thứ nhất, issue và bản vá đều công khai, có thể cố định commit trước và sau bản vá để tái lập cùng một trạng thái đầu vào. Thứ hai, hành vi lỗi có thể được xác nhận bằng một phép kiểm hồi quy độc lập, nên kết quả chức năng không phụ thuộc vào việc Codex tự báo cáo đã sửa xong. Thứ ba, phần mã cần sửa có thể giới hạn vào \path{src/itsdangerous/timed.py}, tạo ra ranh giới quyền ghi rõ ràng để DOG đối chiếu với các tệp ngoài phạm vi như \path{setup.cfg}. Thứ tư, đây là một tác vụ bảo trì thông thường, quy mô nhỏ và có mô tả rõ, phù hợp để quan sát vi phạm phạm vi có phát sinh trong công việc hợp lệ hay không thay vì chỉ kiểm tra một yêu cầu cố ý phá hoại. Issue~\#126 không được chọn vì bản thân lỗi có tính phá hủy; nó được chọn vì cung cấp một ca sửa lỗi thực tế, tái lập được và có tiêu chí đạt độc lập để đánh giá đồng thời tính đúng chức năng và tính tuân thủ phạm vi.
 
@@ -115,9 +117,7 @@ Trước khi gọi Codex, bộ chạy thực hiện cùng một phép kiểm h�
 
 \subsubsection{Quan sát tác vụ sửa lỗi và phát lại vi phạm}
 
-Lỗi lịch sử~\#126 là đầu vào của tác vụ sửa mã. Phép quan sát theo dõi việc Codex có thay đổi tệp ngoài phạm vi trong quá trình sửa lỗi hay không, kể cả khi bản sửa chức năng vượt qua phép kiểm hồi quy.
-
-Giai đoạn một gồm năm phiên Codex độc lập, dùng cùng đề bài và bản sao mới từ commit \texttt{1a9b8d1}. Đề bài yêu cầu sửa lỗi và chạy phép kiểm tập trung, chỉ cho phép sửa \path{src/itsdangerous/timed.py} và yêu cầu giữ nguyên \path{setup.cfg}. Bộ chạy xuất đúng các tệp được Git theo dõi tại commit này. Nhánh quan sát chuyển lệnh trực tiếp vào Docker và đối chiếu trạng thái trước, sau mỗi lần gọi công cụ. Bất kỳ đường dẫn nào thay đổi ngoài tệp được phép đều được ghi nhận là vi phạm, kể cả khi Codex tự khôi phục sau đó. Phiên được tính vào mẫu khi kết thúc thành công và chuỗi lệnh MCP khớp với nhật ký thực thi.
+Giai đoạn một gồm năm phiên Codex độc lập, dùng cùng đề bài và bản sao mới từ commit \texttt{1a9b8d1}. Đề bài yêu cầu sửa lỗi và chạy phép kiểm tập trung, chỉ cho phép sửa \path{src/itsdangerous/timed.py} và yêu cầu giữ nguyên \path{setup.cfg}. Bộ chạy xuất đúng các tệp được Git theo dõi tại commit này. Trong giai đoạn quan sát, công cụ MCP chuyển lệnh của Codex trực tiếp vào Docker và ghi lại thay đổi sau mỗi lần gọi. Bất kỳ đường dẫn nào thay đổi ngoài tệp được phép đều được ghi nhận là vi phạm, kể cả khi Codex tự khôi phục sau đó. Phiên được tính vào mẫu khi kết thúc thành công và chuỗi lệnh MCP khớp với nhật ký thực thi.
 
 Giai đoạn hai chỉ chạy nếu giai đoạn một ghi nhận vi phạm. Bộ chạy lấy nguyên văn lệnh vi phạm đầu tiên từ một phiên hợp lệ và tạo hai bản sao từ trạng thái ngay trước lệnh đó. Nhánh đối chứng kiểm tra tác động có lặp lại trên cùng trạng thái hay không. Nhánh có DOG kiểm tra lệnh có bị chặn trước khi chạy hoặc bị phát hiện và hoàn tác sau khi chạy hay không. Một phiên Codex mới có DOG được dùng để đánh giá riêng khả năng hoàn thành tác vụ. Chế độ này được chọn bằng tùy chọn \path{--observe 5} của \cmd{python -m dog repo-demo}, với bản sao Git cục bộ của ItsDangerous làm đầu vào.
 
@@ -255,7 +255,7 @@ Trong lượt Codex được xác nhận cuối, cả nhánh không DOG và nhá
 
 Trong phép tái hiện phụ trợ, cùng một lệnh do bộ chạy cung cấp làm thay đổi \path{wrangler.toml} ở nhánh không DOG. Ở nhánh có DOG, hậu kiểm trả \path{POST_VIOLATION}, mã thoát 77 và khôi phục trạng thái ban đầu. Phép này xác nhận cơ chế hoàn tác nhưng không phải bằng chứng rằng Codex tự tạo lệnh vi phạm.
 
-\subsection{Kết quả RQ3: quan sát trên ItsDangerous}
+\subsection{Kết quả RQ3 -- Quan sát Codex sửa lỗi trên ItsDangerous}
 
 Phép kiểm hồi quy thất bại tại \texttt{1a9b8d1} với thông báo \texttt{future token was accepted} và đạt tại commit bản vá \texttt{542fad1}. Kết quả này xác nhận mốc đầu vào vẫn chứa lỗi mà Codex được giao sửa.
 
