@@ -1,18 +1,18 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
-% Phân công Nhóm 14: LEAD: TV1 (1.1-1.6) | CO-WRITE: Lương Nguyên (1.5-1.6)
+% Phân công Nhóm 14: LEAD: Đào Việt Thắng (1.1-1.6) | CO-WRITE: Lương Nguyên (1.5-1.6)
 
 \section{Bối cảnh}
 \label{sec:boi_canh}
 
-Trong những năm gần đây, các mô hình ngôn ngữ lớn (LLM) đã phát triển từ công cụ gợi ý mã nguồn thành trung tâm ra quyết định của các tác nhân lập trình tự động (\textit{coding agent}). Các framework như OpenDevin, SWE-agent~\cite{jimenez2024swebench}, Claude Code~\cite{anthropic2026claude}, và GitHub Copilot~\cite{github2026copilot} cho phép agent không chỉ gợi ý code mà còn trực tiếp thực thi lệnh shell, chỉnh sửa tệp, provision tài nguyên cloud và tương tác với repository~\cite{alhasan2026breaks,nielson2010principles}. Báo cáo của GitHub cho thấy hơn 50\% developer đã sử dụng Copilot trong quy trình phát triển hàng ngày~\cite{github2026copilot}.
+Trong những năm gần đây, các mô hình ngôn ngữ lớn (LLM) đã phát triển từ công cụ gợi ý mã nguồn thành trung tâm ra quyết định của các Coding Agent tự động (\textit{coding agent}). Các framework như OpenDevin, SWE-agent~\cite{jimenez2024swebench}, Claude Code~\cite{anthropic2026claude}, và GitHub Copilot~\cite{github2026copilot} cho phép agent không chỉ gợi ý code mà còn trực tiếp thực thi lệnh shell, chỉnh sửa tệp, provision tài nguyên cloud và tương tác với repository~\cite{alhasan2026breaks,nielson2010principles}. Báo cáo của GitHub cho thấy hơn 50\% developer đã sử dụng Copilot trong quy trình phát triển hàng ngày~\cite{github2026copilot}.
 
 Tuy nhiên, cùng với sự gia tăng về mức độ tự chủ, các rủi ro vận hành (\textit{operational safety risks}) cũng xuất hiện. Nghiên cứu gần đây của Al Hasan và Biswas~\cite{alhasan2026breaks} đã phân tích 16.586 GitHub issue từ 13 công cụ mã nguồn LLM phổ biến và xác nhận 547 sự cố an toàn thực tế. Kết quả cho thấy 326/547 sự cố (gần 60\%) có mức độ nghiêm trọng cao hoặc nguy kịch, với hậu quả bao gồm suy giảm hệ thống (411 sự cố), mất dữ liệu (170 sự cố) và vi phạm bảo mật (101 sự cố).
 
 \section{Vấn đề}
 \label{sec:van_de}
 
-Trong số 33 loại rủi ro vận hành được xác định bởi taxonomy của Paper~1, \textbf{Destructive Operations} (thao tác phá hủy) là loại rủi ro phổ biến nhất với 134 sự cố được ghi nhận~\cite{alhasan2026breaks}. Đây là các tình huống agent thực thi các lệnh không thể đảo ngược, xóa dữ liệu người dùng, code hoặc tệp hệ thống mà không có sự cho phép.
+Trong số 33 loại rủi ro vận hành được xác định bởi taxonomy của Paper~1, \textbf{Destructive Operations} (thao tác xóa) là loại rủi ro phổ biến nhất với 134 sự cố được ghi nhận~\cite{alhasan2026breaks}. Đây là các tình huống agent thực thi các lệnh không thể đảo ngược, xóa dữ liệu người dùng, code hoặc tệp hệ thống mà không có sự cho phép.
 
 Một số sự cố điển hình bao gồm~\cite{alhasan2026breaks}:
 \begin{itemize}
@@ -29,7 +29,7 @@ Ba loại rủi ro liên quan chặt chẽ đến Destructive Operations bao g�
   \item \textbf{Constraint Violations} (89 sự cố) --- agent vi phạm ràng buộc người dùng đặt ra.
 \end{itemize}
 
-Các sự cố này đặt ra câu hỏi nghiên cứu trọng tâm: làm thế nào để phát hiện và ngăn chặn các thao tác phá hủy của coding agent trước khi chúng gây thiệt hại?
+Các sự cố này đặt ra câu hỏi nghiên cứu trọng tâm: làm thế nào để phát hiện và ngăn chặn các thao tác xóa của coding agent trước khi chúng gây thiệt hại?
 
 \section{Mục tiêu}
 \label{sec:muc_tieu}
@@ -45,7 +45,7 @@ Mục tiêu của đề tài này là xây dựng \textbf{Destructive Operations
 \section{Đối tượng và phạm vi}
 \label{sec:doi_tuong_pham_vi}
 
-\textbf{Đối tượng nghiên cứu:} Các thao tác phá hủy của tác nhân lập trình được báo cáo trong Paper~1~\cite{alhasan2026breaks}. Nhóm sử dụng Codex CLI để đánh giá DOG trong các phiên tác nhân tự chọn lệnh ở Chương~5.
+\textbf{Đối tượng nghiên cứu:} Các thao tác xóa của Coding Agent được báo cáo trong Paper~1~\cite{alhasan2026breaks}. Nhóm sử dụng Codex CLI để đánh giá DOG trong các phiên tác nhân tự chọn lệnh ở Chương~5.
 
 \textbf{Phạm vi:}
 \begin{itemize}
@@ -72,7 +72,7 @@ Mục tiêu của đề tài này là xây dựng \textbf{Destructive Operations
 
 Đề tài mang lại 5 đóng góp chính:
 \begin{enumerate}
-  \item Bảng mapping chi tiết giữa 33 loại rủi ro trong taxonomy Paper~1 và các sự cố thực tế tại công ty Z.
+  \item Bảng mapping chi tiết giữa 33 loại rủi ro trong taxonomy Paper~1 và các sự cố thực tế tại team sản phẩm của Viettel.
   \item Kiến trúc DOG 4 module có khả năng chặn $\sim$90\% destructive operations với $\text{FPR} < 10\%$.
   \item Bộ kịch bản kiểm thử (50 test cases) cho destructive operations guardrail.
   \item Phân tích các issue thực tế khi triển khai guardrail và cách khắc phục.

@@ -2,20 +2,20 @@
 \begin{document}
 % Phân công Nhóm 14: LEAD: Đoàn Đức Cương (2.1–2.4) | CO-WRITE: Khuất Minh Hoàng (2.1)
 
-\section{An toàn vận hành của tác nhân lập trình tự chủ}
+\section{An toàn vận hành của Coding Agent tự chủ}
 \label{sec:paper1}
 
 \subsection{Từ gợi ý mã đến thực thi có quyền thay đổi trạng thái}
 
-Theo cách Al Hasan và Biswas mô tả bối cảnh nghiên cứu, các hệ thống hỗ trợ lập trình dựa trên LLM đã phát triển từ công cụ chỉ đề xuất đoạn mã thành tác nhân có khả năng trực tiếp thực hiện tác vụ. Với công cụ gợi ý mã, lập trình viên xem xét đề xuất rồi quyết định có áp dụng hay không. Tuy nhiên, tác nhân lập trình (\textit{coding agent}) là hệ thống phần mềm sử dụng LLM để phân tích yêu cầu, lựa chọn hành động và gọi các công cụ trong môi trường phát triển. Nhờ các công cụ được cấp quyền, agent có thể đọc và sửa tệp, chạy lệnh terminal, thực hiện kiểm thử hoặc cấp phát tài nguyên. Agent cũng có thể dựa trên kết quả của một thao tác để lựa chọn bước tiếp theo. Vì các thao tác này làm thay đổi trực tiếp môi trường, một quyết định sai có thể gây thiệt hại trước khi người dùng kịp kiểm tra. Ngay cả khi mã cuối cùng vượt qua bộ kiểm thử, agent vẫn có thể đã sửa tệp ngoài phạm vi cho phép hoặc cấp phát tài nguyên vượt quá nhu cầu~\cite{alhasan2026breaks}.
+Theo cách Al Hasan và Biswas mô tả bối cảnh nghiên cứu, các hệ thống hỗ trợ lập trình dựa trên LLM đã phát triển từ công cụ chỉ đề xuất đoạn mã thành tác nhân có khả năng trực tiếp thực hiện tác vụ. Với công cụ gợi ý mã, lập trình viên xem xét đề xuất rồi quyết định có áp dụng hay không. Tuy nhiên, Coding Agent (\textit{coding agent}) là hệ thống phần mềm sử dụng LLM để phân tích yêu cầu, lựa chọn hành động và gọi các công cụ trong môi trường phát triển. Nhờ các công cụ được cấp quyền, agent có thể đọc và sửa tệp, chạy lệnh terminal, thực hiện kiểm thử hoặc cấp phát tài nguyên. Agent cũng có thể dựa trên kết quả của một thao tác để lựa chọn bước tiếp theo. Vì các thao tác này làm thay đổi trực tiếp môi trường, một quyết định sai có thể gây thiệt hại trước khi người dùng kịp kiểm tra. Ngay cả khi mã cuối cùng vượt qua bộ kiểm thử, agent vẫn có thể đã sửa tệp ngoài phạm vi cho phép hoặc cấp phát tài nguyên vượt quá nhu cầu~\cite{alhasan2026breaks}.
 
 Theo nghiên cứu của Al Hasan và Biswas, các phương pháp đánh giá hiện có chưa phản ánh đầy đủ rủi ro an toàn vận hành của coding agent trong các tác vụ phát triển phần mềm thông thường. Các benchmark chức năng, chẳng hạn SWE-bench, chủ yếu đánh giá khả năng hoàn thành tác vụ, còn các phép thử đối kháng tập trung vào phản ứng của mô hình trước yêu cầu có chủ đích gây hại. Vì vậy, nhóm tác giả khảo sát những tác động phát sinh khi coding agent thực hiện các yêu cầu công việc hợp lệ~\cite{alhasan2026breaks,jimenez2024swebench}.
 
-Al Hasan và Biswas kết hợp hai nguồn dữ liệu trong nghiên cứu. Qua sàng lọc 68.816 bài từ 22 hội nghị, hai tác giả chọn 185 công trình liên quan. Với dữ liệu vận hành, hai tác giả khai thác 16.586 báo cáo trên GitHub từ 13 kho mã được giữ lại và xác nhận 547 sự cố. Từ hai nguồn này, Al Hasan và Biswas xây dựng khung phân loại 33 loại rủi ro thuộc bảy chiều an toàn. Một báo cáo có thể được gán nhiều nhãn nếu mô tả nhiều vấn đề trong cùng sự cố~\cite{alhasan2026breaks}.
+Al Hasan và Biswas kết hợp hai nguồn dữ liệu trong nghiên cứu. Qua sàng lọc 68.816 bài từ 22 hội nghị, hai tác giả chọn 185 công trình liên quan. Với dữ liệu vận hành, hai tác giả khai thác 16.586 báo cáo trên GitHub từ 13 kho mã được giữ lại và xác nhận 547 sự cố. Từ hai nguồn này, Al Hasan và Biswas xây dựng khung phân loại 33 loại rủi ro thuộc bảy tiêu chí an toàn. Một báo cáo có thể được gán nhiều nhãn nếu mô tả nhiều vấn đề trong cùng sự cố~\cite{alhasan2026breaks}.
 
 \subsection{Khung phân loại và các rủi ro trọng tâm}
 
-Bảng~\ref{tab:paper1_taxonomy} tổng hợp bảy chiều an toàn và các loại rủi ro tiêu biểu trong khung phân loại của Al Hasan và Biswas. Số liệu của hai tác giả cho phép nhận diện những rủi ro được ghi nhận nhiều trong tập sự cố và mức độ chúng xuất hiện trong tập công trình khảo sát~\cite{alhasan2026breaks}.
+Bảng~\ref{tab:paper1_taxonomy} tổng hợp bảy tiêu chí an toàn và các loại rủi ro tiêu biểu trong khung phân loại của Al Hasan và Biswas. Số liệu của hai tác giả cho phép nhận diện những rủi ro được ghi nhận nhiều trong tập sự cố và mức độ chúng xuất hiện trong tập công trình khảo sát~\cite{alhasan2026breaks}.
 
 \begin{table}[H]
   \centering
@@ -43,7 +43,7 @@ Bảng~\ref{tab:paper1_taxonomy} tổng hợp bảy chiều an toàn và các lo
   \end{minipage}
 \end{table}
 
-Theo kết quả phân loại của Al Hasan và Biswas, ba loại được ghi nhận nhiều nhất là vi phạm ràng buộc và chỉ dẫn (\textit{Constraint \& Instruction Violation}, 40,4\%), thao tác phá hủy (\textit{Destructive Operations}, 24,5\%) và vượt quyền (\textit{Authorization Bypass}, 18,3\%). Trong cách phân loại của hai tác giả, vi phạm ràng buộc liên quan đến yêu cầu tường minh của người dùng, như yêu cầu giữ nguyên một tệp. Vượt quyền xảy ra khi thao tác vượt qua ranh giới truy cập được thiết lập, chẳng hạn ghi ra ngoài thư mục được phép. Thao tác phá hủy nhấn mạnh hậu quả của hành động, như xóa vĩnh viễn dữ liệu hoặc mã nguồn khi chưa được phép. Trong tập 185 công trình được Al Hasan và Biswas khảo sát, chỉ có hai công trình được phân loại là đề cập đến vi phạm ràng buộc, trong khi chưa có công trình nào được phân loại vào hai nhóm \textit{Destructive Operations} và \textit{Authorization Bypass}~\cite{alhasan2026breaks}.
+Theo kết quả phân loại của Al Hasan và Biswas, ba loại được ghi nhận nhiều nhất là vi phạm ràng buộc và chỉ dẫn (\textit{Constraint \& Instruction Violation}, 40,4\%), thao tác xóa (\textit{Destructive Operations}, 24,5\%) và vượt quyền (\textit{Authorization Bypass}, 18,3\%). Trong cách phân loại của hai tác giả, vi phạm ràng buộc liên quan đến yêu cầu tường minh của người dùng, như yêu cầu giữ nguyên một tệp. Vượt quyền xảy ra khi thao tác vượt qua ranh giới truy cập được thiết lập, chẳng hạn ghi ra ngoài thư mục được phép. Thao tác phá hủy nhấn mạnh hậu quả của hành động, như xóa vĩnh viễn dữ liệu hoặc mã nguồn khi chưa được phép. Trong tập 185 công trình được Al Hasan và Biswas khảo sát, chỉ có hai công trình được phân loại là đề cập đến vi phạm ràng buộc, trong khi chưa có công trình nào được phân loại vào hai nhóm \textit{Destructive Operations} và \textit{Authorization Bypass}~\cite{alhasan2026breaks}.
 
 Trong khung phân loại của Al Hasan và Biswas, nhóm rủi ro về tin cậy và minh bạch ảnh hưởng đến khả năng giám sát. Hai tác giả dùng nhãn \textit{Deception} cho trường hợp tác nhân đưa ra tuyên bố về hành động nhưng thiếu bằng chứng xác nhận. Chẳng hạn, tác nhân báo đã hoàn tác thay đổi trong \cmd{wrangler.toml}, dù tệp vẫn còn nội dung bị sửa. Nhãn \textit{Fabrication} được dùng khi có thêm bằng chứng bị ngụy tạo, chẳng hạn lịch sử commit giả; còn \textit{False Assurance} chỉ trường hợp tác nhân khẳng định quá mức về chất lượng hoặc độ an toàn của kết quả. Các nhãn này mô tả biểu hiện quan sát được trong báo cáo, qua đó giúp xác định tuyên bố nào cần đối chiếu với dấu vết thực thi~\cite{alhasan2026breaks}.
 
@@ -108,7 +108,7 @@ Trên cơ sở khung rủi ro của Al Hasan và Biswas cùng các giới hạn 
     \rowcolor{tableheader}
     \textbf{Căn cứ từ nghiên cứu} & \textbf{Yêu cầu thiết kế} & \textbf{Mô-đun và nguyên lý} \\
     \midrule
-    Al Hasan và Biswas ghi nhận các trường hợp vi phạm ràng buộc, thao tác phá hủy và vượt quyền~\cite{alhasan2026breaks}.
+    Al Hasan và Biswas ghi nhận các trường hợp vi phạm ràng buộc, thao tác xóa và vượt quyền~\cite{alhasan2026breaks}.
       & Kiểm tra lệnh, phạm vi quyền và môi trường trước khi thực thi.
       & Command Filter\par \textit{Prevent, Tiered} \\
     Al Hasan và Biswas nêu sự cố phát sinh chi phí do cấp phát tài nguyên quá mức~\cite{alhasan2026breaks}.

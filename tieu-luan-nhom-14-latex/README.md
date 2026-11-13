@@ -19,13 +19,13 @@ tieu-luan-nhom-14-latex/
     ├── 0_1_Cam_ket.tex                   # Cam kết về tính trung thực của nội dung
     ├── 0_2_Loi_cam_on.tex                # Lời cảm ơn
     ├── 0_3_Tom_tat_noi_dung.tex          # Tóm tắt nội dung tiểu luận
-    ├── 1_Gioi_thieu.tex                  # Chương 1 (1.1–1.6) — LEAD: TV1 | CO: Lương Nguyên
+    ├── 1_Gioi_thieu.tex                  # Chương 1 (1.1–1.6) — LEAD: Đào Việt Thắng | CO: Lương Nguyên
     ├── 2_Co_so_ly_thuyet.tex             # Chương 2 (2.1–2.3) — LEAD: Đoàn Đức Cương | CO: Khuất Minh Hoàng
     ├── 3_Hien_trang_cong_ty_Z.tex        # Chương 3 (3.1–3.4) — LEAD: Phạm Trung Hiếu, Cao Đức Anh
-    ├── 4_Giai_phap_DOG.tex               # Chương 4 (4.1–4.6) — LEAD: TV7, TV8 | CO: Phạm Trung Hiếu, Cao Đức Anh
-    ├── 5_Thuc_nghiem.tex                 # Chương 5 (5.1–5.4) — LEAD: Lương Nguyên | CO: TV1
+    ├── 4_Giai_phap_DOG.tex               # Chương 4 (4.1–4.6) — LEAD: Võ Việt Hoàng, Vũ Tiến Dũng | CO: Phạm Trung Hiếu, Cao Đức Anh
+    ├── 5_Thuc_nghiem.tex                 # Chương 5 (5.1–5.4) — LEAD: Lương Nguyên | CO: Đào Việt Thắng
     ├── 6_Ket_luan.tex                    # Chương 6 (6.1–6.4) — LEAD: Khuất Minh Hoàng | CO: Đoàn Đức Cương
-    ├── Phu_luc_A.tex                     # Phụ lục A: Danh sách đầy đủ 17 sự cố tại công ty Z
+    ├── Phu_luc_A.tex                     # Phụ lục A: Danh sách đầy đủ 17 sự cố tại team sản phẩm của Viettel
     └── Phu_luc_D.tex                     # Phụ lục D: Phân công công việc Nhóm 14
 ```
 
