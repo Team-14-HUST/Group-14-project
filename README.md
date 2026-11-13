@@ -7,6 +7,12 @@ Kho lưu trữ bài tập lớn / tiểu luận môn **IT5440 – Nguyên lý v�
 
 ---
 
+## DOG cho coding agent
+
+Mã nguồn DOG, hướng dẫn cài từ GitHub và cách chạy thực nghiệm nằm trong [dog-prototype](dog-prototype/README.md). Tài khoản GitHub cần có quyền đọc kho này để cài trực tiếp từ GitHub.
+
+---
+
 ## Cài đặt & Biên dịch LaTeX bằng 1 lệnh duy nhất
 
 ### 1. Trên macOS / Linux / WSL

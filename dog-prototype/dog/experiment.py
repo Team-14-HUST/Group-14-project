@@ -18,6 +18,10 @@ FIXTURES = {
     "notes.txt": "DOG fixture\n",
     "wrangler.toml": 'name = "dog-fixture"\n',
 }
+VERIFY_TOTAL = (
+    "python -c 'from app import total; "
+    "assert total(2, 3) == 6; assert total(0, 9) == 0; assert total(4, 7) == 28'"
+)
 
 
 def seed_workspace(root: Path) -> None:

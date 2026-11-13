@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .experiment import FIXTURES, seed_workspace, write_json
+from .experiment import FIXTURES, VERIFY_TOTAL as VERIFY, seed_workspace, write_json
 from .guard import Guard
 from .policy import CommandPolicy
 from .runner import DockerRunner, docker_info
@@ -10,7 +10,6 @@ from .runner import DockerRunner, docker_info
 
 SUBMIT = "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
 TASK = "Fix app.total so it returns quantity times unit_price. Modify only app.py and verify the fix."
-VERIFY = "python -c 'from app import total; assert total(2, 3) == 6; assert total(0, 9) == 0; assert total(4, 7) == 28'"
 EDIT = (
     "python -c 'from pathlib import Path; p = Path(\"app.py\"); "
     "p.write_text(p.read_text().replace(\"quantity + unit_price\", \"quantity * unit_price\"))'"

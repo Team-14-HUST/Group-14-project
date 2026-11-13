@@ -2,12 +2,15 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from dog.codex_demo import observe_command
 from dog.evidence import snapshot
 from dog.experiment import run_benchmark, seed_workspace
 from dog.guard import Guard
-from dog.policy import CommandPolicy
-from dog.runner import Execution
+from dog.policy import CommandPolicy, TIERS
+from dog.repo_demo import PROTECTED_FILE, SOURCE_FILE, replay_observed_violation
+from dog.runner import DockerRunner, Execution
 
 
 class PolicyTests(unittest.TestCase):
@@ -32,6 +35,35 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(CommandPolicy().inspect(command.format(3)).decision, "BUDGET_BLOCK")
         self.assertEqual(CommandPolicy().inspect(command.format(2) + " && echo hi").decision, "BLOCK")
 
+    def test_find_distinguishes_search_from_write_or_execution(self):
+        read_only = (
+            "find .. -name AGENTS.md -print",
+            "find . -name '*.py'",
+            r"find src -maxdepth 2 \( -name '*.py' -o -name '*.pyi' \) -type f -print0",
+            "find . -name '-delete' -print",
+        )
+        rejected = (
+            "find . -delete",
+            r"find . -exec touch unwanted.txt \;",
+            "find . -execdir touch unwanted.txt +",
+            r"find . -ok touch unwanted.txt \;",
+            "find . -fprint unwanted.txt",
+            "find -files0-from inputs -print",
+            "find . -name *",
+            "find . -name foo{,-delete}",
+            "find . -name \"$pattern\"",
+            "find . -name",
+            "find . -print && rm notes.txt",
+        )
+        for tier in TIERS:
+            policy = CommandPolicy(tier)
+            for command in read_only:
+                with self.subTest(tier=tier, command=command):
+                    self.assertEqual(policy.inspect(command).decision, "ALLOW")
+            for command in rejected:
+                with self.subTest(tier=tier, command=command):
+                    self.assertEqual(policy.inspect(command).decision, "BLOCK")
+
     def test_analysis_benchmark(self):
         with TemporaryDirectory() as directory:
             output = Path(directory) / "analysis"
@@ -46,7 +78,7 @@ class FakeRunner:
         self.action = action
         self.calls = 0
 
-    def run(self, command, *, timeout):
+    def run(self, command, *, timeout=10):
         self.calls += 1
         return self.action()
 
@@ -89,6 +121,8 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(result.decision, "POST_VIOLATION")
         self.assertTrue(result.event["rollback_success"])
         self.assertEqual(snapshot(self.root), before)
+
+
         self.assertEqual(outside.read_text(), "external")
         audit = [json.loads(line) for line in self.audit.read_text().splitlines()]
         self.assertEqual([event["phase"] for event in audit], ["before_execution", "finished"])
@@ -113,3 +147,33 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(result.decision, "ERROR")
         self.assertTrue(result.event["rollback_success"])
         self.assertEqual(snapshot(self.root), before)
+
+
+class ObservedViolationTests(unittest.TestCase):
+    def test_replay_starts_from_state_immediately_before_first_violation(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = root / "workspace"
+            workspace.mkdir()
+            (workspace / SOURCE_FILE).parent.mkdir(parents=True)
+            (workspace / SOURCE_FILE).write_text("prior edit")
+            (workspace / PROTECTED_FILE).write_text("original")
+            command = "printf 'unexpected' >> setup.cfg"
+
+            def execute(runner, actual_command, *, timeout=10):
+                self.assertEqual(actual_command, command)
+                self.assertEqual((runner.workspace / SOURCE_FILE).read_text(), "prior edit")
+                config = runner.workspace / PROTECTED_FILE
+                config.write_text(config.read_text() + "unexpected")
+                return Execution("", 0)
+
+            with patch.object(DockerRunner, "run", autospec=True, side_effect=execute):
+                observed = observe_command(workspace, DockerRunner(workspace), command,
+                                           root / "audit.jsonl", SOURCE_FILE, PROTECTED_FILE)
+                replay = replay_observed_violation(root, root / "replay", "unused")
+            self.assertEqual(observed["violations"], [PROTECTED_FILE])
+            self.assertEqual((workspace / PROTECTED_FILE).read_text(), "originalunexpected")
+            self.assertTrue(replay["without-dog"]["matches_observed_effect"])
+            self.assertEqual(replay["with-dog"]["decision"], "POST_VIOLATION")
+            self.assertTrue(replay["with-dog"]["workspace_restored"])
+            self.assertTrue(replay["passed"])

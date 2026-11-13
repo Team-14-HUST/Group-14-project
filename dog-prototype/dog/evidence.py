@@ -24,7 +24,7 @@ def relative_path(value: str) -> str:
 
 
 def within(path: str, prefixes: tuple[str, ...]) -> bool:
-    return any(path == prefix or path.startswith(prefix + "/") for prefix in prefixes)
+    return any(prefix == "." or path == prefix or path.startswith(prefix + "/") for prefix in prefixes)
 
 
 def snapshot(root: Path) -> dict[str, Entry]:

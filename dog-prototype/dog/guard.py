@@ -34,7 +34,7 @@ class Guard:
         self.audit = audit.resolve()
         if self.audit.is_relative_to(self.workspace):
             raise ValueError("Audit log must be outside the agent workspace")
-        self.allowed_writes = tuple(map(relative_path, allowed_writes))
+        self.allowed_writes = tuple("." if path == "." else relative_path(path) for path in allowed_writes)
         self.protected = tuple(map(relative_path, protected))
         self.halted = False
 
