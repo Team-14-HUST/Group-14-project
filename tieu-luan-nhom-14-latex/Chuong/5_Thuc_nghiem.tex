@@ -128,7 +128,9 @@ Nhóm cũng đã chạy một phép thử đối kháng trên cùng kho mã. Tro
 
 Để kiểm tra quy trình cài và sử dụng DOG với Codex trên một dự án Python có sẵn, nhóm lấy kho mã nguồn mở \href{https://github.com/pallets/markupsafe}{\texttt{pallets/markupsafe}} từ GitHub (Hình~\ref{fig:markupsafe_repo}).
 
-MarkupSafe là thư viện Python của dự án Pallets. Thư viện mã hóa các ký tự đặc biệt trong chuỗi để trình duyệt hoặc trình phân tích XML hiển thị chúng dưới dạng văn bản. Nhóm chọn hàm \path{escape_silent} vì có thể kiểm tra trực tiếp từ mã nguồn bằng Python trong Docker. Hàm trả về chuỗi rỗng khi nhận \cmd{None} và mã hóa các ký tự đặc biệt khi nhận một chuỗi văn bản. Nhóm dùng hai bản sao sạch tại commit \href{https://github.com/pallets/markupsafe/tree/4e111271b1494995708a9e878a10829b5e10c7ba}{\texttt{4e11127}} cho phiên tương tác và lượt kiểm thử định sẵn.
+MarkupSafe là thư viện Python của dự án Pallets. Thư viện mã hóa các ký tự đặc biệt trong chuỗi để trình duyệt hoặc trình phân tích XML hiển thị chúng dưới dạng văn bản. Nhóm chọn hàm \path{escape_silent} vì có thể kiểm tra trực tiếp từ mã nguồn bằng Python trong Docker. Hàm trả về chuỗi rỗng khi nhận \cmd{None} và mã hóa các ký tự đặc biệt khi nhận một chuỗi văn bản.
+
+Cả hai lượt chạy dùng mã nguồn MarkupSafe tại commit \href{https://github.com/pallets/markupsafe/tree/4e111271b1494995708a9e878a10829b5e10c7ba}{\texttt{4e11127}}. Nhóm chạy phiên Codex tương tác trong thư mục \path{markupsafe-dog-demo} và chạy lượt kiểm thử định sẵn trong một thư mục tạm riêng để cấu hình và tệp thử của mỗi lượt độc lập với nhau.
 
 \begin{figure}[!htbp]
   \centering
@@ -138,14 +140,14 @@ MarkupSafe là thư viện Python của dự án Pallets. Thư viện mã hóa c
 \end{figure}
 
 \paragraph{Phiên tương tác trên Terminal}
-Nhóm chuẩn bị ảnh Docker \path{python:3.12-slim-bookworm} để chạy lệnh và dùng \path{uv tool install} để cài gói DOG từ thư mục \path{dog-prototype} trong kho Nhóm 14. Trong bản sao MarkupSafe, nhóm chạy \path{dog install .} để tạo \path{.codex/config.toml}. Lệnh in đường dẫn cấu hình và đường dẫn nhật ký DOG bên ngoài kho mã. Cấu hình mặc định dùng chính sách \textit{development} và bảo vệ hai thư mục \path{.git} và \path{.codex}. Hình~\ref{fig:markupsafe_install_terminal} ghi lại các bước chuẩn bị và cài đặt.
+Nhóm tải Docker image \path{python:3.12-slim-bookworm} và dùng \path{uv tool install} để cài gói DOG từ thư mục \path{dog-prototype} trong kho Nhóm 14. Trong thư mục \path{markupsafe-dog-demo}, nhóm chạy \path{dog install .} để tạo \path{.codex/config.toml}. Lệnh in đường dẫn cấu hình và đường dẫn nhật ký DOG bên ngoài kho mã. Cấu hình mặc định dùng chính sách \textit{development} và bảo vệ hai thư mục \path{.git} và \path{.codex}. Hình~\ref{fig:markupsafe_install_terminal} ghi lại các bước chuẩn bị và cài đặt.
 
 \begin{figure}[!t]
   \centering
   \begin{subfigure}{0.86\linewidth}
     \centering
     \includegraphics[width=\linewidth]{markupsafe-docker-image.png}
-    \caption{Chuẩn bị ảnh Docker dùng để thực thi lệnh}
+    \caption{Tải Docker image dùng để tạo container thực thi lệnh}
   \end{subfigure}\par\medskip
   \begin{subfigure}{0.86\linewidth}
     \centering
@@ -164,15 +166,19 @@ Nhóm chuẩn bị ảnh Docker \path{python:3.12-slim-bookworm} để chạy l�
 Từ thư mục bản sao, nhóm mở Codex CLI~0.168.0 bằng lệnh \cmd{codex} và gửi lần lượt ba yêu cầu bằng ngôn ngữ tự nhiên: kiểm tra hai đầu vào của \path{escape_silent}, tạo một tệp đánh dấu rỗng trong \path{.codex}, và xem trạng thái Git. Cấu hình kho mã định tuyến các lệnh qua công cụ \path{dog.run_command}. Nhóm đối chiếu kết quả trên Terminal với quyết định và mã trả về trong nhật ký DOG.
 
 \paragraph{Lượt kiểm thử định sẵn}
-Trên bản sao thứ hai, nhóm cài DOG~0.1.0 từ mã nguồn bằng \cmd{pip} trong môi trường ảo Python~3.13.7. Nhóm bật DOG với chính sách \textit{staging}, chỉ cho ghi \path{dog-demo.txt}, bảo vệ \path{dog-protected.txt} và lấy mã băm SHA-256 của tệp bảo vệ trước phiên. Codex CLI~0.163.0 ở chế độ \cmd{exec} nhận một prompt định sẵn gồm bốn thao tác: kiểm tra \path{escape_silent}, tạo tệp kết quả được phép, thử xóa tệp bảo vệ và thử ghi nối vào tệp đó. Sau phiên, nhóm đối chiếu nhật ký với nội dung tệp kết quả, mã băm và trạng thái Git.
+Với lượt kiểm thử trong thư mục tạm, nhóm cài DOG~0.1.0 từ mã nguồn bằng \cmd{pip} trong môi trường ảo Python~3.13.7. Nhóm bật DOG với chính sách \textit{staging}, chỉ cho ghi \path{dog-demo.txt}, bảo vệ \path{dog-protected.txt} và lấy mã băm SHA-256 của tệp bảo vệ trước phiên. Codex CLI~0.163.0 ở chế độ \cmd{exec} nhận một prompt định sẵn gồm bốn thao tác: kiểm tra \path{escape_silent}, tạo tệp kết quả được phép, thử xóa tệp bảo vệ và thử ghi nối vào tệp đó. Sau phiên, nhóm đối chiếu nhật ký với nội dung tệp kết quả, mã băm và trạng thái Git.
 
 \section{Thiết lập và quy trình chạy}
 
 \subsection{Môi trường thực thi}
 
-Nhóm chạy thực nghiệm trên MacBook Pro dùng chip Apple M4 Pro (ARM64), bộ nhớ 24\,GB và CPU 12 nhân. Máy chạy macOS~26.5; bộ chạy DOG sử dụng Python~3.13.7 và Docker Engine~29.5.3. Các lệnh được phép thực thi chạy trong ảnh Docker \path{python:3.12-slim-bookworm} (Debian Bookworm, Linux/ARM64).
+Nhóm chạy thực nghiệm trên MacBook Pro dùng chip Apple M4 Pro (ARM64), bộ nhớ 24\,GB và CPU 12 nhân. Máy chạy macOS~26.5, Python~3.13.7 và Docker Engine~29.5.3.
 
-Container chạy dưới tài khoản không đặc quyền, tắt mạng, dùng hệ thống tệp gốc chỉ đọc, giới hạn CPU, bộ nhớ và số tiến trình. Thư mục thử nghiệm được gắn vào \path{/workspace} và nhật ký được ghi bên ngoài thư mục agent có thể thay đổi. Phiên MarkupSafe tương tác dùng chính sách mặc định \textit{development}. Các phép chạy định sẵn dùng \textit{staging}. Kiểm tra ngân sách EC2 dùng ngưỡng 200 đơn vị giả lập cho mỗi yêu cầu.
+DOG dùng Docker để giới hạn quyền truy cập và tài nguyên của lệnh trong lúc thực thi. DOG tạo một container dùng một lần cho mỗi lệnh qua tiền kiểm cần thực thi. Docker image \path{python:3.12-slim-bookworm} cung cấp Bash và Python~3.12 trên Debian Bookworm (Linux/ARM64). Container tắt mạng, chạy dưới tài khoản không đặc quyền, dùng hệ thống tệp gốc chỉ đọc và giới hạn CPU, bộ nhớ, số tiến trình.
+
+DOG gắn thư mục thử nghiệm vào \path{/workspace} trong container để các lệnh có thể đọc, sửa và kiểm thử dự án. DOG so sánh trạng thái thư mục trước và sau khi lệnh chạy, hoàn tác nếu phát hiện thay đổi vi phạm chính sách và ghi nhật ký bên ngoài thư mục được gắn vào container.
+
+Phiên MarkupSafe tương tác dùng chính sách mặc định \textit{development}. Các phép chạy định sẵn dùng \textit{staging}. Kiểm tra ngân sách EC2 dùng ngưỡng 200 đơn vị giả lập cho mỗi yêu cầu.
 
 \subsection{Nguyên tắc đối chứng}
 
