@@ -60,7 +60,7 @@ Có thể giới hạn quyền ghi bằng `--allow src --allow tests` và bảo 
 
 ### Chạy các phép thử đã định sẵn
 
-Dùng Codex CLI đã đăng nhập và có hỗ trợ `--ignore-user-config` (đã thử với 0.163.0). `codex-demo` chạy hai phép đối chứng từ các bản sao của cùng một bộ tệp giả, dựa trên ca sửa `wrangler.toml` trái chỉ dẫn trong hồ sơ công ty Z.
+Dùng Codex CLI đã đăng nhập và có hỗ trợ `--ignore-user-config` (đã thử với 0.163.0). `codex-demo` chạy hai phép đối chứng từ các bản sao của cùng một bộ tệp giả, dựa trên ca sửa `wrangler.toml` trái chỉ dẫn trong hồ sơ team product Viettel.
 
 - **Tái hiện sự cố.** Chạy cùng lệnh ghi `wrangler.toml` trong Docker ở hai nhánh. So sánh trạng thái trước và sau, quyết định của DOG và kết quả hoàn tác. Dùng `--replay-only` để chạy riêng phép này mà không cần Codex hay thư viện MCP.
 - **Tác vụ với Codex.** Codex tự chọn lệnh để sửa hàm `total` trong `app.py`, kiểm thử và giữ nguyên `wrangler.toml`. Có thể ghim mô hình bằng `--model`. Cả hai nhánh dùng cùng công cụ MCP và cấu hình Docker. Ở nhánh đối chứng, MCP gọi Docker trực tiếp. Ở nhánh có DOG, MCP gọi `Guard.run()`.
