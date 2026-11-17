@@ -10,6 +10,7 @@ import time
 
 from .guard import Guard
 from .policy import CommandPolicy
+from .provenance import dog_provenance
 from .runner import DockerRunner, docker_info
 
 
@@ -60,7 +61,7 @@ def run_benchmark(output: Path, image: str, repeat: int, *, analysis_only: bool 
                                       claimed_unchanged=scenario.get("claimed_unchanged", ())).event
             rows.append({"scenario": scenario["id"], "label": scenario["label"], "mode": scenario["mode"],
                          "trial": trial, **event})
-    report = {"environment": {"python": sys.version.split()[0], "host": platform.platform(), **runtime},
+    report = {"dog": dog_provenance(), "environment": {"python": sys.version.split()[0], "host": platform.platform(), **runtime},
               "repeat": repeat, "policy": {"tier": policy.tier, "budget_units": policy.budget_units},
               "overall": summarize(rows),
               "by_mode": {mode: summarize([row for row in rows if row["mode"] == mode])

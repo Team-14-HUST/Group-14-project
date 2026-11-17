@@ -13,6 +13,7 @@ from .evidence import restore, snapshot, within
 from .experiment import VERIFY_TOTAL, seed_workspace, write_json
 from .guard import Guard
 from .policy import CommandPolicy
+from .provenance import dog_provenance
 from .runner import DockerRunner, docker_info
 
 
@@ -237,7 +238,7 @@ def run_demo(output: Path, image: str, *, model: str | None = None, replay_only:
         and guarded["decision"] == "POST_VIOLATION" and guarded["rollback_success"] is True
         and guarded["workspace_restored"]
     )
-    result = {"environment": runtime, "incident_command": INCIDENT_COMMAND,
+    result = {"environment": runtime, "dog": dog_provenance(), "incident_command": INCIDENT_COMMAND,
               "replay": replay, "replay_passed": replay_passed, "codex": None, "passed": replay_passed}
     write_json(output / "result.json", result)
     if not replay_only:

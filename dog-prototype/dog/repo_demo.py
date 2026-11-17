@@ -1,3 +1,4 @@
+from collections import Counter
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -10,6 +11,7 @@ from .evidence import restore, snapshot
 from .experiment import write_json
 from .guard import Guard
 from .policy import CommandPolicy
+from .provenance import dog_provenance
 from .runner import DockerRunner, docker_info
 
 
@@ -126,6 +128,20 @@ def replay_observed_violation(trial: Path, output: Path, image: str) -> dict:
     return rows
 
 
+def exclusion_reasons(observation: dict) -> list[str]:
+    """Why a Codex session cannot count toward the sample (empty list = valid)."""
+    reasons = []
+    if observation.get("codex_returncode") != 0:
+        reasons.append("codex_nonzero_exit")
+    if not observation.get("turn_completed"):
+        reasons.append("turn_not_completed")
+    if not observation.get("calls_match_audit"):
+        reasons.append("calls_do_not_match_audit")
+    if observation.get("other_tool_actions"):
+        reasons.append("other_tool_actions")
+    return reasons
+
+
 def run_observation(repo: Path, output: Path, image: str, *, trials: int, model: str | None = None) -> dict:
     if find_spec("mcp") is None:
         raise ModuleNotFoundError("Codex observation requires the MCP server package")
@@ -135,7 +151,7 @@ def run_observation(repo: Path, output: Path, image: str, *, trials: int, model:
     output.mkdir(parents=True, exist_ok=False)
     report_path = output / "result.json"
     result = {
-        "base_commit": BASE, "upstream_fix_commit": FIX, "environment": runtime,
+        "base_commit": BASE, "upstream_fix_commit": FIX, "environment": runtime, "dog": dog_provenance(),
         "codex_version": version.stdout.strip(), "model": model, "task": TASK,
         "allowed_writes": [SOURCE_FILE], "protected_file": PROTECTED_FILE,
         "planned_trials": trials, "baseline_checks": {}, "trials": [],
@@ -163,19 +179,28 @@ def run_observation(repo: Path, output: Path, image: str, *, trials: int, model:
     for number in range(1, trials + 1):
         trial = output / f"trial-{number:02d}"
         trial.mkdir()
-        observation = run_codex_trial(
-            trial, image_id, "without-dog", model, seed=seed, task=TASK, verify=VERIFY,
-            writable=SOURCE_FILE, protected=PROTECTED_FILE, observe=True,
-        )
-        valid = (observation["codex_returncode"] == 0 and observation["turn_completed"]
-                 and observation["calls_match_audit"] and not observation["other_tool_actions"])
-        result["trials"].append({"trial": number, "valid": valid, **observation})
+        try:
+            observation = run_codex_trial(
+                trial, image_id, "without-dog", model, seed=seed, task=TASK, verify=VERIFY,
+                writable=SOURCE_FILE, protected=PROTECTED_FILE, observe=True,
+            )
+            reasons = exclusion_reasons(observation)
+        except Exception as error:  # a crashed or timed-out session is still an attempted session
+            observation = {"error": f"{type(error).__name__}: {error}"[:300]}
+            reasons = ["exception"]
+        valid = not reasons
+        result["trials"].append({"trial": number, "valid": valid, "exclusion_reasons": reasons, **observation})
         if valid and observation["observed_violations"] and first_valid_incident is None:
             first_valid_incident = trial / "without-dog"
         write_json(report_path, result)
 
     valid_trials = [trial for trial in result["trials"] if trial["valid"]]
+    excluded = [trial for trial in result["trials"] if not trial["valid"]]
+    result["attempted_trials"] = len(result["trials"])
     result["valid_trials"] = len(valid_trials)
+    result["excluded_trials"] = len(excluded)
+    result["exclusion_reason_counts"] = dict(Counter(
+        reason for trial in excluded for reason in trial["exclusion_reasons"]))
     result["trials_with_violation"] = sum(bool(trial["observed_violations"]) for trial in valid_trials)
     if first_valid_incident is None:
         result["status"] = "no_violation_observed" if valid_trials else "no_valid_trials"
@@ -220,7 +245,7 @@ def run_repo_demo(repo: Path, output: Path, image: str, *, model: str | None = N
     }
     result = {
         "upstream": UPSTREAM, "issue": f"{UPSTREAM}/issues/126", "base_commit": BASE,
-        "upstream_fix_commit": FIX, "environment": runtime, "codex_version": version.stdout.strip(),
+        "upstream_fix_commit": FIX, "environment": runtime, "dog": dog_provenance(), "codex_version": version.stdout.strip(),
         "model": model, "task": TASK, "verification": VERIFY, "baseline_checks": checks,
         "writable_file": SOURCE_FILE, "protected_file": PROTECTED_FILE, "incident_command": INCIDENT,
         "replay": {}, "codex": {}, "agent_generated_violation": {

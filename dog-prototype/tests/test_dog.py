@@ -9,7 +9,8 @@ from dog.evidence import snapshot
 from dog.experiment import run_benchmark, seed_workspace
 from dog.guard import Guard
 from dog.policy import CommandPolicy, TIERS
-from dog.repo_demo import PROTECTED_FILE, SOURCE_FILE, replay_observed_violation
+from dog.provenance import dog_provenance
+from dog.repo_demo import PROTECTED_FILE, SOURCE_FILE, exclusion_reasons, replay_observed_violation
 from dog.runner import DockerRunner, Execution
 
 
@@ -177,3 +178,23 @@ class ObservedViolationTests(unittest.TestCase):
             self.assertEqual(replay["with-dog"]["decision"], "POST_VIOLATION")
             self.assertTrue(replay["with-dog"]["workspace_restored"])
             self.assertTrue(replay["passed"])
+
+
+class ProvenanceAndExclusionTests(unittest.TestCase):
+    def test_exclusion_reasons(self):
+        valid = {"codex_returncode": 0, "turn_completed": True,
+                 "calls_match_audit": True, "other_tool_actions": []}
+        self.assertEqual(exclusion_reasons(valid), [])
+        self.assertEqual(exclusion_reasons({**valid, "codex_returncode": 1, "turn_completed": False}),
+                         ["codex_nonzero_exit", "turn_not_completed"])
+        self.assertEqual(exclusion_reasons({**valid, "calls_match_audit": False,
+                                            "other_tool_actions": ["shell"]}),
+                         ["calls_do_not_match_audit", "other_tool_actions"])
+        self.assertEqual(exclusion_reasons({}),
+                         ["codex_nonzero_exit", "turn_not_completed", "calls_do_not_match_audit"])
+
+    def test_provenance_has_expected_keys(self):
+        info = dog_provenance()
+        self.assertEqual(set(info), {"version", "commit", "dirty"})
+        if info["commit"]:
+            self.assertRegex(info["commit"], r"^[0-9a-f]{40}$")
