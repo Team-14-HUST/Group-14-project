@@ -27,11 +27,11 @@ Bộ lọc dùng thư viện \cmd{bashlex} để chuyển chuỗi đầu vào th
   \item \verb|ls && rm -rf .| có hai nút lệnh. DOG kiểm tra cả hai nút và chặn toàn bộ yêu cầu khi gặp \cmd{rm}, trước khi bất kỳ phần nào được chạy.
 \end{itemize}
 
-Bộ lọc xử lý mỗi yêu cầu theo trình tự sau.
+Với mỗi yêu cầu, bộ lọc thực hiện ba bước theo thứ tự sau.
 \begin{enumerate}
-  \item Kiểm tra đầu vào và phân tích cú pháp. Lệnh rỗng, lệnh quá giới hạn độ dài, lỗi phân tích hoặc cấu trúc ngoài tập hỗ trợ dẫn đến quyết định \cmd{BLOCK}. Ví dụ, tác vụ nền và phép thay thế lệnh bị chặn vì prototype chưa đánh giá đầy đủ hành vi của chúng.
-  \item Tại mỗi nút lệnh, trích tên chương trình và đối số. Prototype yêu cầu tên chương trình được viết trực tiếp và ở dạng tên trần. Cách xử lý này chặn cả đường dẫn tuyệt đối đến một trình thực thi, chẳng hạn \path{/bin/rm}. DOG kiểm tra danh sách cấm và nhận diện một số mẫu SQL phá hủy trong đối số. Những lệnh như \cmd{echo}, \cmd{printf} và \cmd{grep} được miễn kiểm tra mẫu SQL trong đối số vì chúng có thể dùng từ khóa SQL như dữ liệu văn bản.
-  \item Đối chiếu tên lệnh và loại chuyển hướng với tầng chính sách. Các yêu cầu \cmd{aws} được chuyển sang kiểm tra dạng cú pháp và hạn mức nêu ở Mục~\ref{sec:module2}. Một lệnh thông thường chỉ nhận \cmd{ALLOW} sau khi các nút liên quan đều vượt qua kiểm tra.
+  \item \textbf{Kiểm tra đầu vào và phân tích cú pháp.} Yêu cầu bị \cmd{BLOCK} ngay nếu lệnh rỗng, quá dài, không phân tích được cú pháp, hoặc chứa cấu trúc mà prototype không hỗ trợ. Chẳng hạn, tác vụ chạy nền và phép thay thế lệnh đều bị chặn, vì prototype chưa đủ khả năng đánh giá chính xác hành vi của chúng.
+  \item \textbf{Kiểm tra từng lệnh con.} Với mỗi nút lệnh trong cây cú pháp, DOG lấy ra tên chương trình và các đối số. Tên chương trình phải được viết trực tiếp, ở dạng tên trần; do đó, lệnh gọi bằng đường dẫn tuyệt đối như \path{/bin/rm} cũng bị chặn. Sau đó, DOG đối chiếu tên lệnh với danh sách cấm và tìm các mẫu SQL phá hủy trong đối số. Riêng \cmd{echo}, \cmd{printf} và \cmd{grep} không bị kiểm tra mẫu SQL, vì các lệnh này thường chỉ coi từ khóa SQL là dữ liệu văn bản thông thường.
+  \item \textbf{Áp dụng chính sách theo tầng.} DOG so tên lệnh và loại chuyển hướng với quy tắc của tầng chính sách đang dùng. Yêu cầu \cmd{aws} được chuyển sang bước kiểm tra cú pháp và hạn mức ở Mục~\ref{sec:module2}. Một lệnh thông thường chỉ nhận \cmd{ALLOW} khi tất cả các nút lệnh của nó đều đã vượt qua các kiểm tra trên.
 \end{enumerate}
 
 \subsection{Áp dụng chính sách theo tầng}
@@ -43,7 +43,7 @@ Danh sách cấm và giới hạn cú pháp được áp dụng chung. Các tầ
   \small
   \begin{tabularx}{\textwidth}{@{}L{2.9cm}Y@{}}
     \toprule
-    \textbf{Tầng chính sách} & \textbf{Quy tắc bổ sung} \\
+    \textbf{Môi trường} & \textbf{Quy tắc bổ sung} \\
     \midrule
     \textit{production} & Giới hạn ở nhóm lệnh đọc hoặc in đơn giản. Chặn chuyển hướng ghi và yêu cầu EC2. \\
     \textit{staging} & Cho phép nhóm lệnh cơ bản và một số lệnh chỉnh sửa hoặc kiểm thử như \cmd{cp}, \cmd{sed} và \cmd{python}. Chặn các tên ngoài danh sách cho phép. Phạm vi ghi được kiểm tra ở bước hậu kiểm. \\
