@@ -25,7 +25,7 @@ tieu-luan-nhom-14-latex/
     ├── 4_Giai_phap_DOG.tex               # Chương 4 (4.1–4.6) — LEAD: Võ Việt Hoàng, Vũ Tiến Dũng | CO: Phạm Trung Hiếu, Cao Đức Anh
     ├── 5_Thuc_nghiem.tex                 # Chương 5 (5.1–5.4) — LEAD: Lương Nguyên | CO: Đào Việt Thắng
     ├── 6_Ket_luan.tex                    # Chương 6 (6.1–6.4) — LEAD: Khuất Minh Hoàng | CO: Đoàn Đức Cương
-    ├── Phu_luc_A.tex                     # Phụ lục A: Danh sách đầy đủ 17 sự cố tại team sản phẩm của Viettel
+    ├── Phu_luc_A.tex                     # Phụ lục A: Danh sách đầy đủ 17 sự cố tại team sản phẩm của V
     └── Phu_luc_B.tex                     # Phụ lục B: Phân công công việc Nhóm 14
 ```
 

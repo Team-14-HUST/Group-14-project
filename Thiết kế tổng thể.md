@@ -24,7 +24,7 @@
 |-----------|-------|
 | **Sự trỗi dậy của LLM trong lập trình** | Từ GPT-3 (2020) → Claude Code/Copilot/Cursor (2025-2026). LLM chuyển từ gợi ý mã → trung tâm ra quyết định của coding agent |
 | **Framework agent chính** | OpenDevin/OpenHands, SWE-agent, Claude Code, Cursor, GitHub Copilot, Devin, AutoGen |
-| **Áp dụng thực tế** | >50% developer dùng Copilot hàng ngày. Team product Viettel: 20 kỹ sư, 500+ lệnh shell/ngày qua agent |
+| **Áp dụng thực tế** | >50% developer dùng Copilot hàng ngày. Team product V: 20 kỹ sư, 500+ lệnh shell/ngày qua agent |
 | **Xu hướng tự chủ hoá** | Agent không chỉ gợi ý code mà còn: thực thi shell, chỉnh sửa file, provision cloud, tương tác repo |
 | **Hệ quả then chốt** | Lỗi LLM chuyển từ *"gợi ý sai"* → *"thay đổi trực tiếp code/config/infrastructure trước khi con người kịp kiểm tra"* |
 
@@ -41,7 +41,7 @@
 
 ### Lớp 3 — Sự cố thực tế tại doanh nghiệp (Industry Incidents)
 
-Neo vấn đề học thuật vào thực tiễn qua team product Viettel (~20 kỹ sư, outsourcing Mỹ/Nhật/EU):
+Neo vấn đề học thuật vào thực tiễn qua team product V (~20 kỹ sư, outsourcing Mỹ/Nhật/EU):
 
 | # | Sự cố | Thiệt hại | Loại rủi ro | Mức độ |
 |---|-------|-----------|-------------|--------|
