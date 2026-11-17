@@ -27,7 +27,7 @@
 \contentsline {subsection}{\numberline {2.3.3}Ý nghĩa đối với việc chọn bằng chứng}{9}{subsection.2.3.3}%
 \contentsline {section}{\numberline {2.4}Tổng hợp yêu cầu thiết kế DOG}{9}{section.2.4}%
 \contentsline {chapter}{\numberline {3}PHÂN TÍCH HIỆN TRẠNG TẠI TEAM PRODUCT TẠI V}{11}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Giới thiệu team sản phẩm của Viettel}{11}{section.3.1}%
+\contentsline {section}{\numberline {3.1}Giới thiệu team sản phẩm của V}{11}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Các sự cố điển hình}{11}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Phân tích nguyên nhân gốc}{13}{section.3.3}%
 \contentsline {section}{\numberline {3.4}Khoảng trống của các giải pháp hiện tại}{13}{section.3.4}%

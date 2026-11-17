@@ -41,7 +41,7 @@
 
 ### Lớp 3 — Sự cố thực tế tại doanh nghiệp (Industry Incidents)
 
-Neo vấn đề học thuật vào thực tiễn qua team product V (~20 kỹ sư, outsourcing Mỹ/Nhật/EU):
+Neo vấn đề học thuật vào thực tiễn qua team product V:
 
 | # | Sự cố | Thiệt hại | Loại rủi ro | Mức độ |
 |---|-------|-----------|-------------|--------|
