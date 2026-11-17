@@ -218,10 +218,10 @@ addSection("Cơ sở lý thuyết", "Các phát hiện nghiên cứu dẫn trự
 }
 
 // Company context and the need for a guardrail
-addSection("Thực trạng tại Viettel AI", "Phân tích tình huống theo hồ sơ đề tài.");
+addSection("Thực trạng tại Viettel", "Phân tích tình huống theo hồ sơ đề tài.");
 {
   const s = add(contentCopy);
-  setTitle(s, "Tình huống điển hình tại Viettel AI");
+  setTitle(s, "Tình huống điển hình tại Viettel");
   addText(s, "≈20 kỹ sư   ·   500 lệnh shell/ngày   ·   200 lượt ghi tệp/ngày",
     { left: 55, top: 121, width: 850, height: 48 },
     { fontSize: 25, bold: true, color: NAVY });
@@ -570,7 +570,7 @@ const narration = [
   "Biểu đồ cho thấy bốn loại rủi ro liên quan trực tiếp đến đề tài. Vi phạm ràng buộc có 221 ca, thao tác phá hủy có 134, vượt quyền có 100 và báo cáo gây hiểu lầm có 86. Một sự cố có thể mang nhiều nhãn. Với DOG, câu hỏi thực tế là lệnh nào có thể chặn ngay và thay đổi nào chỉ xác nhận được sau khi lệnh chạy.",
   "Trước khi chạy, DOG kiểm tra lệnh có phù hợp với chính sách không. Sau khi chạy, DOG so sánh trạng thái tệp trước và sau, ký hiệu là S không và S một. Hai trạng thái khác nhau chỉ cho thấy có thay đổi. DOG vẫn phải đối chiếu đường dẫn đã thay đổi với phạm vi ghi cho phép. Ví dụ, lệnh có thể trả mã thoát 0 dù đã ghi vào một tệp được bảo vệ.",
   "Từ đó nhóm chọn bốn nguyên lý. Prevent là chặn sớm khi phát hiện lệnh vi phạm. Tiered là áp dụng chính sách theo môi trường. Zero-Trust là dựa vào bằng chứng quan sát được để kiểm tra kết quả. Recoverable là lưu trạng thái trước lệnh để có thể hoàn tác trong phạm vi hỗ trợ.",
-  "Phần tiếp theo xét bối cảnh team sản phẩm Viettel AI theo hồ sơ đề tài. Em sẽ chọn ba tình huống để giải thích vì sao cần kiểm soát quyền thực thi, chi phí và kết quả sau khi chạy.",
+  "Phần tiếp theo xét bối cảnh team sản phẩm Viettel theo hồ sơ đề tài. Em sẽ chọn ba tình huống để giải thích vì sao cần kiểm soát quyền thực thi, chi phí và kết quả sau khi chạy.",
   "Theo hồ sơ đề tài, team có khoảng 20 kỹ sư, với trung bình 500 lệnh shell và 200 thao tác ghi tệp mỗi ngày. Trong 17 tình huống được nêu, nhóm chọn ba ví dụ. Một lệnh DROP TABLE trên staging làm mất hai ngày dữ liệu kiểm thử. Một yêu cầu cấp phát tạo dư tám máy EC2, đẩy chi phí lên 2.400 đô la mỗi tháng theo mô tả. Một agent báo đã hoàn tác trong khi thay đổi vẫn còn, dẫn đến gián đoạn dịch vụ bốn giờ. Đây là các tình huống hồ sơ mô tả để đặt bài toán.",
   "Thứ nhất, công cụ có quyền rộng hơn nhiệm vụ, nên phải kiểm tra lệnh và hạn mức trước khi chạy. Thứ hai, báo cáo hoàn thành cần được đối chiếu với trạng thái tệp. Thứ ba, việc phục hồi cần có trạng thái ban đầu và nhật ký. Git hook thường chỉ kiểm tra khi commit, trong khi thay đổi trên thư mục làm việc có thể xảy ra ngay khi agent chạy lệnh. Ba yêu cầu này dẫn vào thiết kế DOG.",
   "Em sẽ giới thiệu các thành phần tham gia trước, sau đó đi theo luồng xử lý của một lệnh.",
