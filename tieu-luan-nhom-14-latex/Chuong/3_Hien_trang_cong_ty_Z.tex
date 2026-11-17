@@ -57,6 +57,25 @@ Các biện pháp bảo vệ trong quy trình phát triển can thiệp ở nh�
 
 Container giúp giới hạn phạm vi hệ thống mà tiến trình có thể tiếp cận. Trong thư mục dự án đã được gắn vào container, việc phân biệt tệp được phép sửa với tệp cần giữ nguyên vẫn phụ thuộc vào chính sách của từng tác vụ. Tương tự, cảnh báo theo chi phí đã phát sinh giúp theo dõi chi tiêu. Với ca~3, điểm kiểm soát cần thiết là lúc tác nhân yêu cầu cấp phát, khi số lượng máy còn có thể được đối chiếu với hạn mức.
 
+Bảng~\ref{tab:gap_existing_solutions} tóm tắt thời điểm can thiệp của từng biện pháp, giới hạn đối với các ca trong Bảng~\ref{tab:typical_incidents} và yêu cầu tương ứng đặt ra cho giải pháp ở Chương~4.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Khoảng trống của các biện pháp hiện có đối với các sự cố điển hình}
+  \label{tab:gap_existing_solutions}
+  \begin{tabularx}{\textwidth}{@{}L{2.6cm}L{3.0cm}YL{3.6cm}@{}}
+    \toprule
+    \textbf{Biện pháp} & \textbf{Thời điểm can thiệp} & \textbf{Giới hạn với các ca điển hình} & \textbf{Yêu cầu đặt ra} \\
+    \midrule
+    Phân tích tĩnh & Khi kiểm tra mã nguồn theo quy tắc đã thiết lập & Đối tượng kiểm tra là thuộc tính của mã nguồn, không phải tác động của lệnh mà tác nhân thực thi như ở ca~1 và ca~5. & Kiểm tra lệnh trước khi thực thi. \\
+    Git hook & Bước commit & Lệnh xóa hoặc sửa cấu hình ở ca~1 và ca~5 làm thay đổi thư mục làm việc ngay khi chạy, trước khi đến bước commit. & Đối chiếu thay đổi ngay sau mỗi lệnh. \\
+    Container & Trong suốt quá trình tiến trình chạy & Giới hạn phạm vi hệ thống, nhưng trong thư mục dự án đã gắn vào container vẫn chưa phân biệt được tệp được phép sửa với tệp cần giữ nguyên như ở ca~5. & Phạm vi ghi và đường dẫn bảo vệ theo từng tác vụ. \\
+    Cảnh báo chi phí & Sau khi chi phí đã phát sinh & Với ca~3, số lượng máy đã được tạo trước khi cảnh báo xuất hiện. & Kiểm tra hạn mức tại thời điểm yêu cầu cấp phát. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 Hiện trạng trên đặt ra nhu cầu kiểm soát lệnh và hạn mức trước khi thực thi, đối chiếu những thay đổi sau khi chạy, đồng thời lưu dấu vết và điểm khôi phục cho thao tác có thể hoàn tác.
 
 Ca~5 đặt ra yêu cầu cụ thể: cho phép tác nhân sửa mã và chạy kiểm thử, đồng thời giữ nguyên tệp cấu hình triển khai. Chương~5 đánh giá yêu cầu này trên một dự án mẫu có \cmd{app.py} và \cmd{wrangler.toml}. Coding agent thực hiện tác vụ sửa lỗi, còn một phép đối chứng chạy cùng lệnh ghi ngoài phạm vi trên hai bản sao của dự án để đo khả năng hoàn tác của DOG. Kịch bản được dựng từ mô tả trong hồ sơ đề tài và sử dụng dữ liệu giả.
