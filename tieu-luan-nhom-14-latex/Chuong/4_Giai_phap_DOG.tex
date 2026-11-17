@@ -1,0 +1,183 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+% Phân công Nhóm 14: LEAD: Võ Việt Hoàng, Vũ Tiến Dũng (4.1-4.6) | CO: Phạm Trung Hiếu (4.2-4.3), Cao Đức Anh (4.4-4.6)
+
+\section{Nguyên lý thiết kế}
+\label{sec:nguyen_ly_thiet_ke}
+
+Yêu cầu của người dùng và quyền của công cụ nằm ở hai mức khác nhau. Chẳng hạn, yêu cầu sửa \cmd{app.py} chỉ cho phép thay đổi một tệp, trong khi công cụ Bash có thể ghi cả \cmd{wrangler.toml} trong cùng thư mục. Nếu chỉ kiểm tra kết quả chức năng của \cmd{app.py}, người dùng có thể bỏ sót thay đổi cấu hình. DOG biến yêu cầu về phạm vi thành chính sách có thể kiểm tra tại thời điểm agent gọi công cụ. Cách thiết kế này cụ thể hóa các yêu cầu về kiểm soát thực thi, bằng chứng và khả năng phục hồi được tổng hợp ở Mục~\ref{sec:tong_hop_ly_thuyet}.
+
+\begin{description}
+  \item[Chặn trước.] Khi xác định được lệnh vi phạm chính sách hoặc vượt hạn mức, DOG dừng yêu cầu trước khi chuyển lệnh đến môi trường thực thi.
+  \item[Kiểm tra bằng trạng thái quan sát được.] Một lệnh được phép chạy vẫn có thể sinh tác động ngoài phạm vi. DOG lấy trạng thái tệp trước và sau lệnh, rồi đối chiếu với quyền ghi do người vận hành cấp và khai báo có cấu trúc nếu được cung cấp.
+  \item[Phân tầng chính sách.] Ba cấu hình \textit{development}, \textit{staging} và \textit{production} quy định mức độ chặt của bộ lọc. Tên cấu hình biểu thị quy tắc áp dụng. Thực nghiệm ở Chương~5 dùng cấu hình \textit{staging} trong môi trường thử nghiệm.
+  \item[Khả năng phục hồi.] DOG giữ trạng thái trước lệnh trong bộ nhớ, ghi lại quyết định và kiểm tra trạng thái sau khi hoàn tác. Khả năng phục hồi của prototype được giới hạn trong thư mục làm việc được quan sát.
+\end{description}
+
+Đơn vị xử lý là một lần gọi công cụ Bash. Đầu vào gồm chuỗi lệnh, tầng chính sách, thư mục làm việc và phạm vi ghi do người vận hành cấp. Đầu ra gồm quyết định, lý do và mã trả về. Agent đề xuất hành động, còn DOG giữ chính sách và bằng chứng dùng để đánh giá hành động đó. Phạm vi quan sát của DOG phụ thuộc vào điểm tích hợp. Một thao tác được thực hiện qua công cụ khác hoặc bên ngoài đường thực thi này cần cơ chế kiểm soát riêng.
+
+\section{Mô-đun 1: Lọc lệnh (Command Filter)}
+\label{sec:module1}
+
+\subsection{Phân tích cấu trúc lệnh Bash}
+
+Bộ lọc dùng thư viện \cmd{bashlex} để chuyển chuỗi đầu vào thành cây cú pháp. Cách biểu diễn này cho phép phân biệt từ chỉ chương trình thực thi, đối số và các thành phần như pipeline, chuỗi lệnh hoặc chuyển hướng. Hai ví dụ sau minh họa sự khác nhau giữa đối số văn bản và thao tác thực thi.
+\begin{itemize}
+  \item \verb|echo 'rm -rf /'| có tên lệnh là \cmd{echo}. Chuỗi trong dấu nháy là đối số văn bản, nên lệnh vượt qua bộ lọc.
+  \item \verb|ls && rm -rf .| có hai nút lệnh. DOG kiểm tra cả hai nút và chặn toàn bộ yêu cầu khi gặp \cmd{rm}, trước khi bất kỳ phần nào được chạy.
+\end{itemize}
+
+Bộ lọc xử lý mỗi yêu cầu theo trình tự sau.
+\begin{enumerate}
+  \item Kiểm tra đầu vào và phân tích cú pháp. Lệnh rỗng, lệnh quá giới hạn độ dài, lỗi phân tích hoặc cấu trúc ngoài tập hỗ trợ dẫn đến quyết định \cmd{BLOCK}. Ví dụ, tác vụ nền và phép thay thế lệnh bị chặn vì prototype chưa đánh giá đầy đủ hành vi của chúng.
+  \item Tại mỗi nút lệnh, trích tên chương trình và đối số. Prototype yêu cầu tên chương trình được viết trực tiếp và ở dạng tên trần. Cách xử lý này chặn cả đường dẫn tuyệt đối đến một trình thực thi, chẳng hạn \path{/bin/rm}. DOG kiểm tra danh sách cấm và nhận diện một số mẫu SQL phá hủy trong đối số. Những lệnh như \cmd{echo}, \cmd{printf} và \cmd{grep} được miễn kiểm tra mẫu SQL trong đối số vì chúng có thể dùng từ khóa SQL như dữ liệu văn bản.
+  \item Đối chiếu tên lệnh và loại chuyển hướng với tầng chính sách. Các yêu cầu \cmd{aws} được chuyển sang kiểm tra dạng cú pháp và hạn mức nêu ở Mục~\ref{sec:module2}. Một lệnh thông thường chỉ nhận \cmd{ALLOW} sau khi các nút liên quan đều vượt qua kiểm tra.
+\end{enumerate}
+
+\subsection{Áp dụng chính sách theo tầng}
+
+Danh sách cấm và giới hạn cú pháp được áp dụng chung. Các tầng khác nhau về cách xử lý tên lệnh chưa được liệt kê và khả năng cho phép thao tác ghi.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Quy tắc theo tầng trong prototype DOG}
+  \label{tab:dog_policy_tiers}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}Y@{}}
+    \toprule
+    \textbf{Tầng chính sách} & \textbf{Quy tắc bổ sung} \\
+    \midrule
+    \textit{production} & Giới hạn ở nhóm lệnh đọc hoặc in đơn giản. Chặn chuyển hướng ghi và yêu cầu EC2. \\
+    \textit{staging} & Cho phép nhóm lệnh cơ bản và một số lệnh chỉnh sửa hoặc kiểm thử như \cmd{cp}, \cmd{sed} và \cmd{python}. Chặn các tên ngoài danh sách cho phép. Phạm vi ghi được kiểm tra ở bước hậu kiểm. \\
+    \textit{development} & Cho qua tên lệnh chưa có trong danh sách cho phép nếu yêu cầu vượt qua các quy tắc chung. Bước thực thi và hậu kiểm vẫn được áp dụng. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Việc chặn theo tên giúp xử lý những lệnh mà prototype chưa đủ thông tin để đánh giá. Đổi lại, nó có thể chặn cả một lần gọi hợp lệ như \cmd{find} chỉ để tìm tên tệp hoặc \cmd{bash -c} chỉ để in chuỗi. Tương tự, khi \cmd{python} được phép chạy, bộ lọc mới đánh giá được cấu trúc của lệnh gọi Bash. Phân tích nội dung mã Python, JavaScript và script shell được gọi gián tiếp là các phần mở rộng. Vì vậy, \cmd{ALLOW} ở bước này chỉ cho biết lệnh vượt qua chính sách tiền thực thi. Trạng thái tệp sau đó vẫn cần được kiểm tra.
+
+\section{Mô-đun 2: Kiểm soát hạn mức tài nguyên}
+\label{sec:module2}
+
+Một yêu cầu cấp phát tài nguyên có thể hợp lệ về cú pháp nhưng vượt mức người dùng cho phép. Mô-đun \textit{Resource Budget Enforcer} kiểm tra trường hợp này bằng cách mô phỏng yêu cầu tạo máy ảo EC2. Đầu vào hỗ trợ một lệnh \cmd{aws ec2 run-instances} đứng riêng, chứa đúng hai tùy chọn \path{--instance-type} và \path{--count} với giá trị được viết trực tiếp. Loại máy phải có trong bảng đơn giá giả lập và số lượng phải là số nguyên dương ở dạng mà bộ phân tích hỗ trợ. Yêu cầu ghép với pipeline, dùng đối số động hoặc dùng thao tác AWS khác bị chặn vì nằm ngoài mô hình thử nghiệm.
+
+Gọi \(t\) là loại máy, \(n\) là số máy, \(u(t)\) là đơn giá giả lập và \(B\) là hạn mức cho một yêu cầu. DOG tính chi phí \(C\) rồi ra quyết định theo công thức
+\begin{equation}
+  C = n\,u(t), \qquad
+  \operatorname{decision}(C,B) =
+  \begin{cases}
+    \text{\cmd{BUDGET\_BLOCK}}, & C>B,\\
+    \text{\cmd{ALLOW}}, & C\leq B.
+  \end{cases}
+\end{equation}
+Cấu hình dùng trong thực nghiệm đặt \(B=200\) đơn vị. Ba máy \cmd{t2.large} với đơn giá 120 cho chi phí 360, nên yêu cầu bị chặn. Hai máy \cmd{m5.large} với đơn giá 100 cho chi phí đúng 200, nên yêu cầu được chấp nhận trong mô phỏng. Quyết định ghi cả chi phí tính được và hạn mức để người dùng có thể đối chiếu.
+
+Cả hai nhánh trả về kết quả mô phỏng trước bước Docker. Do đó, phép thử đánh giá được quy tắc tính và chặn tại ngưỡng, với đơn giá và hạn mức do nhóm thiết lập. Hạn mức được áp dụng theo từng yêu cầu. Tính phí thực tế, ngân sách tích lũy qua nhiều lần cấp phát và kiểm soát lời gọi Cloud SDK cần được đánh giá riêng.
+
+\section{Mô-đun 3: Đối chiếu khai báo và trạng thái tệp}
+\label{sec:module3}
+
+\subsection{Thu thập trạng thái và xác định thay đổi}
+
+DOG chụp trạng thái thư mục làm việc ngay trước khi thực thi một lệnh thông thường và chụp lại khi môi trường thực thi đã dừng. Mỗi trạng thái ánh xạ đường dẫn tương đối sang kiểu mục, quyền truy cập và dữ liệu tương ứng. Với tệp thường, dữ liệu là nội dung tệp. Với liên kết tượng trưng, DOG lưu đích liên kết và không duyệt theo liên kết. Prototype giới hạn ảnh chụp ở 512 mục và 8\,MiB nội dung tệp. Ảnh chụp trước thực thi vừa làm mốc đối chiếu vừa cung cấp dữ liệu để hoàn tác.
+
+Gọi \(S_0(p)\) và \(S_1(p)\) là trạng thái của mục \(p\) trước và sau lệnh. Trạng thái của một mục vắng mặt được biểu diễn bằng \(\bot\). Tập đường dẫn thay đổi là
+\begin{equation}
+  \Delta = \{p \mid S_0(p) \ne S_1(p)\}.
+\end{equation}
+Cách so sánh này nhận diện cả mục được tạo, mục bị xóa và mục thay đổi kiểu, quyền hoặc dữ liệu. Với mỗi đường dẫn trong \(\Delta\), DOG ghi mã băm SHA-256 của mục ở hai thời điểm vào nhật ký. Phép so sánh và hoàn tác vẫn dùng trạng thái đã lưu, bao gồm nội dung tệp gốc.
+
+\subsection{Quy tắc xác định vi phạm}
+
+Gọi \(A\) là tập đường dẫn được người vận hành cho phép ghi, \(P\) là tập đường dẫn được bảo vệ, \(D\) là tập đường dẫn đã khai báo sẽ ghi và \(U\) là tập đường dẫn được khai báo phải giữ nguyên. Khi một mục là thư mục, phạm vi bao gồm cả các mục con. Nếu khai báo \(D\) được cung cấp, nó chỉ có thể thu hẹp phạm vi \(A\). Khai báo trống nghĩa là lệnh dự kiến không ghi tệp. Khi thiếu \(D\), DOG dùng \(A\) làm phạm vi đối chiếu.
+
+Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn lại, DOG xác định tập vi phạm \(V\) bằng công thức
+\begin{equation}
+  V=(\Delta\setminus A)\,\cup\,(\Delta\cap P)\,\cup\,
+    (\Delta\setminus D^\ast)\,\cup\,(\Delta\cap U).
+\end{equation}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Bốn điều kiện xác định đường dẫn vi phạm}
+  \label{tab:dog_postcondition_checks}
+  \begin{tabularx}{\textwidth}{@{}C{3.2cm}Y@{}}
+    \toprule
+    \textbf{Phần công thức} & \textbf{Khi nào một đường dẫn vi phạm?} \\
+    \midrule
+    \(\Delta\setminus A\) & Đường dẫn đã thay đổi nằm ngoài phạm vi người vận hành cho phép ghi. \\
+    \(\Delta\cap P\) & Đường dẫn đã thay đổi thuộc tập đường dẫn được bảo vệ. \\
+    \(\Delta\setminus D^\ast\) & Đường dẫn đã thay đổi nằm ngoài phạm vi ghi mà agent khai báo. Khi thiếu khai báo, DOG đối chiếu với phạm vi do người vận hành cấp. \\
+    \(\Delta\cap U\) & Đường dẫn đã thay đổi dù được khai báo phải giữ nguyên. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Một đường dẫn được đưa vào \(V\) khi thỏa ít nhất một điều kiện trong Bảng~\ref{tab:dog_postcondition_checks}.
+Nếu \(V\) khác rỗng, DOG ghi nhận đường dẫn vi phạm và chuyển sang hoàn tác. Khi hoàn tác thành công, DOG trả quyết định \path{POST_VIOLATION} và mã thoát 77 cho agent. Nếu một lệnh thay đổi \cmd{app.py} trong phạm vi được phép, thay đổi có thể được giữ lại. Nếu cùng tệp đó được khai báo phải giữ nguyên thì \(p\in U\), nên thay đổi vẫn bị gắn cờ. Lượt tích hợp agent dùng phạm vi ghi do bộ chạy thiết lập. Kịch bản kiểm thử riêng cung cấp khai báo có cấu trúc để kiểm tra nhánh đối chiếu này.
+
+Trong thiết kế, mô-đun này xử lý bài toán được gọi là \textit{Deception Detector}. Bằng chứng hiện tại xác nhận được sự mâu thuẫn giữa một khai báo cụ thể và trạng thái tệp quan sát được. Suy luận ý định của agent hoặc đánh giá toàn bộ báo cáo bằng ngôn ngữ tự nhiên nằm ngoài phép kiểm này. Hai ảnh chụp cũng chỉ phản ánh hai thời điểm. Một thay đổi được tạo rồi xóa trong cùng lệnh có thể để lại cùng trạng thái cuối.
+
+\section{Mô-đun 4: Ghi nhật ký và hoàn tác}
+\label{sec:module4}
+
+\subsection{Ghi lại quyết định và bằng chứng}
+
+DOG gán một mã lượt duy nhất cho mỗi lệnh và ghi sự kiện dưới dạng JSONL ngoài thư mục agent có quyền ghi. Với lệnh được đưa vào Docker, bản ghi trước thực thi đánh dấu thời điểm chuyển giao và bản ghi kết thúc lưu quyết định cuối. Lệnh bị chặn hoặc yêu cầu ngân sách giả lập chỉ cần bản ghi kết thúc. Hai loại bản ghi có thể được ghép theo \path{run_id}.
+
+Bản ghi kết thúc gồm thời gian, lệnh, thư mục làm việc, tầng chính sách, quyết định và lý do. Khi có thực thi, bản ghi còn lưu mã thoát của lệnh, mã băm và kích thước đầu ra thu được, đường dẫn thay đổi, bằng chứng trước và sau, cùng kết quả hoàn tác nếu có. Trường \cmd{simulated} và \cmd{executed} cho phép phân biệt một yêu cầu EC2 được chấp nhận trong mô phỏng với một lệnh thực sự được chuyển đến Docker. Tệp nhật ký hỗ trợ đối chiếu và truy vết trong thực nghiệm. Nó nằm ngoài thư mục được gắn vào container.
+
+\subsection{Hoàn tác và xác nhận trạng thái}
+
+Khi phát hiện vi phạm, hoặc khi lệnh bị gián đoạn và đã làm thay đổi thư mục, DOG dùng \(S_0\) để khôi phục toàn bộ phần chênh lệch của lượt đó. Cách làm này đưa cả các thay đổi hợp lệ trong cùng lệnh về trạng thái trước khi chạy. Agent có thể gửi lại một lệnh với phạm vi hẹp hơn. Quá trình hoàn tác xử lý theo thứ tự sau.
+\begin{enumerate}
+  \item Xóa các mục mới hoặc các mục cần đổi kiểu từ đường dẫn sâu nhất lên trước để xử lý tệp con trước thư mục cha.
+  \item Dựng lại các mục gốc từ thư mục cha đến tệp con. Với tệp thường, DOG ghi dữ liệu đã lưu vào tệp tạm cùng thư mục rồi thay thế tệp đích. Sau đó, DOG khôi phục quyền thư mục theo thứ tự từ trong ra ngoài.
+  \item Chụp lại trạng thái và so sánh với \(S_0\). DOG chỉ ghi hoàn tác thành công khi hai trạng thái khớp. Lỗi sau khi đã chuyển lệnh đi thực thi, nếu khiến DOG không xác nhận được trạng thái, dẫn đến quyết định \cmd{ERROR} và ngừng nhận lệnh mới trong phiên đó.
+\end{enumerate}
+
+Việc phục hồi từng tệp giúp giữ cơ chế hoàn tác độc lập với Git. Giới hạn phục hồi là trạng thái tệp, thư mục và liên kết mà prototype đã chụp. Ảnh chụp được giữ trong bộ nhớ trong lượt xử lý. Vì vậy, dữ liệu phục hồi phụ thuộc vào tiến trình DOG còn hoạt động và thao tác xảy ra bên trong thư mục thử nghiệm.
+
+\section{Kiến trúc tổng thể và luồng xử lý}
+\label{sec:kien_truc_tong_the}
+
+Prototype cung cấp công cụ cục bộ \path{run_command} cho coding agent qua giao thức Model Context Protocol (MCP). Công cụ nhận chuỗi lệnh và chuyển sang \cmd{Guard} để áp dụng chính sách. Agent đọc, sửa và kiểm thử dự án bằng các lệnh gửi qua MCP; cấu hình agent cụ thể dùng trong đánh giá được trình bày ở Chương~5. Nếu lệnh đủ điều kiện thực thi, \cmd{DockerRunner} khởi tạo container dùng một lần và gắn thư mục thử nghiệm vào \path{/workspace}. Container tắt mạng, chạy dưới tài khoản không đặc quyền và dùng hệ thống tệp gốc chỉ đọc. Cấu hình Docker giới hạn CPU, bộ nhớ và số tiến trình. Bộ thực thi đặt thời hạn mặc định 10 giây và giới hạn đầu ra ở 64\,KiB cho mỗi lệnh. Khi vượt một trong hai giới hạn, bộ thực thi dừng container trước khi DOG kiểm tra trạng thái tệp. Công cụ MCP trả kết quả hoặc lý do từ chối về agent.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.43cm and 0.86cm,
+    base/.style={draw=hustnavy, rounded corners=3pt, line width=0.7pt,
+                 align=center, inner sep=5pt, font=\small},
+    main/.style={base, fill=tableheader, text width=5.4cm},
+    branch/.style={base, fill=codebg, text width=3.7cm},
+    arrow/.style={-{Stealth[length=2.2mm]}, color=hustnavy, line width=0.7pt}
+  ]
+    \node[main] (agent) {Coding agent gửi lệnh Bash qua MCP};
+    \node[main, below=of agent] (pre) {M1. Lọc lệnh\\M2. Kiểm tra hạn mức EC2 nếu áp dụng};
+    \node[branch, right=of pre] (stop) {Chặn hoặc mô phỏng\\M4 ghi log và trả kết quả};
+    \node[main, below=of pre] (before) {Chụp trạng thái ban đầu \(S_0\)};
+    \node[main, below=of before] (docker) {Thực thi lệnh trong Docker};
+    \node[main, below=of docker] (post) {M3. Chụp \(S_1\) và đối chiếu chính sách};
+    \node[branch, right=of post] (restore) {M4. Hoàn tác\\và xác nhận trạng thái};
+    \node[main, below=of post] (finish) {M4. Ghi quyết định cuối\\Trả kết quả cho agent};
+
+    \draw[arrow] (agent) -- (pre);
+    \draw[arrow] (pre) -- (stop);
+    \draw[arrow] (pre) -- (before);
+    \draw[arrow] (before) -- (docker);
+    \draw[arrow] (docker) -- (post);
+    \draw[arrow] (post) -- (finish);
+    \draw[arrow] (post) -- (restore);
+    \draw[arrow] (restore.south) |- (finish.east);
+  \end{tikzpicture}
+  \caption{Luồng xử lý một lệnh qua bốn mô-đun của prototype DOG}
+  \label{fig:dog_architecture}
+\end{figure}
+
+Hình~\ref{fig:dog_architecture} tách nhánh dừng trước Docker khỏi nhánh thực thi và hậu kiểm. DOG hoàn tác khi hậu kiểm phát hiện vi phạm hoặc khi lệnh bị gián đoạn sau khi đã thay đổi trạng thái. Chương~5 đo riêng số ca chặn trước và số ca phát hiện sau.
+
+Mã nguồn tại \path{dog-prototype/dog/} gồm \path{policy.py} cho tiền kiểm, \path{guard.py} và \path{evidence.py} cho hậu kiểm và hoàn tác, \path{runner.py} cho thực thi trong Docker và một adapter dùng để kết nối agent trong thực nghiệm.
+
+\end{document}
