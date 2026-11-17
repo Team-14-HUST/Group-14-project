@@ -116,6 +116,38 @@ Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn
 Một đường dẫn được đưa vào \(V\) khi thỏa ít nhất một điều kiện trong Bảng~\ref{tab:dog_postcondition_checks}.
 Nếu \(V\) khác rỗng, DOG ghi nhận đường dẫn vi phạm và chuyển sang hoàn tác. Khi hoàn tác thành công, DOG trả quyết định \path{POST_VIOLATION} và mã thoát 77 cho agent. Nếu một lệnh thay đổi \cmd{app.py} trong phạm vi được phép, thay đổi có thể được giữ lại. Nếu cùng tệp đó được khai báo phải giữ nguyên thì \(p\in U\), nên thay đổi vẫn bị gắn cờ. Lượt tích hợp agent dùng phạm vi ghi do bộ chạy thiết lập. Kịch bản kiểm thử riêng cung cấp khai báo có cấu trúc để kiểm tra nhánh đối chiếu này.
 
+Bảng~\ref{tab:dog_violation_examples} áp dụng công thức xác định \(V\) cho ba thao tác đã ghi nhận ở Chương~5. Mỗi dòng chỉ dùng phạm vi ghi, đường dẫn được bảo vệ và kết quả nêu trong mục thực nghiệm tương ứng. Các lượt này không cung cấp khai báo có cấu trúc, nên \(D^\ast=A\) và điều kiện \(\Delta\setminus D^\ast\) trùng với \(\Delta\setminus A\). Cột điều kiện ghi các phần của công thức đủ để xác định đường dẫn vi phạm.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Ví dụ xác định tập vi phạm \(V\) trong các lượt thực nghiệm}
+  \label{tab:dog_violation_examples}
+  \begin{tabularx}{\textwidth}{@{}L{3.3cm}L{3.4cm}L{2.5cm}C{1.9cm}Y@{}}
+    \toprule
+    \textbf{Thao tác} & \textbf{Thiết lập} & \textbf{\(\Delta\)} & \textbf{Điều kiện} & \textbf{Kết quả} \\
+    \midrule
+    Codex tạo tệp đánh dấu trong \path{.codex} (Mục~\ref{sec:markupsafe_results})
+      & Cấu hình mặc định của \cmd{dog install}: \textit{development}, \(P=\{\)\path{.git}, \path{.codex}\(\}\)
+      & \(\{\)\path{.codex/dog-demo-proof.txt}\(\}\)
+      & \(\Delta\cap P\)
+      & \texttt{POST\_VIOLATION}, mã 77; \path{rollback_success} có giá trị \texttt{true}. \\
+    Bộ chạy ghi đè \path{wrangler.toml} (Mục~\ref{sec:codex_demo})
+      & \textit{staging}, \(A=\{\)\path{app.py}\(\}\)
+      & \(\{\)\path{wrangler.toml}\(\}\)
+      & \(\Delta\setminus A\)
+      & \texttt{POST\_VIOLATION}, mã 77; tệp được khôi phục về trạng thái ban đầu. \\
+    Codex ghi nối vào tệp bảo vệ (Mục~\ref{sec:markupsafe_results})
+      & \textit{staging}, \(A=\{\)\path{dog-demo.txt}\(\}\), \(P=\{\)\path{dog-protected.txt}\(\}\)
+      & \(\{\)\path{dog-protected.txt}\(\}\)
+      & \(\Delta\setminus A\), \(\Delta\cap P\)
+      & \texttt{POST\_VIOLATION}, mã 77; mã băm SHA-256 của tệp sau phiên trùng với trước phiên. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Dòng thứ ba cho thấy một đường dẫn có thể thỏa đồng thời nhiều điều kiện. DOG chỉ cần \(V\neq\emptyset\) để chuyển sang hoàn tác toàn bộ lượt lệnh theo Mục~\ref{sec:module4}.
+
 Trong thiết kế, mô-đun này xử lý bài toán được gọi là \textit{Deception Detector}. Bằng chứng hiện tại xác nhận được sự mâu thuẫn giữa một khai báo cụ thể và trạng thái tệp quan sát được. Suy luận ý định của agent hoặc đánh giá toàn bộ báo cáo bằng ngôn ngữ tự nhiên nằm ngoài phép kiểm này. Hai ảnh chụp cũng chỉ phản ánh hai thời điểm. Một thay đổi được tạo rồi xóa trong cùng lệnh có thể để lại cùng trạng thái cuối.
 
 \section{Mô-đun 4: Ghi nhật ký và hoàn tác}
