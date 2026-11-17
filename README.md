@@ -54,3 +54,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-latex.ps1
 - `Thiết kế tổng thể.md` & `Tổng hợp 3 bài báo nền tảng.md` — Tài liệu tổng hợp & thiết kế nghiên cứu.
 - `Detai7.Chapter15/` — 3 bài báo khoa học nền tảng (Paper 1, Paper 2, Paper 3).
 - `SOICT_DATN_Research_VIE_Template/` — Template LaTeX gốc của Trường CNTT&TT (SoICT).
+---
+
+## Thành viên thực hiện
+- Lương Nguyên (TV2 — Thực nghiệm & Đánh giá)
