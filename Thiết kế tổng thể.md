@@ -41,7 +41,7 @@
 
 ### Lớp 3 — Sự cố thực tế tại doanh nghiệp (Industry Incidents)
 
-Neo vấn đề học thuật vào thực tiễn qua team product V:
+Neo vấn đề học thuật vào thực tiễn qua team :
 
 | # | Sự cố | Thiệt hại | Loại rủi ro | Mức độ |
 |---|-------|-----------|-------------|--------|
@@ -278,55 +278,6 @@ flowchart LR
     I4 --> S3
     I1 & I2 & I3 & I4 & I5 --> S4
 ```
-
----
-
-## E. BẢNG PHÂN CÔNG CÔNG VIỆC THEO CHƯƠNG (2 người/nhiệm vụ)
-
-> Giả định nhóm **8 thành viên**: A, B, C, D, E, F, G, H
-
-### E.1. Ma trận phân công chi tiết
-
-| Chương | Nội dung | Phụ trách | Vai trò cụ thể | Deadline gợi ý |
-|--------|----------|-----------|----------------|:---:|
-| **Ch.1** | **Giới thiệu** | **A + B** | | **Tuần 1** |
-| 1.1–1.2 | Bối cảnh & Vấn đề | A | Viết bối cảnh công nghệ, phân tích 547 sự cố Paper 1 | |
-| 1.3–1.4 | Mục tiêu, Đối tượng & Phạm vi | B | Xác định mục tiêu DOG, giới hạn phạm vi | |
-| 1.5–1.6 | Phương pháp & Đóng góp | A + B | Phối hợp viết phương pháp luận & đóng góp | |
-| **Ch.2** | **Cơ sở lý thuyết** | **C + D** | | **Tuần 2** |
-| 2.1 | Paper 1: Operational Safety | C | Taxonomy 33 loại rủi ro, top 3 rủi ro chính | |
-| 2.2 | Paper 2: VeriGen-C | D | Joint construction, diagnosis-routed repair | |
-| 2.3 | Paper 3: Requirement Faithfulness | C + D | Bimodal spec, faithfulness gap, RULER | |
-| **Ch.3** | **Phân tích hiện trạng công ty** | **A + C** | | **Tuần 2** |
-| 3.1–3.2 | Giới thiệu & Sự cố | A | 17 sự cố, bảng mapping chi tiết | |
-| 3.3–3.4 | Nguyên nhân gốc & Khoảng trống | C | 3 nguyên nhân, so sánh giải pháp hiện tại | |
-| **Ch.4** | **Giải pháp DOG** | **E + F** | | **Tuần 3** |
-| 4.1 | Nguyên lý thiết kế | E | 4 nguyên lý: Prevent, Zero-trust, Tiered, Recoverable | |
-| 4.2 | Module 1: Command Filter | E | Whitelist/Deny-list, pattern matching, tiered policy | |
-| 4.3 | Module 2: Resource Budget | F | Phân tích lệnh provision, tra budget, ví dụ | |
-| 4.4 | Module 3: Deception Detector | F | Checksum, Git diff, log analysis | |
-| 4.5 | Module 4: Audit & Rollback | E + F | Cấu trúc log, 3 cơ chế rollback | |
-| 4.6 | Kiến trúc tổng thể & Luồng xử lý | E + F | Vẽ sơ đồ, mô tả 8 bước | |
-| **Ch.5** | **Thực nghiệm & Đánh giá** | **G + H** | | **Tuần 3-4** |
-| 5.1 | Thiết lập thực nghiệm | G | Môi trường, 50 kịch bản (30 destructive + 20 benign) | |
-| 5.2 | Kết quả thực nghiệm | H | DR 92%, FPR 8%, FNR 3%, Overhead 320ms | |
-| 5.3 | Các issue gặp phải | G + H | 4 issue: FP, false alarm, script gián tiếp, API cloud | |
-| 5.4 | Khắc phục & Cải thiện | G + H | FPR 8%→5%, deception accuracy 85%→93% | |
-| **Ch.6** | **Kết luận** | **B + D** | | **Tuần 4** |
-| 6.1–6.2 | Kết luận & Đóng góp | B | Tổng kết kết quả, 5 đóng góp chính | |
-| 6.3–6.4 | Hạn chế & Hướng phát triển | D | 6 hạn chế, 6 hướng phát triển | |
-
-### E.2. Quy tắc làm việc nhóm
-
-| Quy tắc | Mô tả |
-|---------|-------|
-| **🔁 Review chéo** | A→E, B→F, C→G, D→H (người chương trước review người chương sau) |
-| **📐 Chuẩn format** | Mọi thành viên viết theo khung **4 lớp bối cảnh** (mục B) và **kiến trúc DOG** (mục C) ở trên |
-| **📊 Biểu đồ bắt buộc** | Mỗi chương tối thiểu **1 sơ đồ/bảng** minh hoạ |
-| **🔗 Liên kết Paper** | Trích dẫn đúng số hiệu: [1] Paper 1, [2] Paper 2, [3] Paper 3 |
-| **✅ Tích hợp cuối** | B và D tổng hợp + thống nhất format toàn bộ trước khi nộp |
-
----
 
 ## F. DANH SÁCH HÌNH VẼ — SƠ ĐỒ CẦN VẼ
 
