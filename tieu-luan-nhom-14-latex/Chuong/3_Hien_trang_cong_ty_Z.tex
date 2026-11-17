@@ -2,24 +2,24 @@
 \begin{document}
 % Phân công Nhóm 14: LEAD: Phạm Trung Hiếu (3.1-3.4) | CO-WRITE: Cao Đức Anh (3.3-3.4)
 
-\section{Giới thiệu team sản phẩm của Viettel}
+\section{Giới thiệu team sản phẩm}
 \label{sec:gioi_thieu_cty_z}
 
-Theo hồ sơ đề tài, team sản phẩm của Viettel (\textit{Viettel AI}) phát triển và vận hành các sản phẩm về Chatbot AI, dịch vụ chuyển đổi số. Team có khoảng 20 kỹ sư và triển khai các dự án song song.
+Theo hồ sơ đề tài, team sản phẩm phát triển và vận hành các sản phẩm về Chatbot AI, dịch vụ chuyển đổi số. Team có khoảng 20 kỹ sư và triển khai các dự án song song.
 
-Trong kịch bản triển khai do nhóm xây dựng, toàn bộ lập trình viên của team sản phẩm của Viettel sử dụng Codex làm Coding Agent. Từ giả định này, nhóm sử dụng Codex CLI trong các phiên sửa lỗi ở Chương~5 để đánh giá khả năng kiểm soát lệnh và thay đổi tệp của DOG.
+Trong kịch bản triển khai do nhóm xây dựng, toàn bộ lập trình viên của team sử dụng Codex làm Coding Agent. Từ giả định này, nhóm sử dụng Codex CLI trong các phiên sửa lỗi ở Chương~5 để đánh giá khả năng kiểm soát lệnh và thay đổi tệp của DOG.
 
 Theo mô tả trong hồ sơ, các tác nhân thực thi trung bình 500 lệnh shell và 200 thao tác ghi tệp mỗi ngày. Tác nhân có thể sửa mã nguồn, chạy kiểm thử hoặc thay đổi cấu hình trong một phiên làm việc. Đối tượng bị tác động thay đổi theo môi trường. Trong môi trường phát triển, lệnh xóa có thể làm mất phần việc chưa được lưu phiên bản. Trong môi trường kiểm thử tích hợp (\textit{staging}), thao tác nhầm cơ sở dữ liệu có thể làm mất dữ liệu kiểm thử dùng chung. Trong môi trường sản phẩm (\textit{production}), một thay đổi cấu hình có thể làm gián đoạn dịch vụ đang vận hành.
 
 \section{Các sự cố điển hình}
 \label{sec:su_co_dien_hinh}
 
-Hồ sơ đề tài mô tả 17 tình huống liên quan đến việc sử dụng Coding Agent trong bối cảnh team sản phẩm của Viettel. Bảng~\ref{tab:typical_incidents} trình bày hành vi, thiệt hại và mức độ của tám ca theo mô tả trong hồ sơ. Phụ lục~\ref{app:incidents} liệt kê đầy đủ các tình huống cùng tên công cụ tương ứng trong hồ sơ.
+Hồ sơ đề tài mô tả các tình huống liên quan đến việc sử dụng Coding Agent. Bảng~\ref{tab:typical_incidents} trình bày hành vi, thiệt hại và mức độ của tám ca theo mô tả trong hồ sơ. Phụ lục~\ref{app:incidents} liệt kê đầy đủ các tình huống cùng tên công cụ tương ứng trong hồ sơ.
 
 \begin{table}[!htbp]
   \centering
   \small
-  \caption{Tám tình huống điển hình trong hồ sơ team sản phẩm của Viettel}
+  \caption{Các tình huống kinh điển gặp phải}
   \label{tab:typical_incidents}
   \begin{tabularx}{\textwidth}{@{}C{0.9cm}YL{3.05cm}L{3.1cm}C{1.8cm}@{}}
     \toprule
