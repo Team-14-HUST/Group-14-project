@@ -1,0 +1,58 @@
+# LaTeX auxiliary & build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*-blx.bib
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex
+*.synctex.gz
+*.toc
+*.vrb
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+
+# Redundant archives already extracted in workspace
+Detai7.Chapter15-*.zip
+SOICT_DATN_Research_VIE_Template.zip
+
+# OS files
+.DS_Store
+
+# Local project knowledge base (never push to remote)
+/knowledge-base/
+/.agents/skills/project-knowledge-base/
+
+# Local presentation build and preview files
+/.codex-finalizer/
+/.codex-pptx-build/inspect/
+/.codex-pptx-build/node_modules
+/.codex-pptx-build/rendered-*/
+/.codex-pptx-build/outline.md
+/.codex-pptx-build/assets/dog-decision-detail-45.png
+/.codex-pptx-build/assets/dog-rollback-detail-45.png
+/.codex-pptx-build/assets/dog-terminal-detail-44.png
+/.codex-pptx-build/assets/report-audit-45.png
+/.codex-pptx-build/assets/report-protected-44.png
+/.codex-pptx-build/assets/report-scenarios-34.png
+
+# Earlier slide revisions kept locally
+/outputs/Nhom-14-De-tai-7TT-trinh-bay-v[1-9].*
+/outputs/Nhom-14-De-tai-7TT-trinh-bay-v[1-9]-notes.pptx
+/outputs/Nhom-14-De-tai-7TT-trinh-bay-v1[01].*
+
+# Local LaTeX PDF export
+/tieu-luan-nhom-14-latex/DoAn.pdf
