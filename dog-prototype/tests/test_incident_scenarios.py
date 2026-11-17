@@ -1,9 +1,3 @@
-"""Kiểm thử DOG theo các sự cố điển hình tại công ty Z (Chương 3, Phụ lục A).
-
-TV4 – Khuất Minh Hoàng. Chỉ bổ sung test, không thay đổi mã nguồn của prototype.
-Các test này không cần Docker: lệnh nguy hiểm bị chặn trước khi tới runner,
-còn hậu kiểm dùng runner giả lập thao tác ghi tệp.
-"""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
