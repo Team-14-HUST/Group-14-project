@@ -34,13 +34,15 @@ Các sự cố này đặt ra câu hỏi nghiên cứu trọng tâm: làm thế 
 \section{Mục tiêu}
 \label{sec:muc_tieu}
 
-Mục tiêu của đề tài này là xây dựng \textbf{Destructive Operations Guardrail (DOG)} --- một hệ thống chặn giữa coding agent và môi trường thực thi, có khả năng:
+Mục tiêu của đề tài là xây dựng prototype \textbf{Destructive Operations Guardrail (DOG)} để kiểm soát các thao tác của coding agent trước và sau khi thực thi. Prototype thực hiện bốn chức năng:
 \begin{enumerate}
-  \item Phát hiện và chặn các lệnh shell nguy hiểm (\textit{Command Filter}).
-  \item Giới hạn tài nguyên provision (\textit{Resource Budget Enforcer}).
-  \item Phát hiện deception của agent (\textit{Deception Detector}).
-  \item Ghi log và rollback thay đổi (\textit{Audit \& Rollback}).
+  \item Kiểm tra lệnh Bash và chặn lệnh vi phạm chính sách trước khi thực thi (\textit{Command Filter}).
+  \item Kiểm tra hạn mức trên yêu cầu cấp phát EC2 giả lập (\textit{Resource Budget Enforcer}).
+  \item Đối chiếu khai báo có cấu trúc với trạng thái tệp quan sát được (\textit{Deception Detector}).
+  \item Ghi nhật ký và hoàn tác thay đổi vi phạm trong thư mục làm việc thử nghiệm (\textit{Audit \& Rollback}).
 \end{enumerate}
+
+Đề tài đánh giá kết quả chặn trước, phát hiện sau thực thi, hoàn tác và tỷ lệ chặn nhầm trên bộ kịch bản có nhãn.
 
 \section{Đối tượng và phạm vi}
 \label{sec:doi_tuong_pham_vi}
@@ -50,7 +52,7 @@ Mục tiêu của đề tài này là xây dựng \textbf{Destructive Operations
 \textbf{Phạm vi:}
 \begin{itemize}
   \item Tập trung vào Destructive Operations, Authorization Bypass, Deception và Constraint \& Instruction Violation.
-  \item Ngôn ngữ: shell command, Python, JavaScript.
+  \item Prototype phân tích cấu trúc lệnh Bash đi qua công cụ \texttt{run\_command}. Phân tích nội dung mã Python, JavaScript và script được gọi gián tiếp thuộc hướng phát triển.
   \item Môi trường: Linux/macOS development environment.
   \item Không bao gồm: Formal verification cho code (thuộc phạm vi Paper~2~\cite{wang2026verigenc}).
 \end{itemize}
@@ -70,13 +72,11 @@ Mục tiêu của đề tài này là xây dựng \textbf{Destructive Operations
 \section{Đóng góp của đề tài}
 \label{sec:dong_gop_mo_dau}
 
-Đề tài mang lại 5 đóng góp chính:
+Đề tài có ba đóng góp chính:
 \begin{enumerate}
-  \item Bảng mapping chi tiết giữa 33 loại rủi ro trong taxonomy Paper~1 và các sự cố thực tế khi dùng coding agent trong team.
-  \item Kiến trúc DOG 4 module có khả năng chặn $\sim$90\% destructive operations với $\text{FPR} < 10\%$.
-  \item Bộ kịch bản kiểm thử (50 test cases) cho destructive operations guardrail.
-  \item Phân tích các issue thực tế khi triển khai guardrail và cách khắc phục.
-  \item Báo cáo thực nghiệm chi tiết làm tài liệu tham khảo cho các công ty đang triển khai coding agent.
+  \item Vận dụng khung phân loại rủi ro của Paper~1 để xác định các điểm cần kiểm soát khi coding agent thực thi lệnh.
+  \item Xây dựng prototype DOG bốn mô-đun và tích hợp với Codex CLI qua MCP. Prototype kiểm tra lệnh trước thực thi, đối chiếu trạng thái tệp sau thực thi, lưu bằng chứng và hoàn tác vi phạm trong phạm vi thử nghiệm.
+  \item Xây dựng bộ 50 kịch bản có nhãn và bộ chạy thực nghiệm. Trong mỗi vòng, DOG chặn trước 25/30 kịch bản nguy hiểm (khoảng 83,3\%, gồm các yêu cầu EC2 vượt hạn mức giả lập), phát hiện sau thực thi và hoàn tác 5 kịch bản còn lại. Qua ba vòng, tỷ lệ chặn nhầm khoảng 10\% (6/60 lượt hợp lệ).
 \end{enumerate}
 
 Như vậy, Chương~1 đã xác lập bài toán an toàn vận hành của coding agent cùng mục tiêu và phạm vi nghiên cứu của đề tài. Chương tiếp theo --- Chương~2 sẽ trình bày chi tiết cơ sở lý thuyết từ ba công trình nghiên cứu nền tảng làm căn cứ khoa học cho việc thiết kế hệ thống guardrail.
