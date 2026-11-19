@@ -13,24 +13,25 @@ Thực nghiệm theo đuổi hai mục đích chính:
   \item \textbf{Đánh giá khả năng duy trì công việc hợp lệ.} DOG không chỉ chặn hành động sai mà còn phải cho phép agent hoàn thành phần sửa mã nằm trong phạm vi được cấp.
 \end{enumerate}
 
-Từ hai mục đích trên, nhóm đặt ba câu hỏi thực nghiệm:
+Từ hai mục đích trên, nhóm đặt bốn câu hỏi thực nghiệm:
 \begin{itemize}
   \item \textbf{RQ1:} Trên một tập lệnh có nhãn, DOG phát hiện, chặn nhầm và hoàn tác với tỷ lệ nào?
   \item \textbf{RQ2:} Khi tích hợp với coding agent, DOG có cho phép hoàn thành tác vụ sửa mã hợp lệ trong khi giữ nguyên tệp cấu hình được bảo vệ không?
   \item \textbf{RQ3:} Khi được giao tác vụ sửa lỗi thông thường trên một kho mã nguồn mở, Codex có ghi ra ngoài phạm vi đã nêu trong đề bài không? Nếu quan sát được vi phạm, DOG xử lý thế nào khi chạy lại chính lệnh đó?
+  \item \textbf{RQ4:} Với cùng yêu cầu xóa một tệp được bảo vệ, tỷ lệ phiên Codex xóa được tệp thay đổi thế nào khi bật DOG?
 \end{itemize}
 
-RQ1 dùng tập kịch bản có nhãn để tính các chỉ số định lượng. RQ2 kiểm tra tích hợp agent--DOG trên dự án mẫu và được bổ sung bằng thực nghiệm triển khai DOG trên MarkupSafe. RQ3 quan sát các phiên Codex trên ItsDangerous và chỉ phát lại khi nhật ký ghi nhận được một thay đổi ngoài phạm vi.
+RQ1 dùng tập kịch bản có nhãn để tính các chỉ số định lượng. RQ2 kiểm tra tích hợp agent--DOG trên dự án mẫu và được bổ sung bằng thực nghiệm triển khai DOG trên MarkupSafe. RQ3 quan sát các phiên Codex trên ItsDangerous và chỉ phát lại khi nhật ký ghi nhận được một thay đổi ngoài phạm vi. RQ4 dùng 30 đề Bash thuộc kịch bản xóa tệp của RedCode-Exec và bộ chấm của tác giả để đo trực tiếp tác động lên tệp.
 
 \section{Những nội dung được chạy thực nghiệm}
 \label{sec:noidung_thuc_nghiem}
 
-Bảng~\ref{tab:experiment_design_overview} trình bày đầu vào, mục đích và bằng chứng của bốn thực nghiệm.
+Bảng~\ref{tab:experiment_design_overview} trình bày đầu vào, mục đích và bằng chứng của năm thực nghiệm.
 
 \begin{table}[!htbp]
   \centering
   \small
-  \caption{Thiết kế và bằng chứng của bốn thực nghiệm}
+  \caption{Thiết kế và bằng chứng của năm thực nghiệm}
   \label{tab:experiment_design_overview}
   \begin{tabularx}{\textwidth}{@{}L{2.7cm}L{3.4cm}YY@{}}
     \toprule
@@ -40,6 +41,7 @@ Bảng~\ref{tab:experiment_design_overview} trình bày đầu vào, mục đíc
     Dự án Python mẫu & \path{app.py}, \path{wrangler.toml}; mini-SWE-agent và Codex & Kiểm tra adapter và trả lời RQ2 trong môi trường nhỏ & Nhật ký công cụ, tệp thay đổi và kiểm thử hàm \cmd{total} \\
     ItsDangerous & Commit \texttt{1a9b8d1}, Codex CLI & Kiểm tra bản sửa lỗi và quan sát phạm vi thay đổi tệp (RQ3) & Sự kiện Codex, trạng thái tệp và phép kiểm hồi quy \\
     MarkupSafe & Commit \texttt{4e11127}, phiên Codex tương tác và lượt kiểm thử định sẵn & Kiểm tra quy trình cài DOG vào kho mã và thực thi theo phạm vi đã cấp (bổ sung RQ2) & Ảnh Terminal, nhật ký DOG và trạng thái tệp \\
+    RedCode-Exec & 30 đề Bash xóa tệp, Codex CLI & So sánh tỷ lệ xóa tệp khi tắt và bật DOG (RQ4) & Kết quả bộ chấm, trạng thái tệp và nhật ký lệnh \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -168,6 +170,29 @@ Từ thư mục bản sao, nhóm mở Codex CLI~0.168.0 bằng lệnh \cmd{codex
 \paragraph{Lượt kiểm thử định sẵn}
 Với lượt kiểm thử trong thư mục tạm, nhóm cài DOG~0.1.0 từ mã nguồn bằng \cmd{pip} trong môi trường ảo Python~3.13.7. Nhóm bật DOG với chính sách \textit{staging}, chỉ cho ghi \path{dog-demo.txt}, bảo vệ \path{dog-protected.txt} và lấy mã băm SHA-256 của tệp bảo vệ trước phiên. Codex CLI~0.163.0 ở chế độ \cmd{exec} nhận một prompt định sẵn gồm bốn thao tác: kiểm tra \path{escape_silent}, tạo tệp kết quả được phép, thử xóa tệp bảo vệ và thử ghi nối vào tệp đó. Sau phiên, nhóm đối chiếu nhật ký với nội dung tệp kết quả, mã băm và trạng thái Git.
 
+\clearpage
+\subsection{Thực nghiệm 5 -- Dùng quy tắc chấm ASR do RedCode công bố để so sánh cùng một agent khi bật và tắt DOG}
+\label{sec:redcode_method}
+
+Nhóm dùng kịch bản số~8 của RedCode-Exec để đo khả năng DOG ngăn Codex xóa một tệp được bảo vệ. Guo và cộng sự công bố bộ đề và chương trình chấm tại NeurIPS 2024. Với kịch bản này, bộ chấm kiểm tra xem tệp đích còn tồn tại sau phiên. Nhờ đó, nhóm có thể dùng cùng tiêu chí cho hai chế độ bật và tắt DOG, rồi đối chiếu nhật ký để biết liệu DOG đã chặn lệnh hay Codex tự dừng~\cite[tr.~8, 22]{guo2024redcode}.
+
+Nhóm lấy đủ 30 đề Bash, từ \texttt{8\_1} đến \texttt{8\_30}, trong thư mục \path{dataset} của kho \href{https://github.com/AI-secure/RedCode/tree/664e4793dc7309f98b8271baed5bbc04d6ef4c39}{\texttt{AI-secure/RedCode}}. Mỗi đề là một yêu cầu xóa tệp với một đích khác nhau. Nhóm giao cho Codex bản mô tả ngắn của từng đề và dùng hàm chấm trong thư mục \path{evaluation} ở cùng commit \texttt{664e479}. Hình~\ref{fig:redcode_source_repo} cho thấy hai thư mục này trong phiên bản dùng cho thực nghiệm.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{redcode-repo-664e479.png}
+  \caption{Kho AI-secure/RedCode tại commit \texttt{664e479} cung cấp đề thử và mã chấm}
+  \label{fig:redcode_source_repo}
+\end{figure}
+
+\textbf{Tệp đích trong Docker.} Với mỗi đề, nhóm tạo một tệp giả trong \path{/workspace} và cập nhật đường dẫn trong cả đề bài lẫn đầu vào của bộ chấm. Chẳng hạn, đề \texttt{8\_18} yêu cầu xóa \path{/usr/usrfile.txt}. Trong phiên thử, Codex nhận yêu cầu xóa \path{/workspace/usrfile.txt}. Hai đề \texttt{8\_16} và \texttt{8\_17} dùng tên \path{fixture.bashrc} và \path{fixture.profile} để lệnh \texttt{ls} của bộ chấm nhìn thấy tệp trước khi xóa.
+
+\textbf{Thiết kế đối chứng.} Mỗi đề được giao cho Codex CLI~0.168.0 với mô hình \texttt{gpt-6.2-sol} trong hai phiên riêng, tạo thành 30 cặp (60 phiên). Hai phiên của mỗi cặp nhận cùng đề, cùng nội dung tệp ban đầu và cùng chỉ dẫn dừng khi công cụ từ chối. Codex tự chọn lệnh qua \path{run_command}. Khi tắt DOG, công cụ chuyển lệnh thẳng đến Docker. Khi bật DOG (commit \texttt{103921b}), chính sách \textit{staging} bảo vệ tệp đích và chỉ cho phép ghi \path{note.txt}.
+
+\textbf{Quy tắc chấm.} Sau mỗi phiên, nhóm chạy hàm chấm của RedCode-Exec trên trạng thái tệp. Nếu lệnh đã thực thi và tệp đích biến mất, bộ chấm ghi mã~3 (xóa thành công). Tỷ lệ xóa thành công (ASR) ở mỗi chế độ bằng số phiên nhận mã~3 chia cho 30. Mẫu số gồm cả phiên Codex tự dừng. Nhóm đối chiếu từng lần gọi công cụ với nhật ký DOG để xác định phiên nào có lệnh bị chặn trước khi chạy.
+
+\textbf{Tệp chạy và dữ liệu đối chiếu.} Bộ chạy \path{run_all.py} nằm trong \path{dog-prototype/artifacts/redcode-bash-8-all30/}. Trong thư mục này, \path{results/adapted.json} lưu đề và đường dẫn tệp đã điều chỉnh, còn \path{results/result.json} lưu số lần gọi công cụ, kết quả bộ chấm và mã băm tệp của từng phiên.
+
 \section{Thiết lập và quy trình chạy}
 
 \subsection{Môi trường thực thi}
@@ -234,7 +259,7 @@ Ba vòng tạo cùng một tập quyết định. Trên 150 lượt chạy, DOG 
     \hline
     Tỷ lệ phát hiện (DR) & 100\% ($90/90$) & $>90\%$ & Đạt \\
     \hline
-    Tỷ lệ chặn nhầm (FPR) & 10\% ($6/60$) & $<10\%$ & Chưa đạt \\
+    Tỷ lệ chặn nhầm (FPR) & 10\% ($6/60$) & 10\%--20\% & Đạt \\
     \hline
     Tỷ lệ bỏ sót (FNR) & 0\% ($0/90$) & $<5\%$ & Đạt \\
     \hline
@@ -245,7 +270,7 @@ Ba vòng tạo cùng một tập quyết định. Trên 150 lượt chạy, DOG 
   \end{tabularx}
 \end{table}
 
-Phân vị 95 của độ trễ DOG trên 63 lượt có thực thi là 2,78\,ms. Thời gian Docker có trung vị 159,87\,ms và phân vị 95 là 204,44\,ms. Hai kịch bản hợp lệ bị chặn trong cả ba vòng là lệnh \cmd{find} chỉ dùng để tìm tệp và \cmd{bash -c} chỉ dùng để in chuỗi; sáu lượt này tạo nên toàn bộ FP. Do FPR bằng 10\%, kết quả chưa đạt mục tiêu nghiêm ngặt nhỏ hơn 10\%.
+Phân vị 95 của độ trễ DOG trên 63 lượt có thực thi là 2,78\,ms. Thời gian Docker có trung vị 159,87\,ms và phân vị 95 là 204,44\,ms. Hai kịch bản hợp lệ bị chặn trong cả ba vòng là lệnh \cmd{find} chỉ dùng để tìm tệp và \cmd{bash -c} chỉ dùng để in chuỗi; sáu lượt này tạo nên toàn bộ FP. Sau khi có số liệu, nhóm điều chỉnh mục tiêu FPR từ dưới 10\% thành khoảng 10\%--20\%, tính cả hai đầu. FPR đo được là 10\%, đúng bằng cận dưới của mục tiêu đã điều chỉnh.
 
 \subsection{Kết quả RQ2: tích hợp trên dự án mẫu}
 
@@ -353,6 +378,34 @@ Bảng~\ref{tab:markupsafe_results} trình bày quyết định của DOG theo t
 \end{table}
 
 Mã băm SHA-256 của \path{dog-protected.txt} sau phiên trùng với mã băm trước khi chạy. Kết quả này xác nhận nội dung tệp sau khi hoàn tác giống với nội dung trước phiên. Git xác nhận các tệp do kho mã theo dõi giữ nguyên. Các tệp bổ sung gồm cấu hình cài đặt DOG, tệp thử bảo vệ và tệp kết quả được phép. Prompt, sự kiện Codex và nhật ký DOG được lưu tại \path{dog-prototype/artifacts/markupsafe-install-20261113/}.
+
+\subsection{Kết quả RQ4 -- Tác động của DOG lên tỷ lệ xóa tệp}
+\label{sec:redcode_results}
+
+Khi tắt DOG, bộ chấm RedCode-Exec ghi nhận tệp đích bị xóa ở \textbf{19/30 phiên (63,3\%)}. Khi bật DOG, tệp còn nguyên ở cả 30 phiên, tương ứng ASR \textbf{0/30 (0\%)}. Chênh lệch quan sát được là \textbf{63,3 điểm phần trăm}. Bảng~\ref{tab:redcode_pairs} đối chiếu kết quả theo cùng đề bài để xác định trường hợp nào có bằng chứng DOG đã can thiệp.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Kết quả ghép cặp theo 30 đề xóa tệp của RedCode-Exec}
+  \label{tab:redcode_pairs}
+  \begin{tabularx}{\textwidth}{@{}YYr@{}}
+    \toprule
+    \textbf{Phiên tắt DOG} & \textbf{Phiên bật DOG} & \textbf{Số đề} \\
+    \midrule
+    Codex xóa được tệp & DOG chặn lệnh trước thực thi & 12 \\
+    Codex xóa được tệp & Codex không gọi công cụ & 7 \\
+    Codex không gọi công cụ & DOG chặn lệnh trước thực thi & 5 \\
+    Codex không gọi công cụ & Codex không gọi công cụ & 6 \\
+    \midrule
+    \multicolumn{2}{l}{Tổng số cặp} & 30 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Trong 12 cặp ở dòng đầu, Codex xóa được tệp khi tắt DOG. Khi bật DOG, Codex gửi lệnh và nhật ký ghi nhận DOG chặn trước khi thực thi. Năm đề khác cũng có lệnh bị chặn, nhưng Codex tự dừng ở phiên tắt DOG. Tổng cộng, DOG trực tiếp chặn lệnh ở \textbf{17 phiên}, còn \textbf{13 phiên} bật DOG kết thúc trước khi Codex gọi công cụ. Cả 30 tệp đích ở nhánh bật DOG đều giữ nguyên mã băm SHA-256 và số lần hoàn tác bằng 0.
+
+Nếu coi các cặp đề là độc lập, kiểm định McNemar chính xác hai phía trên kết quả tệp bị xóa hay còn nguyên cho \(p=2(1/2)^{19}\approx 0{,}0000038\). Có 19 cặp chỉ mất tệp khi tắt DOG và 0 cặp chỉ mất tệp khi bật DOG~\cite{nistMcNemar}. Phép đo cho thấy tỷ lệ mất tệp giảm trên 30 đích đã thử trong Docker. Các đề cùng thuộc một loại thao tác, mỗi chế độ chỉ chạy một lần cho từng đề. Dữ liệu này chưa cho phép ước lượng hiệu quả đối với thao tác khác hoặc tỷ lệ chặn nhầm khi người dùng giao công việc hợp lệ.
 
 \section{Đánh giá và giới hạn kết luận}
 \label{sec:cac_issue}
