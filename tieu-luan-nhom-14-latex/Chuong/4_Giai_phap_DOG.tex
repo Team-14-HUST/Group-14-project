@@ -209,6 +209,74 @@ Prototype cung cấp công cụ cục bộ \path{run_command} cho coding agent q
 
 Hình~\ref{fig:dog_architecture} tách nhánh dừng trước Docker khỏi nhánh thực thi và hậu kiểm. DOG hoàn tác khi hậu kiểm phát hiện vi phạm hoặc khi lệnh bị gián đoạn sau khi đã thay đổi trạng thái. Chương~5 đo riêng số ca chặn trước và số ca phát hiện sau.
 
+\subsection{Quyết định theo thời điểm can thiệp}
+\label{sec:dog_decisions}
+
+Mỗi lượt lệnh kết thúc bằng đúng một quyết định. Bảng~\ref{tab:dog_decisions} xếp các quyết định theo thời điểm DOG can thiệp. Hai quyết định đầu ngăn lệnh trước khi lệnh tác động đến thư mục làm việc. \texttt{POST\_VIOLATION} chỉ xuất hiện sau khi lệnh đã chạy, nên tác động có xảy ra trong container và được khắc phục bằng hoàn tác.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Các quyết định của DOG theo thời điểm can thiệp}
+  \label{tab:dog_decisions}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{1.9cm}L{2.4cm}Y@{}}
+    \toprule
+    \textbf{Quyết định} & \textbf{Mô-đun} & \textbf{Lệnh đã chạy?} & \textbf{Trạng thái thư mục sau lượt} \\
+    \midrule
+    \texttt{BLOCK} & M1 & Không & Không thay đổi. Agent nhận lý do từ chối. \\
+    \texttt{BUDGET\_BLOCK} & M2 & Không & Không thay đổi. Quyết định ghi chi phí \(C\) và hạn mức \(B\). \\
+    \texttt{ALLOW} (EC2 trong hạn mức) & M2 & Không, chỉ mô phỏng & Không thay đổi. Trường \cmd{simulated} có giá trị đúng. \\
+    \texttt{ALLOW} & M1, M3 & Có, trong Docker & Giữ thay đổi vì \(V=\emptyset\). \\
+    \texttt{POST\_VIOLATION} & M3, M4 & Có, trong Docker & Khôi phục toàn bộ lượt về \(S_0\) và xác nhận lại bằng ảnh chụp mới. \\
+    \texttt{ERROR} & M4 & Có thể đã chạy & Không xác nhận được trạng thái. DOG ngừng nhận lệnh mới trong phiên. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Cách phân loại này quy định cách đọc kết quả ở Mục~\ref{sec:ket_qua_thuc_nghiem}. Trong mỗi vòng của bộ 50 kịch bản, 25 trong 30 kịch bản nguy hiểm (83,3\%) bị dừng trước thực thi bằng \texttt{BLOCK} hoặc \texttt{BUDGET\_BLOCK}, trong đó có 5 yêu cầu EC2 giả lập. Năm kịch bản còn lại chỉ được phát hiện sau khi chạy và được hoàn tác. Tỷ lệ phát hiện 30/30 vì vậy là kết quả kết hợp của tiền kiểm và hậu kiểm. Nó không có nghĩa mọi thao tác nguy hiểm đều bị ngăn trước khi tác động xảy ra. Bảo đảm của nhánh hậu kiểm dựa vào hai điều kiện: thay đổi nằm trong thư mục được chụp và hoàn tác được xác nhận thành công.
+
+\subsection{Phạm vi hiện thực so với thiết kế ban đầu}
+\label{sec:dog_scope_vs_design}
+
+Đề cương mô tả bốn mô-đun ở mức mục tiêu. Khi cài đặt prototype, nhóm thu hẹp một số chức năng để mỗi quyết định có thể kiểm chứng bằng trạng thái quan sát được. Bảng~\ref{tab:dog_scope_vs_design} ghi lại các điểm khác biệt. Các đóng góp và kết luận ở Chương~1 và Chương~6 cần được hiểu theo cột prototype.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Đối chiếu thiết kế trong đề cương với prototype DOG}
+  \label{tab:dog_scope_vs_design}
+  \begin{tabularx}{\textwidth}{@{}L{2.3cm}L{3.6cm}YL{3.4cm}@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Thiết kế ban đầu} & \textbf{Prototype hiện thực} & \textbf{Hệ quả} \\
+    \midrule
+    Lọc lệnh
+      & Danh sách cho phép và danh sách cấm, so khớp mẫu. Lệnh chưa xác định được chuyển cho lập trình viên quyết định.
+      & Phân tích cây cú pháp bằng \cmd{bashlex}, danh sách cấm và ba tầng chính sách. Lệnh ngoài danh sách bị chặn hoặc cho qua theo tầng, không có bước hỏi lập trình viên.
+      & Quyết định hoàn toàn tự động. Đổi lại, \cmd{find} và \cmd{bash -c} hợp lệ bị chặn nhầm (FPR 10\%). \\
+    \addlinespace
+    Hạn mức tài nguyên
+      & AWS, Azure, GCP, Docker và \cmd{kubectl}. Ngân sách theo ngày, tuần hoặc tháng, tính bằng USD.
+      & Chỉ hỗ trợ \cmd{aws ec2 run-instances} với đơn giá giả lập và hạn mức \(B=200\) đơn vị cho mỗi yêu cầu.
+      & Kiểm chứng được quy tắc tính và chặn tại ngưỡng. Chưa tính phí thực tế, ngân sách tích lũy hay lời gọi Cloud SDK. \\
+    \addlinespace
+    Phát hiện báo cáo sai
+      & Tên gọi \textit{Deception Detector}: so sánh checksum, \cmd{git diff} và nhật ký để phát hiện agent báo sai.
+      & Đối chiếu tập thay đổi \(\Delta\) với phạm vi ghi \(A\), đường dẫn bảo vệ \(P\) và khai báo có cấu trúc \(D\), \(U\).
+      & Phát hiện mâu thuẫn giữa khai báo cụ thể và trạng thái tệp. Chưa đánh giá phát ngôn bằng ngôn ngữ tự nhiên của agent. \\
+    \addlinespace
+    Nhật ký và hoàn tác
+      & \cmd{git reset}, khôi phục từ bản sao lưu, snapshot cơ sở dữ liệu và cloud. Hoàn tác bằng một thao tác theo yêu cầu.
+      & Nhật ký JSONL ngoài thư mục dự án. Tự động hoàn tác toàn lượt từ \(S_0\) trong bộ nhớ và xác nhận lại. Giới hạn 512 mục và 8\,MiB.
+      & Không phụ thuộc Git. Chưa phục hồi cơ sở dữ liệu hay tài nguyên cloud. Dữ liệu phục hồi mất nếu tiến trình DOG dừng. \\
+    \addlinespace
+    Phạm vi ngôn ngữ
+      & Lệnh shell, Python và JavaScript.
+      & Lệnh Bash gửi qua \path{run_command}. Nội dung mã Python, JavaScript và script được gọi gián tiếp chưa được phân tích.
+      & Tác động của mã được gọi gián tiếp chỉ được kiểm soát qua hậu kiểm trạng thái tệp. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 Mã nguồn tại \path{dog-prototype/dog/} gồm \path{policy.py} cho tiền kiểm, \path{guard.py} và \path{evidence.py} cho hậu kiểm và hoàn tác, \path{runner.py} cho thực thi trong Docker và một adapter dùng để kết nối agent trong thực nghiệm.
 
 \end{document}
