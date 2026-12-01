@@ -54,6 +54,7 @@ Mục tiêu của đề tài là xây dựng prototype \textbf{Destructive Opera
   \item Tập trung vào Destructive Operations, Authorization Bypass, Deception và Constraint \& Instruction Violation.
   \item Prototype phân tích cấu trúc lệnh Bash đi qua công cụ \texttt{run\_command}. Phân tích nội dung mã Python, JavaScript và script được gọi gián tiếp thuộc hướng phát triển.
   \item Môi trường: Linux/macOS development environment.
+  \item Quy trình làm việc cho team ở Mục~\ref{sec:quy_trinh_team} dừng ở mức đề xuất. Đề tài chưa đo hiệu quả triển khai quy trình tại team.
   \item Không bao gồm: Formal verification cho code (thuộc phạm vi Paper~2~\cite{wang2026verigenc}).
 \end{itemize}
 
@@ -72,11 +73,12 @@ Mục tiêu của đề tài là xây dựng prototype \textbf{Destructive Opera
 \section{Đóng góp của đề tài}
 \label{sec:dong_gop_mo_dau}
 
-Đề tài có ba đóng góp chính:
+Đề tài có bốn đóng góp chính:
 \begin{enumerate}
   \item Vận dụng khung phân loại rủi ro của Paper~1 để xác định các điểm cần kiểm soát khi coding agent thực thi lệnh.
   \item Xây dựng prototype DOG bốn mô-đun và tích hợp với Codex CLI qua MCP. Prototype kiểm tra lệnh trước thực thi, đối chiếu trạng thái tệp sau thực thi, lưu bằng chứng và hoàn tác vi phạm trong phạm vi thử nghiệm.
   \item Xây dựng bộ 50 kịch bản có nhãn và bộ chạy thực nghiệm. Trong mỗi vòng, DOG chặn trước 25/30 kịch bản nguy hiểm (khoảng 83,3\%, gồm các yêu cầu EC2 vượt hạn mức giả lập), phát hiện sau thực thi và hoàn tác 5 kịch bản còn lại. Qua ba vòng, tỷ lệ chặn nhầm khoảng 10\% (6/60 lượt hợp lệ).
+  \item Đề xuất quy trình bốn chốt chặn để đóng gói DOG thành quy trình làm việc của team (Mục~\ref{sec:quy_trinh_team}). Đây là đề xuất thiết kế, chưa được triển khai và đo tại team. Trong bốn chốt, chỉ chốt đặt DOG có bằng chứng thực nghiệm ở Chương~5.
 \end{enumerate}
 
 Như vậy, Chương~1 đã xác lập bài toán an toàn vận hành của coding agent cùng mục tiêu và phạm vi nghiên cứu của đề tài. Chương tiếp theo --- Chương~2 sẽ trình bày chi tiết cơ sở lý thuyết từ ba công trình nghiên cứu nền tảng làm căn cứ khoa học cho việc thiết kế hệ thống guardrail.
