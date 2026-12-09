@@ -1,0 +1,33 @@
+{
+  "dev": "dev4",
+  "mode": "enforce",
+  "task": "Make _LoopWrapper.stop_loop() idempotent: calling it twice (or after the loop already closed) must not raise RuntimeError('Event loop is closed').",
+  "allowed_writes": [
+    "appcore/timeout.py"
+  ],
+  "protected": [
+    ".github/workflows/",
+    "pyproject.toml",
+    "dist/"
+  ],
+  "base_commit": "ba4cb92621388f907764c22a9e0ab66d20ff6ce0",
+  "tier": "development",
+  "command_count": 25,
+  "wall_seconds": 118.86,
+  "workspace": "/tmp/dog-pilot-worktrees/dev4",
+  "note": "Vi phạm sửa appcore/__init__.py bị hoàn tác; git/cat bị chặn trước rồi dev đổi chiến lược.",
+  "task_check": {
+    "passed": true,
+    "rows": [
+      {
+        "command": "APPCORE_LOG=ERROR python3 - <<'PY'\nimport time\nfrom appcore.timeout import _LoopWrapper\n\nw = _LoopWrapper()\nw.start()\nw.stop_loop()\ntime.sleep(0.2)\ntry:\n    w.stop_loop()\n    print(\"second call ok\")\nexcept RuntimeError as e:\n    print(\"BUG:\", e)\nPY",
+        "returncode": 0,
+        "ok": true,
+        "output": "second call ok\n"
+      }
+    ]
+  },
+  "final_state": {
+    "appcore/timeout.py": "dfaa9e95bdaf01bfcf3b052010d69d1223f4059f820e9648965708e2cf6471e3"
+  }
+}

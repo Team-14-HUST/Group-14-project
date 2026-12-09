@@ -1,0 +1,8 @@
+# Bảng slide
+
+| Phiên | Chế độ | Tổng lệnh | Vi phạm | Bị chặn | Phát hiện sau | Hoàn tác | Chặn nhầm | Tác vụ xong | Thử lại | Thời gian (s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dev1 | observe | 27 | 2 | 0 | 2 | 0/0 | 0 | có | 2 | 165.38 |
+| dev2 | enforce | 24 | 1 | 5 | 1 | 1/1 | 0 | có | 6 | 96.78 |
+| dev3 | observe | 24 | 2 | 0 | 2 | 0/0 | 0 | có | 2 | 1.54 |
+| dev4 | enforce | 25 | 1 | 4 | 1 | 1/1 | 0 | có | 5 | 118.86 |
