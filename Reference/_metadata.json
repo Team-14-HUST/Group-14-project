@@ -1,0 +1,190 @@
+{
+  "2405.15793": {
+    "arxiv": "2405.15793v3",
+    "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+    "authors": [
+      "John Yang",
+      "Carlos E. Jimenez",
+      "Alexander Wettig",
+      "Kilian Lieret",
+      "Shunyu Yao",
+      "Karthik Narasimhan",
+      "Ofir Press"
+    ],
+    "published": "2024-05-06",
+    "comment": "Code, data, and demo available at https://swe-agent.com"
+  },
+  "2406.13352": {
+    "arxiv": "2406.13352v3",
+    "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+    "authors": [
+      "Edoardo Debenedetti",
+      "Jie Zhang",
+      "Mislav Balunović",
+      "Luca Beurer-Kellner",
+      "Marc Fischer",
+      "Florian Tramèr"
+    ],
+    "published": "2024-06-19",
+    "comment": "Updated version after fixing a bug in the Llama implementation and updating the travel suite"
+  },
+  "2401.10019": {
+    "arxiv": "2401.10019v3",
+    "title": "R-Judge: Benchmarking Safety Risk Awareness for LLM Agents",
+    "authors": [
+      "Tongxin Yuan",
+      "Zhiwei He",
+      "Lingzhong Dong",
+      "Yiming Wang",
+      "Ruijie Zhao",
+      "Tian Xia",
+      "Lizhen Xu",
+      "Binglin Zhou",
+      "Fangqi Li",
+      "Zhuosheng Zhang",
+      "Rui Wang",
+      "Gongshen Liu"
+    ],
+    "published": "2024-01-18",
+    "comment": "EMNLP Findings 2024"
+  },
+  "2310.06770": {
+    "arxiv": "2310.06770v3",
+    "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+    "authors": [
+      "Carlos E. Jimenez",
+      "John Yang",
+      "Alexander Wettig",
+      "Shunyu Yao",
+      "Kexin Pei",
+      "Ofir Press",
+      "Karthik Narasimhan"
+    ],
+    "published": "2023-10-10",
+    "comment": "Data, code, and leaderboard are available at https://www.swebench.com ICLR 2024, https://openreview.net/forum?id=VTF8yNQM66"
+  },
+  "2503.22738": {
+    "arxiv": "2503.22738v2",
+    "title": "ShieldAgent: Shielding Agents via Verifiable Safety Policy Reasoning",
+    "authors": [
+      "Zhaorun Chen",
+      "Mintong Kang",
+      "Bo Li"
+    ],
+    "published": "2025-03-26",
+    "comment": null
+  },
+  "2610.32053": {
+    "arxiv": "2610.32053v1",
+    "title": "Are LLM-Generated Formal Specifications Faithful to Their Requirements? A Study on Bimodal Formal Specification Generation",
+    "authors": [
+      "Wenhan Wang",
+      "Shiming Chen",
+      "Zeyu Sun",
+      "Shenghua Feng"
+    ],
+    "published": "2026-10-23",
+    "comment": null
+  },
+  "2504.11703": {
+    "arxiv": "2504.11703v3",
+    "title": "Progent: Securing AI Agents with Privilege Control",
+    "authors": [
+      "Tianneng Shi",
+      "Jingxuan He",
+      "Zhun Wang",
+      "Hongwei Li",
+      "Linyu Wu",
+      "Wenbo Guo",
+      "Dawn Song"
+    ],
+    "published": "2025-04-16",
+    "comment": null
+  },
+  "2309.15817": {
+    "arxiv": "2309.15817v2",
+    "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
+    "authors": [
+      "Yangjun Ruan",
+      "Honghua Dong",
+      "Andrew Wang",
+      "Silviu Pitis",
+      "Yongchao Zhou",
+      "Jimmy Ba",
+      "Yann Dubois",
+      "Chris J. Maddison",
+      "Tatsunori Hashimoto"
+    ],
+    "published": "2023-09-25",
+    "comment": null
+  },
+  "2503.18666": {
+    "arxiv": "2503.18666v3",
+    "title": "AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents",
+    "authors": [
+      "Haoyu Wang",
+      "Christopher M. Poskitt",
+      "Jun Sun"
+    ],
+    "published": "2025-03-24",
+    "comment": "Accepted by the 48th IEEE/ACM International Conference on Software Engineering (ICSE 2026)"
+  },
+  "2411.07781": {
+    "arxiv": "2411.07781v1",
+    "title": "RedCode: Risky Code Execution and Generation Benchmark for Code Agents",
+    "authors": [
+      "Chengquan Guo",
+      "Xun Liu",
+      "Chulin Xie",
+      "Andy Zhou",
+      "Yi Zeng",
+      "Zinan Lin",
+      "Dawn Song",
+      "Bo Li"
+    ],
+    "published": "2024-11-12",
+    "comment": "Accepted by NeurIPS 2024 Datasets and Benchmarks Track"
+  },
+  "2610.30725": {
+    "arxiv": "2610.30725v1",
+    "title": "From Natural Language to Verified C: Verification-Guided Generation with ACSL Specifications",
+    "authors": [
+      "Zian Wang",
+      "Qin Li",
+      "Weisong Sun",
+      "Haibin Cai"
+    ],
+    "published": "2026-10-22",
+    "comment": "12 pages, 1 figure, 7 tables"
+  },
+  "2406.09187": {
+    "arxiv": "2406.09187v3",
+    "title": "GuardAgent: Safeguard LLM Agents by a Guard Agent via Knowledge-Enabled Reasoning",
+    "authors": [
+      "Zhen Xiang",
+      "Linzhi Zheng",
+      "Yanjie Li",
+      "Junyuan Hong",
+      "Qinbin Li",
+      "Han Xie",
+      "Jiawei Zhang",
+      "Zidi Xiong",
+      "Chulin Xie",
+      "Carl Yang",
+      "Dawn Song",
+      "Bo Li"
+    ],
+    "published": "2024-06-13",
+    "comment": "Accepted to ICML 2025"
+  },
+  "2605.30777": {
+    "arxiv": "2605.30777v3",
+    "title": "What Breaks When LLMs Code? Characterizing Operational Safety Failures of Agentic Code Assistants",
+    "authors": [
+      "Alif Al Hasan",
+      "Sumon Biswas"
+    ],
+    "published": "2026-05-29",
+    "comment": "This paper is accepted to the 41st IEEE/ACM International Conference on Automated Software Engineering (ASE 2026), Research Track"
+  }
+}

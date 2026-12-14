@@ -1,0 +1,109 @@
+{
+  "verigenc_by_id_2610.30725": {
+    "id": "2610.30725v1",
+    "title": "From Natural Language to Verified C: Verification-Guided Generation with ACSL Specifications",
+    "authors": [
+      "Zian Wang",
+      "Qin Li",
+      "Weisong Sun",
+      "Haibin Cai"
+    ],
+    "published": "2026-10-22"
+  },
+  "guardagent_search": [
+    {
+      "id": "2406.09187v3",
+      "title": "GuardAgent: Safeguard LLM Agents by a Guard Agent via Knowledge-Enabled Reasoning",
+      "authors": [
+        "Zhen Xiang",
+        "Linzhi Zheng",
+        "Yanjie Li",
+        "Junyuan Hong",
+        "Qinbin Li",
+        "Han Xie",
+        "Jiawei Zhang",
+        "Zidi Xiong",
+        "Chulin Xie",
+        "Carl Yang",
+        "Dawn Song",
+        "Bo Li"
+      ],
+      "published": "2024-06-13"
+    },
+    {
+      "id": "2611.22274v1",
+      "title": "GuardAgent: A Memory-Augmented Agentic Framework for Adaptive Detection of Adversarial Promotions in LLM-Based Recommendation",
+      "authors": [
+        "Shiyi Yang",
+        "Xinshu Li",
+        "Chen Wang",
+        "Xiwei Xu",
+        "Liming Zhu",
+        "Lina Yao"
+      ],
+      "published": "2026-11-17"
+    }
+  ],
+  "guardagent_by_id_2406.09187": {
+    "id": "2406.09187v3",
+    "title": "GuardAgent: Safeguard LLM Agents by a Guard Agent via Knowledge-Enabled Reasoning",
+    "authors": [
+      "Zhen Xiang",
+      "Linzhi Zheng",
+      "Yanjie Li",
+      "Junyuan Hong",
+      "Qinbin Li",
+      "Han Xie",
+      "Jiawei Zhang",
+      "Zidi Xiong",
+      "Chulin Xie",
+      "Carl Yang",
+      "Dawn Song",
+      "Bo Li"
+    ],
+    "published": "2024-06-13"
+  },
+  "agentdojo_search": [
+    {
+      "id": "2406.13352v3",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "authors": [
+        "Edoardo Debenedetti",
+        "Jie Zhang",
+        "Mislav Balunović",
+        "Luca Beurer-Kellner",
+        "Marc Fischer",
+        "Florian Tramèr"
+      ],
+      "published": "2024-06-19"
+    },
+    {
+      "id": "2610.09793v1",
+      "title": "Formal Runtime Verification for Tool-Using LLM Agents: An Offline Same-Benchmark Study on AgentDojo and STAC",
+      "authors": [
+        "Nikolaos Kekatos",
+        "Stylianos Basagiannis",
+        "Marinelio Chintri",
+        "Alexios Lekidis",
+        "Tom Nianios",
+        "Ioannis Seitoglou",
+        "Anastasios Temperekidis",
+        "Panagiotis Katsaros"
+      ],
+      "published": "2026-10-07"
+    }
+  ],
+  "verigenc_search": [
+    {
+      "id": "2610.30725v1",
+      "title": "From Natural Language to Verified C: Verification-Guided Generation with ACSL Specifications",
+      "authors": [
+        "Zian Wang",
+        "Qin Li",
+        "Weisong Sun",
+        "Haibin Cai"
+      ],
+      "published": "2026-10-22"
+    }
+  ]
+}
