@@ -200,7 +200,7 @@ DOG dùng Docker để giới hạn quyền truy cập và tài nguyên của l�
 
 DOG gắn thư mục thử nghiệm vào \path{/workspace} trong container để các lệnh có thể đọc, sửa và kiểm thử dự án. DOG so sánh trạng thái thư mục trước và sau khi lệnh chạy, hoàn tác nếu phát hiện thay đổi vi phạm chính sách và ghi nhật ký bên ngoài thư mục được gắn vào container.
 
-Phiên MarkupSafe tương tác dùng chính sách mặc định \textit{development}. Các phép chạy định sẵn dùng \textit{staging}. Kiểm tra ngân sách EC2 dùng ngưỡng 200 đơn vị giả lập cho mỗi yêu cầu.
+Phiên MarkupSafe tương tác dùng chính sách mặc định \textit{development}. Các phép chạy định sẵn dùng \textit{staging}. Kiểm tra ngân sách EC2 dùng hạn mức \(B=2\) đơn vị (máy) cho mỗi yêu cầu, đúng giá trị mặc định \texttt{budget\_units=2} trong \path{Code/dog/policy.py} (Mục~\ref{sec:module2}).
 
 \subsection{Nguyên tắc đối chứng}
 

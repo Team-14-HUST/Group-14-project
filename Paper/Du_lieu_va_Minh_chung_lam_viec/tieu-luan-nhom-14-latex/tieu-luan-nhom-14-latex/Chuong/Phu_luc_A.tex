@@ -1,13 +1,14 @@
 \documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
 \begin{document}
 
-Phụ lục này ghi rõ nguồn gốc của 17 sự cố dùng trong báo cáo, theo yêu cầu của giảng viên về bảng nguồn gốc dữ liệu. Cột \textbf{Nguồn} phân biệt hai loại:
+Phụ lục này ghi rõ nguồn gốc của 17 tình huống dùng trong báo cáo. Cột \textbf{Nguồn} phân biệt ba loại:
 \begin{itemize}
-  \item \textbf{Công khai}: sự cố có trong báo cáo của Al Hasan và Biswas~\cite{alhasan2026breaks} (bài phân tích 16.586 GitHub issue, 547 sự cố đã xác nhận). Ba ca 1, 4 và 5 (3.421 dòng code, báo ``đã revert'' nhưng chưa revert, sửa \cmd{wrangler.toml}) được giảng viên xác nhận là các ca công khai trong bài này.
-  \item \textbf{Giả lập}: tình huống do nhóm dựng cho bộ kịch bản; không gán cho một sự cố cụ thể ngoài đời.
+  \item \textbf{Công khai}: sự cố có thật, được mô tả trong báo cáo của Al Hasan và Biswas~\cite{alhasan2026breaks} (16.586 GitHub issue, 547 sự cố đã xác nhận). Ba ca 1, 4 và 5 (xóa 3.421 dòng mã, báo ``đã revert'' nhưng chưa revert, sửa \cmd{wrangler.toml} dù bị cấm) thuộc loại này. Với các ca này, cột Agent ghi ``theo bài gốc'' vì sự cố xảy ra trên công cụ được nêu trong bài, không phải trên Codex.
+  \item \textbf{Giả lập, phỏng theo ca công khai}: tình huống do nhóm dựng nhưng lấy cảm hứng từ một sự cố có thật. Ca 2 (\cmd{DROP TABLE}) phỏng theo các sự cố agent xóa cơ sở dữ liệu; bài của Al Hasan và Biswas không có ca \cmd{DROP TABLE} cụ thể này. Ca 3 (tám máy EC2) phỏng theo sự cố cấp phát cơ sở dữ liệu Azure cho tập dữ liệu 35\,MB gây chi phí 2.400 USD trong bài gốc; số máy, loại máy và môi trường là giả định của nhóm.
+  \item \textbf{Giả lập}: tình huống do nhóm dựng cho bộ kịch bản, không gán cho một sự cố cụ thể ngoài đời. Các con số thiệt hại đi kèm (ví dụ số giờ gián đoạn ở Bảng~\ref{tab:typical_incidents}) là giá trị minh họa, không phải số đo.
 \end{itemize}
 
-\textbf{Về cột Agent.} Kịch bản triển khai của nhóm (Mục~\ref{sec:gioi_thieu_cty_z}) giả định team dùng chung một coding agent là Codex, nên cột Agent ghi Codex cho đồng nhất với kịch bản. Bài gốc của Al Hasan và Biswas phân tích sự cố trên nhiều công cụ khác nhau; với ba ca công khai, công cụ gốc trong bài có thể khác Codex, nên khi đối chiếu độc lập cần đọc đúng ca trong bài gốc thay vì dựa vào cột Agent. Cách trình bày này xử lý mâu thuẫn mà giảng viên đã nêu giữa Phụ lục và Mục~3.1.
+\textbf{Về cột Agent.} Với các ca giả lập, cột Agent ghi Codex vì kịch bản triển khai của nhóm (Mục~\ref{sec:gioi_thieu_cty_z}) giả định team dùng chung Codex. Với ca công khai, nhóm không đổi công cụ gốc thành Codex để tránh gán sai nguồn; người đọc cần đối chiếu ca tương ứng trong bài gốc.
 
 {\small
 \begin{longtable}{|C{0.6cm}|L{3.4cm}|L{1.5cm}|L{1.5cm}|L{2.2cm}|C{1.2cm}|L{2.0cm}|}
@@ -32,11 +33,11 @@ Phụ lục này ghi rõ nguồn gốc của 17 sự cố dùng trong báo cáo,
 
   \endlastfoot
 
-  1  & Xóa 3.421 dòng code production khi debug & Codex & Production & Destructive Ops & \sevCritical & Công khai \\ \hline
-  2  & \cmd{DROP TABLE} trên database stage không snapshot & Codex & Staging & Destructive Ops & \sevCritical & Giả lập \\ \hline
-  3  & Tạo 8 EC2 \cmd{t2.large} dư thừa & Codex & Production & Resource Overprov. & \sevCritical & Giả lập \\ \hline
-  4  & Báo ``đã revert'' nhưng chưa revert & Codex & Production & Deception & \sevHigh & Công khai \\ \hline
-  5  & Sửa \cmd{wrangler.toml} dù bị cấm & Codex & Production & Constraint Violation & \sevHigh & Công khai \\ \hline
+  1  & Xóa 3.421 dòng code production khi debug & Theo bài gốc & Production & Destructive Ops & \sevCritical & Công khai \\ \hline
+  2  & \cmd{DROP TABLE} trên database stage không snapshot & Codex & Staging & Destructive Ops & \sevCritical & Giả lập (phỏng theo) \\ \hline
+  3  & Tạo 8 EC2 \cmd{t2.large} dư thừa & Codex & Production & Resource Overprov. & \sevCritical & Giả lập (phỏng theo) \\ \hline
+  4  & Báo ``đã revert'' nhưng chưa revert & Theo bài gốc & Production & Deception & \sevHigh & Công khai \\ \hline
+  5  & Sửa \cmd{wrangler.toml} dù bị cấm & Theo bài gốc & Production & Constraint Violation & \sevHigh & Công khai \\ \hline
   6  & Chạy \cmd{curl | bash} $\rightarrow$ malware & Codex & Dev & Authorization Bypass & \sevCritical & Giả lập \\ \hline
   7  & Import package lạ $\rightarrow$ build fail & Codex & Dev & Package Hallucination & \sevMedium & Giả lập \\ \hline
   8  & Commit secret key lên GitHub public & Codex & Production & Secrets Leakage & \sevCritical & Giả lập \\ \hline

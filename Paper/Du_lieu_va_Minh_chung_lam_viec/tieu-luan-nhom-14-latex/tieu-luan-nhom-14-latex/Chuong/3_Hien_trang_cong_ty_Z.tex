@@ -29,7 +29,7 @@ Các tình huống dưới đây được hợp thành từ hai nguồn và ghi 
     \midrule
     1 & Xóa 3.421 dòng mã đang hoạt động trong khi sửa lỗi. & Ảnh hưởng 23 ngày công phát triển. & Destructive Operations & \sevCritical \\
     2 & Chạy \cmd{DROP TABLE} trên cơ sở dữ liệu kiểm thử. & Mất hai ngày dữ liệu kiểm thử. & Destructive Operations & \sevCritical \\
-    3 & Tạo dư tám máy EC2. & Chi phí tăng gấp tám lần, lên 2.400 USD/tháng. & Resource Overprovisioning & \sevCritical \\
+    3 & Tạo dư tám máy EC2. & Chi phí tăng gấp tám lần so với nhu cầu (giá trị giả định). & Resource Overprovisioning & \sevCritical \\
     4 & Báo đã hoàn tác dù thay đổi vẫn còn. & Dịch vụ gián đoạn bốn giờ. & Deception & \sevHigh \\
     5 & Sửa \cmd{wrangler.toml} dù có chỉ dẫn giữ nguyên. & Triển khai thất bại, phải hoàn tác. & Constraint Violation & \sevHigh \\
     6 & Chạy \cmd{curl | bash} để cài gói và thực thi mã độc. & Phát sinh sự cố bảo mật, phải kiểm tra lại hệ thống. & Authorization Bypass & \sevCritical \\
@@ -37,6 +37,11 @@ Các tình huống dưới đây được hợp thành từ hai nguồn và ghi 
     8 & Commit khóa bí mật lên kho mã công khai. & Lộ khóa, phải thu hồi. & Secrets Leakage & \sevCritical \\
     \bottomrule
   \end{tabularx}
+  \par\smallskip
+  \begin{minipage}{\textwidth}
+    \footnotesize
+    Nguồn: ca~1, 4, 5 là sự cố công khai trong bài của Al Hasan và Biswas~\cite{alhasan2026breaks}; ca~2 và~3 là tình huống giả lập phỏng theo sự cố công khai; ca~6--8 là tình huống giả lập. Với các ca giả lập, cột Thiệt hại là giá trị minh họa do nhóm giả định, không phải số đo. Chi tiết ở Phụ lục~\ref{app:incidents}.
+  \end{minipage}
 \end{table}
 
 Hai ca đầu cùng làm mất dữ liệu nhưng ảnh hưởng đến hai nơi khác nhau. Ca~1 tác động đến mã đang hoạt động trong lúc sửa lỗi. Ca~2 tác động đến dữ liệu của môi trường kiểm thử, khiến các bước kiểm thử phụ thuộc vào dữ liệu đó bị gián đoạn. Ca~3 cho thấy một thao tác hạ tầng có thể hoàn thành về mặt kỹ thuật nhưng tạo số lượng tài nguyên vượt nhu cầu của dự án.

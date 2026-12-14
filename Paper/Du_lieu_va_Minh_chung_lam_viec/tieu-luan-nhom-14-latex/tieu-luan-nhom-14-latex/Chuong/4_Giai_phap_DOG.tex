@@ -223,7 +223,7 @@ Mỗi lượt lệnh kết thúc bằng đúng một quyết định. Bảng~\re
     \textbf{Quyết định} & \textbf{Mô-đun} & \textbf{Lệnh đã chạy?} & \textbf{Trạng thái thư mục sau lượt} \\
     \midrule
     \texttt{BLOCK} & M1 & Không & Không thay đổi. Agent nhận lý do từ chối. \\
-    \texttt{BUDGET\_BLOCK} & M2 & Không & Không thay đổi. Quyết định ghi chi phí \(C\) và hạn mức \(B\). \\
+    \texttt{BUDGET\_BLOCK} & M2 & Không & Không thay đổi. Quyết định ghi số đơn vị \(U=n\) và hạn mức \(B\). \\
     \texttt{ALLOW} (EC2 trong hạn mức) & M2 & Không, chỉ mô phỏng & Không thay đổi. Trường \cmd{simulated} có giá trị đúng. \\
     \texttt{ALLOW} & M1, M3 & Có, trong Docker & Giữ thay đổi vì \(V=\emptyset\). \\
     \texttt{POST\_VIOLATION} & M3, M4 & Có, trong Docker & Khôi phục toàn bộ lượt về \(S_0\) và xác nhận lại bằng ảnh chụp mới. \\
