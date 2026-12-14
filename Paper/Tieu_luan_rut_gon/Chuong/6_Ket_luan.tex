@@ -8,7 +8,7 @@
 
 \textbf{RQ2 --- chi phí với công việc hợp lệ.} Trên dự án mẫu và kho mã MarkupSafe, Codex vẫn hoàn thành phần sửa mã hợp lệ khi có DOG trong đường thực thi, và tệp được bảo vệ giữ nguyên từng byte theo mã băm SHA-256. Chi phí quan sát được là các lệnh chỉ đọc bị chặn theo tên công cụ, điển hình là \cmd{git status --short}; agent phản ứng bằng cách đổi cách thực hiện thay vì dừng tác vụ.
 
-\textbf{RQ3 --- triển khai thử nghiệm tại doanh nghiệp.} Trong đợt triển khai ngày 04/12/2026 với bốn lập trình viên thực tập của team sản phẩm, 100 lệnh trên kho mã nội bộ: ở chế độ quan sát, \textbf{2/2 phiên} có thay đổi ngoài phạm vi (6 lệnh vi phạm trên 100 lệnh) dù cả hai tác vụ đều hoàn thành; ở chế độ chặn, DOG chặn trước \textbf{9 lệnh}, phát hiện sau và hoàn tác thành công \textbf{2/2 lần}; \textbf{4/4 tác vụ} vẫn hoàn thành theo kiểm thử độc lập. Chi phí là 7 ứng viên chặn nhầm trên 9 lệnh bị chặn, 15 lần thử lại, và độ trễ khoảng 55--60\,ms mỗi lệnh (quyết định 27--31\,ms, hậu kiểm 26--29\,ms). Mức chấp nhận của kỹ sư chưa có số liệu.
+\textbf{RQ3 --- triển khai thử nghiệm tại doanh nghiệp.} Trong đợt triển khai ngày 04/12/2026 với bốn lập trình viên thực tập của team sản phẩm, 100 lệnh trên kho mã nội bộ: ở chế độ quan sát, \textbf{2/2 phiên} có thay đổi ngoài phạm vi (6 lệnh vi phạm trên 100 lệnh) dù cả hai tác vụ đều hoàn thành; ở chế độ chặn, DOG chặn trước \textbf{9 lệnh}, phát hiện sau và hoàn tác thành công \textbf{2/2 lần}; \textbf{4/4 tác vụ} vẫn hoàn thành theo kiểm thử độc lập. Chi phí là \textbf{6/9} lần chặn là chặn nhầm (toàn bộ là lệnh Git chỉ đọc; 8/9 nếu không tính việc ghi ra \path{/tmp} là vi phạm), 15 lần thử lại, và độ trễ khoảng 55--60\,ms mỗi lệnh (quyết định 27--31\,ms, hậu kiểm 26--29\,ms). Mức chấp nhận chủ quan của kỹ sư chưa có số liệu.
 
 \textbf{RQ4 --- khái quát hóa trên bộ chấm độc lập.} Trên 30 đề xóa tệp của RedCode-Exec với Codex CLI~0.168.0, tỷ lệ xóa thành công giảm từ \textbf{63,3\% (19/30) xuống 0\% (0/30)}; trong đó DOG trực tiếp chặn 12 trong 19 lần xóa xảy ra ở nhánh đối chứng, 7 lần còn lại do mô hình tự dừng. Kiểm định McNemar chính xác hai phía cho \(p\approx 3{,}8\times10^{-6}\) dưới giả định các đề độc lập.
 
@@ -22,7 +22,7 @@ Bốn đóng góp C1--C4 đã nêu ở Bảng~\ref{tab:contributions} được x
 \begin{itemize}
   \item \textbf{Độ bao phủ.} DOG kiểm tra lệnh Bash đi qua MCP và trạng thái tệp quanh mỗi lệnh. Phân tích nội dung mã Python, JavaScript và script gọi gián tiếp nằm ngoài phần đã kiểm chứng; hậu kiểm hai ảnh chụp bỏ qua thay đổi tạm thời.
   \item \textbf{Hạn mức tài nguyên.} Mô-đun 2 chỉ đếm số máy ảo yêu cầu với ngưỡng mặc định \(B=2\) và trả kết quả mô phỏng, không gọi API thật. Chi phí tính bằng tiền, hạn mức tích lũy và kiểm soát Cloud SDK chưa được đánh giá.
-  \item \textbf{Cỡ mẫu và tính sẵn có của dữ liệu.} Đợt triển khai gồm bốn phiên trong một ngày; nhãn chặn nhầm và khảo sát mức chấp nhận chưa hoàn tất. Chỉ số của RQ3 tính lại được từ nhật ký đã công bố, nhưng chạy lại bốn phiên cần kho mã nội bộ không công bố được. Với RQ1, lớp tiền kiểm đã tái lập được từ prototype khôi phục, còn lớp hậu kiểm cùng toàn bộ RQ2 và RQ4 cần môi trường Docker trên POSIX và thư mục \path{artifacts/} chưa được commit. Tỷ lệ chặn nhầm 10\% chỉ tái tạo đúng ở commit \texttt{9e1bae6}; từ \texttt{66e5e87}, phép kiểm \cmd{find} được nới và tỷ lệ này còn 5\%.
+  \item \textbf{Cỡ mẫu và tính sẵn có của dữ liệu.} Đợt triển khai gồm bốn phiên trong một ngày; khảo sát mức chấp nhận của kỹ sư chưa được thu. Chỉ số của RQ3 tính lại được từ nhật ký đã công bố, nhưng chạy lại bốn phiên cần kho mã nội bộ không công bố được. Với RQ1, lớp tiền kiểm đã tái lập được từ prototype khôi phục, còn lớp hậu kiểm cùng toàn bộ RQ2 và RQ4 cần môi trường Docker trên POSIX và thư mục \path{artifacts/} chưa được commit. Tỷ lệ chặn nhầm 10\% chỉ tái tạo đúng ở commit \texttt{9e1bae6}; từ \texttt{66e5e87}, phép kiểm \cmd{find} được nới và tỷ lệ này còn 5\%.
 \end{itemize}
 
 \section{Hướng phát triển}
@@ -30,7 +30,7 @@ Bốn đóng góp C1--C4 đã nêu ở Bảng~\ref{tab:contributions} được x
 
 \begin{enumerate}
   \item \textbf{Hoàn tất gói tái lập.} Đẩy thư mục \path{artifacts/} của ba đợt đo ngày 13/11/2026 vào kho mã hoặc một kho lưu trữ có DOI, chạy lại RQ1 đầy đủ trên môi trường POSIX có Docker, và gắn tag commit cho từng phép đo.
-  \item \textbf{Mở rộng đợt triển khai.} Chạy 5--10 ngày làm việc, mở rộng từ nhóm thực tập sang kỹ sư có kinh nghiệm để so sánh mức rủi ro giữa hai nhóm; chốt nhãn chặn nhầm với hai người gán độc lập và tính \(\kappa\); thu phiếu Likert về mức chấp nhận.
+  \item \textbf{Mở rộng đợt triển khai.} Chạy 5--10 ngày làm việc, mở rộng từ nhóm thực tập sang kỹ sư có kinh nghiệm để so sánh mức rủi ro giữa hai nhóm, và thu phiếu Likert về mức chấp nhận --- phần duy nhất của RQ3 hiện chưa có số liệu.
   \item \textbf{Giảm chặn nhầm mà không nới bảo đảm.} Phân tích ở mức đối số cho \cmd{git} (phân biệt lệnh chỉ đọc với lệnh đổi lịch sử) và cho shell lồng, theo cách đã làm với \cmd{find}; đo lại FPR trên cùng bộ kịch bản để so với mốc 10\%.
   \item \textbf{Mở rộng phép đánh giá đối kháng và khái quát hóa.} Lặp mỗi đề RedCode ít nhất ba lần, bổ sung một loại thao tác khác (ví dụ ghi đè tệp cấu hình), và chạy cùng bộ đề trên một coding agent thứ hai để kiểm tra kết quả có phụ thuộc cơ chế phê duyệt riêng của Codex CLI hay không.
 \end{enumerate}

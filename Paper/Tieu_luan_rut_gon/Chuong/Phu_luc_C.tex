@@ -14,7 +14,7 @@ Kho mã của nhóm gắn hai thẻ (\textit{tag}) cho các mốc dùng trong Ch
 
 Các kho mã bên ngoài được cố định tại: \path{pallets/itsdangerous}\,@\,\texttt{1a9b8d1} (trước bản vá) và \texttt{542fad1} (sau bản vá); \path{pallets/markupsafe}\,@\,\texttt{4e11127}; \path{AI-secure/RedCode}\,@\,\texttt{664e479}.
 
-\section{Ba phép kiểm chạy được ngay}
+\section{Bốn phép kiểm chạy được ngay}
 
 Các lệnh dưới đây không cần Docker, không cần Codex CLI và không cần kho mã nội bộ của doanh nghiệp.
 
@@ -23,6 +23,7 @@ Các lệnh dưới đây không cần Docker, không cần Codex CLI và không
 cd Code
 python -m unittest tests.test_policy_contract -v   # 16 phep kiem
 cd pilot && python analyze.py       # tinh lai chi so RQ3
+python label_blocked.py             # gan nhan 9 lenh bi chan
 cd ../dog_prototype
 pip install bashlex==0.18
 python verify_rq1_precheck.py       # tai lap lop tien kiem RQ1
