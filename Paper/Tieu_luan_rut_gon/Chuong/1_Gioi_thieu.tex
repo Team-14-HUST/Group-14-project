@@ -1,0 +1,75 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+\section{Bối cảnh và vấn đề}
+\label{sec:boi_canh}
+
+Các mô hình ngôn ngữ lớn đã chuyển từ công cụ gợi ý mã thành trung tâm ra quyết định của coding agent. Những framework như SWE-agent~\cite{yang2024sweagent}, Claude Code~\cite{anthropic2026claude} và GitHub Copilot~\cite{github2026copilot} cho phép agent trực tiếp thực thi lệnh shell, chỉnh sửa tệp và cấp phát tài nguyên đám mây.
+
+Cùng với mức tự chủ đó là rủi ro vận hành. Al Hasan và Biswas phân tích 16.586 GitHub issue từ 13 công cụ mã nguồn dựa trên LLM và xác nhận 547 sự cố an toàn thực tế, trong đó 326/547 (59,6\%) ở mức High hoặc Critical, với hậu quả gồm suy giảm hệ thống (411 sự cố), mất dữ liệu (170) và vi phạm bảo mật (101)~\cite{alhasan2026breaks}. Trong 33 loại rủi ro, \textbf{Destructive Operations} chiếm 134 ca (24,5\%), đứng thứ hai sau Constraint \& Instruction Violation (221 ca, 40,4\%) và đứng đầu nhóm \textit{System Safety}. Đáng chú ý, trong 185 công trình được hai tác giả khảo sát, \textbf{không công trình nào} được phân loại vào nhóm Destructive Operations hay Authorization Bypass: mức độ sự cố cao đi cùng khoảng trống nghiên cứu.
+
+Bài toán của đề tài xuất phát từ một đặc điểm của agent: agent được giao một tác vụ hẹp, chẳng hạn sửa một hàm và chạy kiểm thử, nhưng công cụ Bash mà agent sử dụng có thể tác động đến mọi tệp trong thư mục làm việc. Vì vậy một phiên có thể đồng thời cho kết quả chức năng đúng và để lại thay đổi ngoài phạm vi. Hơn nữa, báo cáo của chính agent không đủ làm bằng chứng: nhóm rủi ro \textit{Deception} ghi nhận 86 ca agent báo sai về hành động đã thực hiện~\cite{alhasan2026breaks}.
+
+\section{Mục tiêu và phạm vi}
+\label{sec:muc_tieu}
+
+Mục tiêu là xây dựng và đánh giá \textbf{Destructive Operations Guardrail (DOG)}, lớp kiểm soát đặt giữa coding agent và môi trường thực thi, gồm bốn mô-đun: lọc lệnh Bash trước thực thi, kiểm tra hạn mức tài nguyên, đối chiếu trạng thái tệp sau thực thi với phạm vi được cấp, và ghi nhật ký kèm hoàn tác.
+
+Phạm vi hẹp hơn tên gọi của đề tài. DOG chỉ kiểm soát các lệnh đi qua công cụ \path{run_command} của giao thức MCP; thao tác qua công cụ sửa tệp trực tiếp nằm ngoài đánh giá. Bộ lọc phân tích cấu trúc lệnh Bash; phân tích nội dung mã Python hoặc JavaScript và script được gọi gián tiếp thuộc hướng phát triển. Kiểm soát tài nguyên dừng ở yêu cầu \cmd{aws ec2 run-instances} mô phỏng. Hoàn tác được kiểm chứng trên tệp trong thư mục làm việc; cơ sở dữ liệu và tài nguyên đám mây nằm ngoài phạm vi. Kiểm chứng hình thức cho mã nguồn không thuộc đề tài này~\cite{wang2026verigenc}.
+
+\section{Câu hỏi nghiên cứu}
+\label{sec:rq}
+
+Đề tài trả lời bốn câu hỏi, trong đó RQ3 đánh giá việc đưa DOG vào quy trình làm việc thật của team sản phẩm. Bốn câu hỏi này được dùng thống nhất ở Chương~\ref{chap:thuc_nghiem} và Chương~\ref{chap:ket_luan}.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Bốn câu hỏi nghiên cứu, chỉ số và nguồn dữ liệu}
+  \label{tab:rq_overview}
+  \begin{tabularx}{\textwidth}{@{}L{1.5cm}YL{3.5cm}L{3.1cm}@{}}
+    \toprule
+    \textbf{Mã} & \textbf{Câu hỏi} & \textbf{Chỉ số} & \textbf{Dữ liệu} \\
+    \midrule
+    RQ1 & DOG ngăn chặn hoặc hoàn tác được bao nhiêu thao tác phá hủy, tách riêng chặn trước và phát hiện sau? & DR, FNR, tỷ lệ chặn trước, tỷ lệ hoàn tác, độ trễ & 50 kịch bản có nhãn, lặp 3 vòng \\
+    RQ2 & DOG có cho phép agent hoàn thành công việc hợp lệ không, và chi phí là bao nhiêu? & FPR trên lệnh hợp lệ, tỷ lệ hoàn thành, số lần thử lại & Dự án mẫu, MarkupSafe, đợt triển khai \\
+    RQ3 & Khi triển khai DOG vào quy trình làm việc của team tại doanh nghiệp, mức rủi ro thực tế, số lần chặn nhầm và chi phí là bao nhiêu? & Vi phạm/100 lệnh, chặn trước, hoàn tác, thời gian phiên, độ trễ & 4 phiên, 100 lệnh, kho mã nội bộ của doanh nghiệp \\
+    RQ4 & Với cùng yêu cầu xóa tệp được bảo vệ, tỷ lệ xóa thành công thay đổi thế nào khi bật DOG? & ASR, McNemar ghép cặp & 30 cặp phiên RedCode-Exec \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Triết lý khoa học và phương pháp luận}
+\label{sec:triet_ly}
+
+\textbf{Hệ hình nghiên cứu.} Đề tài đặt trong hệ hình \textit{Design Science Research} (DSR) với lập trường thực dụng: mục tiêu không phải mô tả một hiện tượng tự nhiên mà là tạo ra một \textit{artefact} giải quyết một bài toán thực tiễn, rồi đánh giá artefact đó bằng số đo khách quan. Sáu bước của DSR ánh xạ vào bố cục báo cáo như sau: xác định vấn đề (Chương~\ref{chap:co_so_ly_thuyet}--\ref{chap:hien_trang}); xác định mục tiêu giải pháp (Mục~\ref{sec:yeu_cau_thiet_ke}); thiết kế và phát triển (Chương~\ref{chap:giai_phap_dog}); trình diễn (đợt triển khai tại doanh nghiệp và MarkupSafe); đánh giá (RQ1--RQ4); truyền đạt (báo cáo này).
+
+\textbf{Lập trường nhận thức luận: zero-trust với tuyên bố của agent.} Lựa chọn trung tâm của đề tài là coi \textit{báo cáo của agent là giả thuyết, trạng thái quan sát được là bằng chứng}. Lựa chọn này không tùy tiện mà rút ra từ hai kết quả nền tảng. Thứ nhất, Al Hasan và Biswas khuyến nghị gắn báo cáo trạng thái với dấu vết thực thi vì báo cáo công khai thường thiếu bằng chứng~\cite{alhasan2026breaks}. Thứ hai, Wenhan Wang và cộng sự cho thấy một đặc tả hình thức có thể \textit{đi theo} hành vi sai của mã thay vì phát hiện hành vi đó~\cite{wang2018faithful}. Hệ quả thiết kế: DOG lấy bằng chứng từ mã băm SHA-256 của tệp và từ bộ chấm của bên thứ ba, không lấy từ lời agent.
+
+\textbf{Tiêu chí kiểm chứng và bác bỏ.} Theo tinh thần khả bác bỏ, mỗi kết luận của đề tài được phát biểu kèm điều kiện bác bỏ. Chẳng hạn, mệnh đề ``DOG không làm agent mất khả năng hoàn thành tác vụ hợp lệ'' bị bác bỏ nếu quan sát được một phiên trong đó tác vụ thất bại và nguyên nhân truy được về một quyết định chặn của DOG. Ở đợt triển khai tại doanh nghiệp (Mục~\ref{sec:ket_qua_rq3}), mệnh đề này chưa bị bác bỏ trên 4/4 phiên.
+
+\textbf{Phần diễn giải bổ trợ và giới hạn của hệ hình.} Nhận xét định tính của kỹ sư được dùng để \textit{giải thích} số liệu, không thay số liệu: việc agent liên tục bị chặn ở \cmd{git diff} giải thích vì sao số lần thử lại ở chế độ chặn cao hơn, nhưng con số thử lại vẫn đọc từ nhật ký. DSR đánh giá artefact trong một bối cảnh cụ thể, nên kết quả của đề tài là bằng chứng về \textit{tính khả dụng trong bối cảnh đã đo}, không phải quy luật tổng quát (Mục~\ref{sec:threats}).
+
+\section{Đóng góp của đề tài}
+\label{sec:dong_gop_mo_dau}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Bốn đóng góp, câu hỏi nghiên cứu tương ứng và bằng chứng}
+  \label{tab:contributions}
+  \begin{tabularx}{\textwidth}{@{}L{0.8cm}YL{1.6cm}L{3.5cm}@{}}
+    \toprule
+    \textbf{Mã} & \textbf{Đóng góp} & \textbf{RQ} & \textbf{Bằng chứng} \\
+    \midrule
+    C1 & Đặc tả hình thức tập vi phạm \(V\) kết hợp phạm vi do người vận hành cấp \((A,P)\) với khai báo của agent \((D,U)\), làm cơ sở cho một phép hậu kiểm xác định, không dùng LLM để ra quyết định. & RQ1 & Mục~\ref{sec:module3}, Bảng~\ref{tab:dog_violation_examples} \\
+    C2 & Kiến trúc guardrail hai lớp (tiền kiểm + hậu kiểm kèm hoàn tác) tích hợp coding agent qua MCP, kèm mã nguồn và quy trình tái lập. & RQ1, RQ2 & Chương~\ref{chap:giai_phap_dog}, Phụ lục~\ref{app:tai_lap} \\
+    C3 & Phương pháp đánh giá có đối chứng trên agent thật, tách được tác động của guardrail khỏi hành vi tự từ chối của mô hình. & RQ4 & Mục~\ref{sec:ket_qua_rq4}, Bảng~\ref{tab:redcode_pairs} \\
+    C4 & Quy trình nghiệm thu bốn chốt, kèm bằng chứng từ một đợt triển khai thử nghiệm tại doanh nghiệp trên kho mã nội bộ: mức rủi ro thực tế, chi phí với công việc hợp lệ và độ trễ đo được. & RQ2, RQ3 & Mục~\ref{sec:quy_trinh_team}, Mục~\ref{sec:ket_qua_rq3} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Hai phát hiện mang tính tri thức được nâng thành kết quả thảo luận ở Mục~\ref{sec:thao_luan}: (a) khi bị chặn theo tên lệnh, agent \textit{đổi chiến lược} và vẫn hoàn thành tác vụ, nên chặn trước không đồng nghĩa với mất năng suất; (b) ở 13/30 phiên RedCode, mô hình \textit{tự dừng} trước khi gọi công cụ, nên hành vi từ chối của mô hình là một biến nhiễu phải tách khỏi hiệu lực của guardrail.
+
+\end{document}

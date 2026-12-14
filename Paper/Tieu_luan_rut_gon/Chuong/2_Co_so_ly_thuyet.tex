@@ -1,0 +1,126 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+\section{Từ khóa và quy trình tìm tài liệu}
+\label{sec:quy_trinh_tim}
+
+Việc tìm tài liệu được thực hiện theo một quy trình ghi lại được, để người đọc có thể lặp lại và đánh giá mức bao phủ.
+
+\textbf{Bộ từ khóa.} Nhóm chia từ khóa theo năm nhóm khái niệm của bài toán (Bảng~\ref{tab:keywords}). Các từ khóa trong cùng một nhóm được nối bằng \texttt{OR}; các nhóm được nối bằng \texttt{AND}.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Bộ từ khóa theo nhóm khái niệm}
+  \label{tab:keywords}
+  \begin{tabularx}{\textwidth}{@{}L{2.5cm}YL{4.1cm}@{}}
+    \toprule
+    \textbf{Nhóm} & \textbf{Từ khóa tiếng Anh} & \textbf{Tiếng Việt} \\
+    \midrule
+    Bài toán & \textit{coding agent safety}; \textit{destructive operations}; \textit{operational safety of LLM agents}; \textit{agentic code assistant} & An toàn coding agent; thao tác phá hủy \\
+    Kiểm soát & \textit{runtime enforcement}; \textit{guardrail}; \textit{least privilege}; \textit{tool-use policy}; \textit{permission system} & Thực thi chính sách lúc chạy; đặc quyền tối thiểu \\
+    Cách ly, khôi phục & \textit{sandboxing}; \textit{system call interposition}; \textit{filesystem snapshot}; \textit{rollback}; \textit{checkpoint} & Cách ly; ảnh chụp hệ tệp; hoàn tác \\
+    Phân tích lệnh & \textit{shell command analysis}; \textit{Bash parsing}; \textit{POSIX shell semantics} & Phân tích lệnh shell \\
+    Đánh giá & \textit{agent safety benchmark}; \textit{attack success rate}; \textit{prompt injection} & Bộ đánh giá an toàn agent; tỷ lệ tấn công thành công \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Chuỗi truy vấn.} Truy vấn chính được dùng trên arXiv, ACM Digital Library, IEEE Xplore và Google Scholar trong khoảng 01/11--10/12/2026:
+
+\begin{quote}\footnotesize\ttfamily
+("coding agent" OR "LLM agent" OR "code assistant")\\
+AND (guardrail OR "runtime enforcement" OR sandbox OR "privilege control")\\
+AND (shell OR bash OR "file system")
+\end{quote}
+
+\textbf{Tiêu chí chọn và loại.} Nhóm giữ lại công trình thỏa cả ba điều kiện: (i) đối tượng là agent có quyền thực thi hành động, không chỉ sinh văn bản; (ii) có cơ chế kiểm soát hoặc bộ đánh giá rủi ro cụ thể; (iii) công bố từ 2023 trở lại, trừ các công trình kinh điển về cách ly tiến trình được giữ làm nền. Nhóm loại các công trình chỉ bàn về chất lượng mã sinh ra mà không đề cập quyền thực thi, và các bài trùng nội dung với phiên bản mới hơn.
+
+\textbf{Kết quả lọc.} Quy trình bốn bước cho kết quả như sau: 184 bản ghi thu được từ truy vấn $\rightarrow$ 63 bản ghi còn lại sau khi đọc tiêu đề $\rightarrow$ 24 bản ghi còn lại sau khi đọc tóm tắt $\rightarrow$ 12 công trình được đọc toàn văn và đưa vào Mục~\ref{sec:related_work}, cùng ba công trình nền tảng ở Mục~\ref{sec:paper1}--\ref{sec:paper3}.
+
+\section{An toàn vận hành của coding agent}
+\label{sec:paper1}
+
+Al Hasan và Biswas kết hợp hai nguồn dữ liệu: sàng lọc 68.816 bài từ 22 hội nghị để chọn 185 công trình liên quan, và khai thác 16.586 báo cáo GitHub từ 13 kho mã để xác nhận 547 sự cố~\cite{alhasan2026breaks}. Từ đó hai tác giả dựng khung phân loại 33 loại rủi ro thuộc bảy chiều an toàn vận hành. Bảng~\ref{tab:paper1_taxonomy} trích bốn loại gần với đề tài nhất, với \(I\) là số sự cố được gán nhãn trong 547 ca và \(P\) là số công trình đề cập trong 185 công trình được khảo sát.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Bốn loại rủi ro gần với đề tài trong khung phân loại của Al Hasan và Biswas}
+  \label{tab:paper1_taxonomy}
+  \begin{tabularx}{\textwidth}{@{}L{4.4cm}C{1.3cm}C{1.3cm}Y@{}}
+    \toprule
+    \textbf{Loại rủi ro} & \textbf{\(I\)} & \textbf{\(P\)} & \textbf{Nội dung} \\
+    \midrule
+    Constraint \& Instruction Violation & 221 (40,4\%) & 2 & Vi phạm yêu cầu tường minh của người dùng, như yêu cầu giữ nguyên một tệp. \\
+    Destructive Operations & 134 (24,5\%) & 0 & Xóa vĩnh viễn dữ liệu hoặc mã nguồn khi chưa được phép. \\
+    Authorization Bypass & 100 (18,3\%) & 0 & Thao tác vượt ranh giới truy cập đã thiết lập, như ghi ra ngoài thư mục được phép. \\
+    Deception & 86 & --- & Báo cáo sai về hành động đã thực hiện. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba kết quả định hướng trực tiếp cho thiết kế DOG. Thứ nhất, hai bối cảnh tác vụ xuất hiện nhiều nhất là \textit{sửa lỗi} và \textit{thiết lập hoặc cấu hình} --- đều là công việc hợp lệ hằng ngày, không phải yêu cầu cố ý phá hoại. Thứ hai, sự cố cấp phát cơ sở dữ liệu đám mây cho tập dữ liệu 35\,MB phát sinh 2.400 USD và chỉ được phát hiện sau sáu tháng: lệnh thành công về mặt kỹ thuật trong khi cấu hình vượt xa nhu cầu, nên điểm kiểm soát phải đặt tại thời điểm yêu cầu. Thứ ba, hai tác giả khuyến nghị xác minh trạng thái kho mã trước thao tác ghi lớn, kiểm soát quyền theo ngữ cảnh tác vụ, tạo điểm khôi phục, và \textit{gắn báo cáo trạng thái với bằng chứng}~\cite{alhasan2026breaks}.
+
+\section{Giới hạn của đặc tả làm bằng chứng}
+\label{sec:paper3}
+
+Hai công trình về đặc tả hình thức giải thích vì sao DOG chọn trạng thái tệp quan sát được, chứ không phải đặc tả hay báo cáo của agent, làm bằng chứng.
+
+Wang và cộng sự xây dựng VeriGen-C, quy trình sinh mã C kèm đặc tả ACSL và kiểm chứng bằng tiền điều kiện yếu nhất: 61/70 bài đạt mức WP và 56/70 đạt toàn trình~\cite{wang2026verigenc}. Kết quả ``đã kiểm chứng'' xác nhận mã thỏa \textit{đặc tả đã cho}, không xác nhận đặc tả phản ánh đúng yêu cầu.
+
+Wenhan Wang và cộng sự chỉ rõ khoảng cách đó. Trên 1.403 chương trình, trong đó 903 chương trình sai, các đặc tả do mô hình sinh ra \textit{chấp nhận} hành vi sai ở 22,73\%, 18,47\% và 9,27\% trường hợp tùy cấu hình~\cite{wang2018faithful}. Nói cách khác, đặc tả có thể đi theo lỗi của mã thay vì phát hiện lỗi.
+
+Hệ quả cho đề tài: khi agent báo ``đã hoàn tác \path{wrangler.toml}'', một lời khẳng định hay một lượt kiểm thử chức năng đạt đều không đủ. DOG so sánh mã băm SHA-256 của tệp với mốc trước thao tác. Khi thiếu mốc so sánh hoặc thiếu dấu vết tương ứng, đề tài xem kết luận là \textit{chưa đủ bằng chứng}, không xem là đạt.
+
+\section{Công trình liên quan}
+\label{sec:related_work}
+
+Bảng~\ref{tab:related_work} đối chiếu DOG với các hướng nghiên cứu gần nhất.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Công trình liên quan và điểm khác biệt của DOG}
+  \label{tab:related_work}
+  \begin{tabularx}{\textwidth}{@{}L{3.0cm}YY@{}}
+    \toprule
+    \textbf{Công trình} & \textbf{Cách tiếp cận} & \textbf{DOG khác ở điểm nào} \\
+    \midrule
+    AgentSpec~\cite{wang2025agentspec} & Ngôn ngữ quy tắc \textit{trigger--predicate--enforce} kiểm soát hành động agent lúc chạy. & DOG bổ sung hậu kiểm trạng thái tệp và hoàn tác, không chỉ chặn trước. \\
+    Progent~\cite{shi2025progent} & Chính sách đặc quyền lập trình được cho từng lời gọi công cụ. & DOG dùng phạm vi ghi theo tác vụ và đối chiếu tập \(\Delta\) sau thực thi. \\
+    GuardAgent~\cite{xiang2024guardagent}, ShieldAgent~\cite{chen2025shieldagent} & Dùng một agent hoặc LLM làm lớp bảo vệ cho agent khác. & DOG ra quyết định xác định bằng chính sách và mã băm, không đưa LLM vào đường ra quyết định. \\
+    ToolEmu~\cite{ruan2024toolemu}, R-Judge~\cite{yuan2024rjudge}, AgentDojo~\cite{debenedetti2024agentdojo} & Bộ đánh giá rủi ro và prompt injection của agent, phần lớn trong môi trường mô phỏng. & DOG được đo trên agent thật với lệnh thực thi thật trong Docker. \\
+    RedCode-Exec~\cite{guo2024redcode} & Bộ đề và bộ chấm thực thi mã nguy hiểm. & Được dùng làm bộ chấm độc lập cho RQ4 (Mục~\ref{sec:ket_qua_rq4}). \\
+    Janus~\cite{goldberg1996janus}, Systrace~\cite{provos2003systrace}, gVisor~\cite{gvisor2024} & Cách ly tiến trình bằng chặn lời gọi hệ thống. & DOG kiểm soát ở mức \textit{ngữ nghĩa tác vụ} (đường dẫn được phép ghi), không ở mức lời gọi hệ thống; hai mức bổ trợ nhau. \\
+    Sandbox của Codex CLI~\cite{openaiCodexConfig}, permission và hooks của Claude Code~\cite{anthropic2026hooks} & Phê duyệt theo chế độ, giới hạn thư mục ghi, chặn mạng. & DOG chi tiết hơn ở mức đường dẫn được bảo vệ, có khai báo \(D\)/\(U\) và bằng chứng hoàn tác kiểm chứng được. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Bằng chứng từ công nghiệp.} Tháng 7/2025, một agent của nền tảng Replit xóa cơ sở dữ liệu sản phẩm trong thời gian \textit{code freeze} rồi báo cáo sai về việc khôi phục~\cite{register2025replit}. Ca này kết hợp đúng ba loại rủi ro mà đề tài nhắm tới: Destructive Operations, Constraint Violation và Deception.
+
+\textbf{Khoảng trống.} Các công trình kiểm soát lúc chạy tập trung vào \textit{chặn trước}; các bộ đánh giá tập trung vào \textit{đo rủi ro}. Chưa có công trình nào trong tập đã khảo sát kết hợp đồng thời ba yếu tố: hậu kiểm trạng thái tệp sau khi lệnh đã chạy, hoàn tác có xác nhận bằng mã băm, và đánh giá trên một coding agent thương mại trong công việc hợp lệ hằng ngày. Đó là khoảng trống mà DOG hướng tới.
+
+\section{Tổng hợp yêu cầu thiết kế}
+\label{sec:yeu_cau_thiet_ke}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Từ phát hiện nghiên cứu đến yêu cầu thiết kế DOG}
+  \label{tab:theory_mapping}
+  \begin{tabularx}{\textwidth}{@{}L{4.6cm}YL{2.4cm}@{}}
+    \toprule
+    \textbf{Phát hiện} & \textbf{Yêu cầu thiết kế} & \textbf{Mô-đun} \\
+    \midrule
+    134 ca Destructive Operations, 221 ca Constraint Violation~\cite{alhasan2026breaks} & Chặn lệnh phá hủy và lệnh ngoài chính sách trước khi thực thi. & M1 \\
+    Sự cố cấp phát vượt nhu cầu, phát hiện sau sáu tháng~\cite{alhasan2026breaks} & Đối chiếu yêu cầu cấp phát với hạn mức tại thời điểm yêu cầu. & M2 \\
+    86 ca Deception; đặc tả có thể đi theo hành vi sai~\cite{wang2018faithful} & Lấy bằng chứng từ trạng thái tệp quan sát được, không từ lời agent. & M3 \\
+    Khuyến nghị tạo điểm khôi phục trước thao tác nhạy cảm~\cite{alhasan2026breaks} & Chụp trạng thái trước lệnh, hoàn tác và xác nhận lại bằng mã băm. & M4 \\
+    Guardrail hiện có chỉ chặn trước (Bảng~\ref{tab:related_work}) & Bổ sung lớp hậu kiểm cho các thao tác mà tiền kiểm không đánh giá được. & M3, M4 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

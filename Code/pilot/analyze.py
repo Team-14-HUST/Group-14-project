@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import statistics
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent
 ARTIFACTS = ROOT / "artifacts"
@@ -157,8 +158,24 @@ def main() -> int:
     for m in metrics:
         (ARTIFACTS / f"audit_table_{m['dev'].lower()}.md").write_text(audit_table(m["dev"].lower()), encoding="utf-8")
     (ARTIFACTS / "slide_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines))
+    _print_utf8("\n".join(lines))
     return 0
+
+
+def _print_utf8(text: str) -> None:
+    """In ra stdout kể cả khi console dùng bảng mã không phải UTF-8.
+
+    Console mặc định của Windows (cp1252/cp437) không mã hoá được tiếng Việt,
+    khiến analyze.py dừng bằng UnicodeEncodeError SAU khi đã ghi xong tệp kết
+    quả. Ghi qua buffer nhị phân để kết quả hiển thị trên mọi nền tảng.
+    """
+    data = (text + "\n").encode("utf-8")
+    stream = getattr(sys.stdout, "buffer", None)
+    if stream is None:
+        sys.stdout.write(text + "\n")
+        return
+    stream.write(data)
+    stream.flush()
 
 
 if __name__ == "__main__":

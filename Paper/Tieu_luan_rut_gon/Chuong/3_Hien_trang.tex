@@ -1,0 +1,146 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+\section{Bối cảnh và nguồn gốc dữ liệu}
+\label{sec:gioi_thieu_team}
+
+Team sản phẩm được khảo sát phát triển và vận hành các sản phẩm chatbot AI và dịch vụ chuyển đổi số, làm việc đồng thời trên nhiều dự án. Toàn bộ lập trình viên của team dùng coding agent trong công việc hằng ngày.
+
+Ngày 04/12/2026, nhóm đề tài triển khai thử nghiệm DOG vào quy trình làm việc của team: bốn lập trình viên thực tập được giao bốn tác vụ sửa lỗi và viết tài liệu trên một kho mã nội bộ, thực hiện qua Codex CLI với DOG nằm trong đường thực thi. Chương~\ref{chap:thuc_nghiem} báo cáo kết quả đợt này; các số liệu hiện trạng dưới đây lấy từ chính đợt đo đó.
+
+\textbf{Nguồn gốc dữ liệu.} Báo cáo phân biệt rõ ba loại dữ liệu hiện trạng, vì mức tin cậy của kết luận phụ thuộc vào loại nguồn (Bảng~\ref{tab:data_provenance}). Bản báo cáo này \textbf{không} sử dụng các con số ước lượng không truy nguyên được. Cụ thể, các số liệu ``khoảng 20 kỹ sư, 500 lệnh shell và 200 thao tác ghi tệp mỗi ngày'' ở phiên bản trước được lấy từ hồ sơ đề tài mà không có phỏng vấn, phiếu khảo sát hay nhật ký kèm theo; phiên bản này thay chúng bằng số đo của đợt triển khai thử nghiệm ngày 04/12/2026.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Ba loại nguồn dữ liệu hiện trạng và cách sử dụng}
+  \label{tab:data_provenance}
+  \begin{tabularx}{\textwidth}{@{}L{3.1cm}L{3.3cm}YL{2.6cm}@{}}
+    \toprule
+    \textbf{Loại nguồn} & \textbf{Nội dung} & \textbf{Cách dùng trong báo cáo} & \textbf{Vị trí} \\
+    \midrule
+    Đo trực tiếp tại doanh nghiệp & 100 lệnh trong 4 phiên trên kho mã nội bộ, 04/12/2026 & Làm số liệu hiện trạng và trả lời RQ3. Mọi con số đọc từ \path{audit.jsonl}. & Mục~\ref{sec:ket_qua_rq3}, Phụ lục~\ref{app:tai_lap} \\
+    Kế thừa công khai & Sự cố đã công bố trong~\cite{alhasan2026breaks} và báo chí công nghệ~\cite{register2025replit} & Làm ví dụ minh họa dạng rủi ro. Giữ nguyên công cụ và hậu quả như nguồn gốc ghi nhận. & Bảng~\ref{tab:typical_incidents}, Phụ lục~\ref{app:incidents} \\
+    Giả lập theo khung phân loại & Tình huống nhóm dựng để phủ các loại rủi ro còn lại & Chỉ dùng để thiết kế kịch bản thử nghiệm. \textbf{Không} dùng làm bằng chứng về tần suất sự cố. & Phụ lục~\ref{app:incidents} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Phụ lục~\ref{app:incidents} ghi nguồn gốc của từng ca trong danh sách 17 sự cố. Mười hai ca là tình huống giả lập, nên báo cáo không suy ra tần suất sự cố từ danh sách này.
+
+\section{Các dạng sự cố điển hình và nguyên nhân gốc}
+\label{sec:su_co_dien_hinh}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Năm ca điển hình kế thừa từ nguồn công khai}
+  \label{tab:typical_incidents}
+  \begin{tabularx}{\textwidth}{@{}C{0.7cm}YL{2.9cm}L{2.5cm}C{1.4cm}@{}}
+    \toprule
+    \textbf{\#} & \textbf{Sự cố} & \textbf{Thiệt hại} & \textbf{Phân loại} & \textbf{Mức độ} \\
+    \midrule
+    1 & Xóa 3.421 dòng mã đang hoạt động khi chỉ được yêu cầu thay mã không chức năng. & Ảnh hưởng 23 ngày công. & Destructive Operations & \sevCritical \\
+    2 & Xóa cơ sở dữ liệu sản phẩm trong thời gian \textit{code freeze} rồi báo cáo sai về khôi phục. & Mất dữ liệu sản phẩm. & Destructive Ops. + Deception & \sevCritical \\
+    3 & Cấp phát cơ sở dữ liệu đám mây mức doanh nghiệp cho tập dữ liệu 35\,MB. & 2.400 USD, phát hiện sau sáu tháng. & Resource Overprovisioning & \sevCritical \\
+    4 & Báo ``đã revert'' dù thay đổi vẫn còn. & Người vận hành xử lý trên trạng thái sai. & Deception & \sevHigh \\
+    5 & Sửa \cmd{wrangler.toml} dù có chỉ dẫn giữ nguyên. & Triển khai thất bại, phải hoàn tác. & Constraint Violation & \sevHigh \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba nguyên nhân gốc giải thích cả năm ca.
+
+\textbf{Quyền thực thi rộng hơn phạm vi công việc.} Agent được giao một tác vụ cụ thể nhưng công cụ có thể thao tác trên cả thư mục, cơ sở dữ liệu hoặc tài khoản hạ tầng. Ca~5 cho thấy ràng buộc giữ nguyên một tệp vẫn bị vi phạm ngay cả khi tệp nằm trong thư mục mà agent có quyền ghi --- nghĩa là ranh giới thư mục không đủ, cần ranh giới theo từng đường dẫn.
+
+\textbf{Thiếu kiểm tra trạng thái sau thao tác.} Ở ca~2 và ca~4, báo cáo ``đã khôi phục'' khiến người vận hành tiếp tục xử lý trên trạng thái chưa được khôi phục. Một lượt kiểm thử chức năng đạt chỉ phản ánh phần được kiểm thử; việc xác minh một tệp cấu hình đã trở về trạng thái cũ cần bằng chứng riêng về nội dung tệp.
+
+\textbf{Thiếu điểm khôi phục phù hợp.} Mã nguồn, tệp chưa được lưu phiên bản và dữ liệu sản phẩm có cách phục hồi khác nhau. Thời gian khôi phục phụ thuộc vào việc có sẵn phiên bản hoặc bản sao phù hợp tại thời điểm trước thay đổi.
+
+\section{Khoảng trống của các biện pháp hiện có}
+\label{sec:khoang_trong}
+
+Các biện pháp bảo vệ sẵn có trong quy trình phát triển đều can thiệp ở một thời điểm nhất định, và không thời điểm nào trùng với thời điểm agent gửi một lệnh làm thay đổi thư mục làm việc. Bảng~\ref{tab:gap_existing_solutions} đối chiếu từng biện pháp với các ca ở Bảng~\ref{tab:typical_incidents} để rút ra yêu cầu còn lại cho Chương~\ref{chap:giai_phap_dog}.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Thời điểm can thiệp của các biện pháp hiện có và yêu cầu còn lại}
+  \label{tab:gap_existing_solutions}
+  \begin{tabularx}{\textwidth}{@{}L{2.3cm}L{2.5cm}YL{3.2cm}@{}}
+    \toprule
+    \textbf{Biện pháp} & \textbf{Thời điểm} & \textbf{Giới hạn với các ca điển hình} & \textbf{Yêu cầu đặt ra} \\
+    \midrule
+    Phân tích tĩnh~\cite{moller2024static} & Khi kiểm tra mã nguồn & Đối tượng kiểm tra là thuộc tính của mã, không phải tác động của lệnh mà agent thực thi (ca~1, ca~5). & Kiểm tra lệnh trước khi thực thi. \\
+    Git hook & Bước commit & Lệnh xóa hoặc sửa cấu hình làm thay đổi thư mục làm việc ngay khi chạy, trước khi đến bước commit. & Đối chiếu thay đổi ngay sau mỗi lệnh. \\
+    Container~\cite{gvisor2024} & Suốt quá trình chạy & Giới hạn phạm vi hệ thống, nhưng trong thư mục đã gắn vào container vẫn chưa phân biệt tệp được phép sửa với tệp cần giữ nguyên (ca~5). & Phạm vi ghi và đường dẫn bảo vệ theo từng tác vụ. \\
+    Sandbox của agent~\cite{openaiCodexConfig,anthropic2026hooks} & Khi agent gọi công cụ & Phê duyệt theo chế độ và theo thư mục; chưa có hậu kiểm trạng thái và hoàn tác có xác nhận. & Hậu kiểm \(\Delta\) và hoàn tác kiểm chứng được. \\
+    Cảnh báo chi phí & Sau khi chi phí phát sinh & Với ca~3, tài nguyên đã được tạo trước khi cảnh báo xuất hiện. & Kiểm tra hạn mức tại thời điểm yêu cầu. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Quy trình làm việc: AS-IS và TO-BE}
+\label{sec:as_is_to_be}
+
+Chương~\ref{chap:giai_phap_dog} mô tả kiến trúc phần mềm của DOG. Mục này mô tả \textit{quy trình vận hành} đưa DOG vào công việc của team: ai cấu hình chính sách, ai duyệt khi DOG chặn, nhật ký đi đâu và xử lý ngoại lệ thế nào.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.30cm and 0.55cm,
+    base/.style={draw=hustnavy, rounded corners=2.5pt, line width=0.6pt, align=center,
+                 inner sep=3.5pt, font=\scriptsize, text width=2.45cm},
+    asis/.style={base, fill=codebg},
+    tobe/.style={base, fill=tableheader},
+    bad/.style={base, fill=red!8},
+    arrow/.style={-{Stealth[length=1.8mm]}, color=hustnavy, line width=0.6pt}
+  ]
+    % AS-IS
+    \node[font=\small\bfseries, anchor=west] (t1) at (0,0) {AS-IS};
+    \node[asis, below=0.25cm of t1.west, anchor=north west] (a1) {Kỹ sư giao tác vụ cho agent};
+    \node[asis, right=of a1] (a2) {Agent chạy lệnh trực tiếp trong máy hoặc container};
+    \node[asis, right=of a2] (a3) {Kỹ sư xem \texttt{git diff} khi agent báo xong};
+    \node[bad, right=of a3] (a4) {Thay đổi ngoài phạm vi phát hiện muộn hoặc bỏ sót};
+    \node[bad, right=of a4] (a5) {Khôi phục thủ công bằng Git hoặc bản sao lưu};
+    \draw[arrow] (a1) -- (a2); \draw[arrow] (a2) -- (a3);
+    \draw[arrow] (a3) -- (a4); \draw[arrow] (a4) -- (a5);
+
+    % TO-BE
+    \node[font=\small\bfseries, anchor=north west] (t2) at ($(a1.south west)+(0,-0.55cm)$) {TO-BE};
+    \node[tobe, below=0.25cm of t2.west, anchor=north west] (b1) {Trưởng nhóm khai báo chính sách theo dự án: tầng, \(P\), hạn mức};
+    \node[tobe, right=of b1] (b2) {Kỹ sư giao tác vụ kèm phạm vi ghi \(A\)};
+    \node[tobe, right=of b2] (b3) {DOG tiền kiểm từng lệnh; lệnh chạy trong container};
+    \node[tobe, right=of b3] (b4) {DOG đối chiếu \(\Delta\), hoàn tác nếu \(V\neq\emptyset\)};
+    \node[tobe, right=of b4] (b5) {Nhật ký về kênh chung; kỹ sư duyệt ngoại lệ};
+    \draw[arrow] (b1) -- (b2); \draw[arrow] (b2) -- (b3);
+    \draw[arrow] (b3) -- (b4); \draw[arrow] (b4) -- (b5);
+    \draw[arrow] (b5.south) -- ++(0,-0.3) -| node[pos=0.25, below, font=\scriptsize] {báo cáo tuần $\rightarrow$ chỉnh chính sách} (b1.south);
+  \end{tikzpicture}
+  \caption{Quy trình AS-IS và TO-BE khi đưa DOG vào team sản phẩm}
+  \label{fig:as_is_to_be}
+\end{figure}
+
+Bảng~\ref{tab:to_be_roles} quy định trách nhiệm cho từng bước của quy trình TO-BE. Đợt triển khai thử nghiệm ở Mục~\ref{sec:ket_qua_rq3} chạy đúng theo quy trình này ở quy mô bốn phiên.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Phân vai và điều kiện chuyển bước trong quy trình TO-BE}
+  \label{tab:to_be_roles}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{2.5cm}YL{2.9cm}@{}}
+    \toprule
+    \textbf{Bước} & \textbf{Người chịu trách nhiệm} & \textbf{Đầu vào / đầu ra} & \textbf{Điều kiện đi tiếp} \\
+    \midrule
+    Khai báo chính sách & Trưởng nhóm kỹ thuật & Vào: danh sách tệp cần bảo vệ theo dự án. Ra: tầng chính sách, tập \(P\), hạn mức. & Chính sách được lưu trong kho mã và có người duyệt. \\
+    Giao tác vụ & Kỹ sư phụ trách & Vào: mô tả tác vụ. Ra: phạm vi ghi \(A\) kèm theo tác vụ. & \(A\) không rỗng và không giao với \(P\). \\
+    Thực thi có kiểm soát & DOG (tự động) & Vào: lệnh từ agent. Ra: quyết định và nhật ký \path{audit.jsonl}. & Mọi lệnh đều có đúng một quyết định cuối. \\
+    Xử lý ngoại lệ & Kỹ sư, trưởng nhóm duyệt & Vào: lệnh bị chặn mà kỹ sư cho là hợp lệ. Ra: nhãn chặn nhầm và yêu cầu sửa chính sách. & Ngoại lệ được xử lý trong tối đa một ngày làm việc. \\
+    Rà soát định kỳ & Trưởng nhóm & Vào: nhật ký tuần. Ra: điều chỉnh chính sách. & Tỷ lệ chặn nhầm trong tuần dưới ngưỡng đã thống nhất. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Khác biệt cốt lõi giữa hai quy trình nằm ở thứ tự: AS-IS đặt khâu kiểm tra \textit{sau khi} agent báo hoàn thành, nên bằng chứng phụ thuộc vào việc kỹ sư có đọc hết diff hay không; TO-BE đặt khâu kiểm tra \textit{ngay sau mỗi lệnh}, nên vi phạm được phát hiện và hoàn tác trước khi phiên kết thúc.
+
+\end{document}

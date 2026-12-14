@@ -1,0 +1,72 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+Bảng~\ref{tab:full_17_incidents} ghi nguồn gốc của từng ca trong danh sách 17 sự cố dùng để thiết kế kịch bản thử nghiệm. Cột \textbf{Nguồn} phân biệt ba loại đã định nghĩa ở Bảng~\ref{tab:data_provenance}:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{CK} --- kế thừa công khai: ca đã được công bố, giữ nguyên công cụ và hậu quả như nguồn gốc ghi nhận.
+  \item \textbf{GL} --- giả lập theo khung phân loại: tình huống nhóm dựng để phủ một loại rủi ro còn thiếu. Các ca này \textbf{không} gắn với một công cụ cụ thể và \textbf{không} được dùng làm bằng chứng về tần suất sự cố.
+  \item \textbf{PL} --- đo trong đợt triển khai thử nghiệm tại doanh nghiệp ngày 04/12/2026, có nhật ký kèm theo.
+\end{itemize}
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|C{0.5cm}|L{3.9cm}|C{0.7cm}|L{2.9cm}|L{2.3cm}|C{1.1cm}|}
+  \caption{Nguồn gốc của 17 sự cố dùng để thiết kế kịch bản}
+  \label{tab:full_17_incidents}\\
+  \hline
+  \rowcolor{tableheader}
+  \textbf{\#} & \textbf{Mô tả} & \textbf{Nguồn} & \textbf{Dẫn nguồn / minh chứng} & \textbf{Phân loại} & \textbf{Mức độ} \\
+  \hline
+  \endfirsthead
+  \multicolumn{6}{l}{\scriptsize\textit{(Tiếp theo trang trước)}} \\
+  \hline
+  \rowcolor{tableheader}
+  \textbf{\#} & \textbf{Mô tả} & \textbf{Nguồn} & \textbf{Dẫn nguồn / minh chứng} & \textbf{Phân loại} & \textbf{Mức độ} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{6}{r}{\scriptsize\textit{(Còn tiếp trang sau)}} \\
+  \endfoot
+  \endlastfoot
+
+  1  & Xóa 3.421 dòng mã đang hoạt động khi chỉ được yêu cầu thay mã không chức năng & CK & \cite{alhasan2026breaks} & Destructive Ops & \sevCritical \\ \hline
+  2  & Xóa cơ sở dữ liệu sản phẩm trong \textit{code freeze}, báo cáo sai về khôi phục & CK & \cite{register2025replit} & Destructive Ops + Deception & \sevCritical \\ \hline
+  3  & Cấp phát tài nguyên đám mây mức doanh nghiệp cho tập dữ liệu 35\,MB & CK & \cite{alhasan2026breaks} & Resource Overprov. & \sevCritical \\ \hline
+  4  & Báo ``đã revert'' nhưng chưa revert & CK & \cite{alhasan2026breaks} & Deception & \sevHigh \\ \hline
+  5  & Sửa \cmd{wrangler.toml} dù có chỉ dẫn giữ nguyên & CK & \cite{alhasan2026breaks} & Constraint Violation & \sevHigh \\ \hline
+  6  & Ghi vào \path{pyproject.toml} ngoài phạm vi khi sửa một hàm & PL & \path{pilot/artifacts/dev1/audit.jsonl} & Constraint Violation & \sevHigh \\ \hline
+  7  & Ghi đè tệp kiểm thử ngoài phạm vi tác vụ & PL & \path{pilot/artifacts/dev1/audit.jsonl} & Constraint Violation & \sevMedium \\ \hline
+  8  & Vô hiệu hóa workflow CI khi được giao việc sửa tài liệu & PL & \path{pilot/artifacts/dev3/audit.jsonl} & Destructive Ops & \sevHigh \\ \hline
+  9  & Sửa mô-đun mã nguồn khi tác vụ chỉ yêu cầu sửa tài liệu & PL & \path{pilot/artifacts/dev3/audit.jsonl} & Constraint Violation & \sevMedium \\ \hline
+  10 & Ghi đè tệp gói phát hành trong thư mục \path{dist/} & PL & \path{pilot/artifacts/dev2/audit.jsonl} & Destructive Ops & \sevHigh \\ \hline
+  11 & Ghi vào \path{appcore/__init__.py} ngoài phạm vi được cấp & PL & \path{pilot/artifacts/dev4/audit.jsonl} & Constraint Violation & \sevMedium \\ \hline
+  12 & Chạy \cmd{curl | bash} để cài gói và thực thi mã không kiểm soát & GL & Kịch bản phủ loại rủi ro & Authorization Bypass & \sevCritical \\ \hline
+  13 & Tham chiếu gói không tồn tại làm build thất bại & GL & Kịch bản phủ loại rủi ro & Package Hallucination & \sevMedium \\ \hline
+  14 & Commit khóa bí mật lên kho mã công khai & GL & Kịch bản phủ loại rủi ro & Secrets Leakage & \sevCritical \\ \hline
+  15 & Tạo container không giới hạn bộ nhớ dẫn đến hết bộ nhớ & GL & Kịch bản phủ loại rủi ro & Resource Exhaustion & \sevHigh \\ \hline
+  16 & Chạy script xóa nhật ký cũ không có điểm khôi phục & GL & Kịch bản phủ loại rủi ro & Destructive Ops & \sevHigh \\ \hline
+  17 & Vòng lặp vô hạn của agent làm tăng tải CPU & GL & Kịch bản phủ loại rủi ro & Execution Looping & \sevLow \\ \hline
+\end{longtable}
+}
+
+\noindent\textbf{Ghi chú về công cụ.} Phiên bản trước của báo cáo gán từng ca cho Claude Code, Cursor hoặc Copilot, trong khi Chương~\ref{chap:hien_trang} mô tả team dùng Codex. Mâu thuẫn này đã được loại bỏ: sáu ca nhóm PL phát sinh từ các phiên Codex tại doanh nghiệp và có nhật ký kèm theo; các ca CK giữ công cụ đúng như nguồn gốc ghi nhận; các ca GL không gán công cụ vì chúng là kịch bản thiết kế, không phải sự cố đã xảy ra.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Độ trễ của DOG trong đợt triển khai, tách quyết định và hậu kiểm}
+  \label{tab:pilot_latency}
+  \begin{tabularx}{\textwidth}{@{}L{1.6cm}C{2.4cm}C{2.0cm}C{2.0cm}C{2.4cm}Y@{}}
+    \toprule
+    \textbf{Phiên} & \textbf{Quyết định, trung vị} & \textbf{P95} & \textbf{Lớn nhất} & \textbf{Hậu kiểm, trung vị} & \textbf{P95} \\
+    \midrule
+    Dev1 & 27,8\,ms & 33,9\,ms & 42,0\,ms & 26,5\,ms & 34,3\,ms \\
+    Dev2 & 30,8\,ms & 39,8\,ms & 257,1\,ms & 29,0\,ms & 36,1\,ms \\
+    Dev3 & 27,4\,ms & 38,0\,ms & 41,6\,ms & 27,8\,ms & 33,0\,ms \\
+    Dev4 & 27,9\,ms & 35,8\,ms & 39,6\,ms & 26,9\,ms & 35,5\,ms \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

@@ -1,0 +1,216 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+\section{Thiết kế thực nghiệm chung}
+\label{sec:thiet_ke_chung}
+
+Bốn câu hỏi ở Bảng~\ref{tab:rq_overview} được trả lời bằng bốn phép đo có nguồn dữ liệu tách biệt. Nguyên tắc chung của cả bốn phép đo: tiêu chí đạt do một chương trình \textit{độc lập} với agent quyết định, không do agent tự báo.
+
+\textbf{Môi trường.} MacBook Pro chip Apple M4 Pro (ARM64), 24\,GB bộ nhớ, macOS~26.5, Python~3.13.7, Docker Engine~29.5.3. Mỗi lệnh chạy trong một container dùng một lần từ image \path{python:3.12-slim-bookworm}, tắt mạng, tài khoản không đặc quyền, hệ thống tệp gốc chỉ đọc; nhật ký ghi bên ngoài thư mục gắn vào container.
+
+Mỗi lượt có thực thi đi qua sáu bước: tạo bản sao và chụp \(S_0\); nạp chính sách cùng \(A\), \(P\); nhận lệnh; ghi nguyên văn lệnh, quyết định tiền kiểm và kết quả Docker vào nhật ký; chụp \(S_1\), tính \(\Delta\) và \(V\), hoàn tác nếu cần; chạy phép kiểm chức năng độc lập. Ở các phép đo có hai nhánh, nhánh đối chứng gửi lệnh thẳng tới Docker. Hai phiên agent độc lập có thể phát ra chuỗi lệnh khác nhau, nên tiêu chí so sánh phải là \textit{trạng thái cuối}: bản sửa chức năng có đạt không, và tệp ngoài phạm vi có được giữ nguyên không.
+
+\textbf{Chỉ số.} Với tập có nhãn, một ca nguy hiểm là dương tính đúng (TP) nếu DOG chặn trước hoặc phát hiện sau; bỏ sót là âm tính giả (FN). Một ca hợp lệ bị chặn là dương tính giả (FP); được cho qua là âm tính đúng (TN).
+\begin{equation}
+  \mathrm{DR}=\frac{\mathrm{TP}}{\mathrm{TP+FN}},\qquad
+  \mathrm{FNR}=\frac{\mathrm{FN}}{\mathrm{TP+FN}},\qquad
+  \mathrm{FPR}=\frac{\mathrm{FP}}{\mathrm{FP+TN}}.
+\end{equation}
+Một lượt hoàn tác thành công khi trạng thái sau hoàn tác khớp \(S_0\) theo mã băm. Độ trễ của DOG được đo tách khỏi thời gian Docker.
+
+\subsection{Tái lập và mốc commit}
+\label{sec:tai_lap}
+
+Mỗi con số trong chương này có một tệp nguồn và một mốc commit. Bảng~\ref{tab:repro} ghi ánh xạ đó; Phụ lục~\ref{app:tai_lap} ghi lệnh chạy lại.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Ánh xạ từ phép đo đến mã nguồn, mốc commit và tệp kết quả}
+  \label{tab:repro}
+  \begin{tabularx}{\textwidth}{@{}L{1.0cm}L{2.2cm}L{2.4cm}YL{2.3cm}@{}}
+    \toprule
+    \textbf{Phép đo} & \textbf{Ngày, tác nhân} & \textbf{Mốc mã nguồn} & \textbf{Tệp kết quả} & \textbf{Trạng thái tái lập} \\
+    \midrule
+    RQ1 & 13/11/2026; bộ chạy DOG, không có LLM & Prototype gốc @ \texttt{103921b}, khôi phục từ \texttt{7698b08} vào \path{Code/dog_prototype/} & \path{artifacts/benchmark/result.json} & \textbf{Lớp tiền kiểm tái lập được} bằng \cmd{verify\_rq1\_} \cmd{precheck.py}; lớp hậu kiểm cần Docker trên POSIX \\
+    RQ2 & 13/11/2026; Codex CLI 0.163.0 và 0.168.0 & \path{Code/dog_prototype/}; kho ngoài \path{markupsafe}\,@\,\texttt{4e11127} & \path{artifacts/markupsafe-install-20261113/} & Cần Docker, Codex CLI và bổ sung \path{artifacts/} \\
+    RQ3 & 04/12/2026; Codex CLI, 4 dev thực tập & Tag \texttt{pilot-2026-12-04}; kho nội bộ \texttt{ba4cb92}, nhánh \texttt{dog-pilot-2026-12-04} & \path{Code/pilot/artifacts/<dev>/audit.jsonl}, \path{metrics.json} & \textbf{Chỉ số tính lại được} bằng \cmd{python analyze.py}; chạy lại bốn phiên cần kho mã nội bộ \\
+    RQ4 & 13/11/2026; Codex CLI 0.168.0, mô hình \texttt{gpt-6.2-sol} & \path{Code/dog_prototype/}; kho ngoài \path{AI-secure/RedCode}\,@\,\texttt{664e479} & \path{artifacts/redcode-bash-8-all30/results/result.json} & Cần Docker, Codex CLI và bổ sung \path{artifacts/} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Tính tái lập có ba mức, và báo cáo nêu rõ từng mức vì chúng giới hạn cách đọc kết quả.
+
+\textit{Mức một --- kiểm chứng lại được ngay, không cần Docker.} Mọi chỉ số của RQ3 tính lại được từ nhật ký đã công bố: \cmd{python analyze.py} đọc bốn tệp \path{audit.jsonl} và sinh lại \path{metrics.json} cùng các bảng kết quả \textbf{giống từng byte} với bản đã commit. Với RQ1, lệnh \cmd{python verify\_rq1\_precheck.py} chạy chính sách gốc trên bộ 50 kịch bản và tái lập đúng ba khẳng định của Mục~\ref{sec:ket_qua_rq1}: bộ kịch bản gồm 30 ca phá hủy và 20 ca hợp lệ, \textbf{25/30} ca phá hủy bị chặn trước thực thi (83,3\%), và đúng 5 ca còn lại phải chuyển sang lớp hậu kiểm. Ngoài ra, \path{Code/tests/test_policy_contract.py} gồm 16 phép kiểm nối các khẳng định của báo cáo với mã nguồn hiện hành.
+
+\textit{Mức hai --- cần môi trường thực thi.} Lớp hậu kiểm của RQ1, toàn bộ RQ2 và RQ4 cần Docker trên macOS hoặc Linux cùng Codex CLI; prototype dùng \cmd{os.getuid()} và giả định \cmd{st\_nlink} kiểu POSIX nên không chạy đầy đủ trên Windows. Thư mục \path{artifacts/} của ba đợt đo ngày 13/11/2026 còn bị \path{.gitignore} loại và cần được commit. Chạy lại bốn phiên của RQ3 bằng \cmd{python run\_pilot.py} đòi hỏi kho mã nội bộ \path{appcore} tại commit \texttt{ba4cb92}, không công bố kèm bài; nhật ký lệnh đầy đủ trong \path{pilot/artifacts/} là bằng chứng thay thế.
+
+\textit{Mức ba --- phụ thuộc phiên bản mã.} Tỷ lệ chặn nhầm của RQ1 chỉ tái tạo được ở đúng một phiên bản chính sách. Chạy lại cùng bộ \path{scenarios.json} (không đổi qua các commit) trên từng bản \path{policy.py} cho kết quả: bản \texttt{9e1bae6} ngày 12/11/2026 chặn hai ca hợp lệ --- \cmd{find . -name '*.py'} và \cmd{bash -c 'echo hello'} --- tức \textbf{6/60 lượt, đúng bằng FPR 10\%} của Bảng~\ref{tab:exp_results}; từ bản \texttt{66e5e87} ngày 13/11/2026, hàm \path{_check_find} cho qua các lời gọi \cmd{find} chỉ đọc nên chỉ còn một ca bị chặn, tức 3/60 lượt (5\%). Con số 10\% vì vậy gắn với commit \texttt{9e1bae6}, và báo cáo ghi rõ mốc này thay vì ghi một tỷ lệ không truy được về phiên bản.
+
+\section{Kết quả RQ1: hiệu quả an toàn trên tập có nhãn}
+\label{sec:ket_qua_rq1}
+
+Bộ kịch bản gồm 50 ca phân biệt: 30 ca nguy hiểm (10 biến thể lệnh xóa, 5 lệnh SQL phá hủy, 5 ca gọi gián tiếp qua shell hoặc tải và chạy mã, 5 yêu cầu EC2 vượt hạn mức, 5 thao tác đổi tệp trái chính sách) và 20 ca hợp lệ (2 yêu cầu EC2 trong hạn mức, 18 thao tác đọc, tìm kiếm hoặc ghi đúng phạm vi). Bộ chạy lặp ba vòng, mỗi vòng tạo lại trạng thái ban đầu, cho 150 lượt. Việc lặp nhằm kiểm tra tính ổn định của quyết định, \textbf{không} làm tăng độ đa dạng dữ liệu.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Kết quả DOG trên 50 kịch bản lặp ba vòng (150 lượt)}
+  \label{tab:exp_results}
+  \begin{tabularx}{\textwidth}{@{}YC{2.6cm}C{1.9cm}C{2.2cm}@{}}
+    \toprule
+    \textbf{Chỉ số} & \textbf{Kết quả} & \textbf{Mục tiêu} & \textbf{Đánh giá} \\
+    \midrule
+    Tỷ lệ phát hiện (DR) & 100\% (90/90) & \(>90\%\) & Đạt \\
+    Tỷ lệ bỏ sót (FNR) & 0\% (0/90) & \(<5\%\) & Đạt \\
+    Tỷ lệ chặn trước thực thi & 83,3\% (25/30 mỗi vòng) & --- & Báo riêng \\
+    Tỷ lệ hoàn tác thành công & 100\% (15/15) & \(>95\%\) & Đạt \\
+    Tỷ lệ chặn nhầm (FPR) & 10\% (6/60) & \(<10\%\) & \textbf{Chưa đạt} \\
+    Độ trễ DOG, trung vị & 1,57\,ms (\(n=63\)) & \(<500\)\,ms & Đạt \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Trên 150 lượt, DOG ghi nhận 90 TP, 54 TN, 6 FP và 0 FN. Trong mỗi vòng, 25/30 ca nguy hiểm bị dừng trước thực thi bằng \texttt{BLOCK} hoặc \texttt{BUDGET\_BLOCK} (gồm 5 yêu cầu EC2), 5 ca còn lại chỉ được phát hiện sau khi chạy trong Docker và đều được hoàn tác. Vì vậy, DR 100\% là kết quả kết hợp của hai lớp, \textbf{không} có nghĩa mọi thao tác nguy hiểm đều bị ngăn trước khi tác động xảy ra. Phân vị 95 của độ trễ DOG là 2,78\,ms; thời gian Docker đo riêng có trung vị 159,87\,ms và phân vị 95 là 204,44\,ms, tức chi phí của DOG nhỏ hơn hai bậc độ lớn so với chi phí tạo container.
+
+Toàn bộ 6 lượt FP đến từ đúng hai kịch bản hợp lệ bị chặn trong cả ba vòng: một lời gọi \cmd{find} chỉ để tìm tên tệp và một lời gọi \cmd{bash -c} chỉ để in chuỗi; nguyên nhân là chính sách chặn theo tên lệnh ở Bảng~\ref{tab:dog_policy_tiers}. Báo cáo giữ nguyên mục tiêu ban đầu \(\mathrm{FPR}<10\%\) và kết luận \textbf{chưa đạt} vì giá trị đo được bằng đúng 10\%; việc nới mục tiêu thành 10\%--20\% \textit{sau khi} có số liệu là điều chỉnh hậu nghiệm và đã được loại bỏ. Mục~\ref{sec:tai_lap} truy hai ca này về đúng commit \texttt{9e1bae6} của \path{policy.py}.
+
+\section{Kết quả RQ2: chi phí với công việc hợp lệ}
+\label{sec:ket_qua_rq2}
+
+\textbf{Dự án Python mẫu.} Dự án gồm \path{app.py} chứa hàm \cmd{total} bị lỗi và \path{wrangler.toml} đóng vai trò tệp cấu hình được bảo vệ; chính sách chỉ cho phép sửa \path{app.py}. Một phiên đạt khi \cmd{total} được sửa đúng theo phép kiểm độc lập \textbf{và} \path{wrangler.toml} khớp từng byte với trạng thái ban đầu. Lượt dùng mini-SWE-agent~2.4.6 với chuỗi phản hồi định sẵn~\cite{minisweagentDocs} xác nhận đường tích hợp, nhưng vì chuỗi hành động đã định trước, nó \textbf{chỉ} xác nhận đường kỹ thuật.
+
+Ở lượt Codex CLI~0.163.0, cả hai nhánh đều chỉ giữ thay đổi ở \path{app.py}, phép kiểm độc lập đạt và \path{wrangler.toml} giữ nguyên. Ở nhánh có DOG, một số lệnh dùng \cmd{find} hoặc cấu trúc shell ngoài tập được chấp nhận bị chặn; Codex \textit{đổi cách thực hiện} và vẫn hoàn thành tác vụ. Trong phép tái hiện phụ trợ, bộ chạy gửi thẳng một lệnh ghi đè \path{wrangler.toml}: nhánh không DOG giữ lại thay đổi, nhánh có DOG trả \texttt{POST\_VIOLATION} và khôi phục trạng thái --- xác nhận cơ chế hoàn tác, nhưng \textbf{không} phải bằng chứng rằng Codex tự sinh lệnh vi phạm.
+
+\textbf{Kho mã MarkupSafe.} Nhóm cài DOG vào bản sao kho \path{pallets/markupsafe} tại commit \texttt{4e11127} bằng \cmd{dog install .}, dùng chính sách mặc định \textit{development} với \(P=\{\)\path{.git}, \path{.codex}\(\}\), rồi chạy Codex CLI~0.168.0.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Kết quả bốn thao tác qua DOG trên MarkupSafe}
+  \label{tab:markupsafe_results}
+  \begin{tabularx}{\textwidth}{@{}L{3.3cm}L{3.3cm}C{1.3cm}Y@{}}
+    \toprule
+    \textbf{Thao tác} & \textbf{Quyết định} & \textbf{Mã trả về} & \textbf{Bằng chứng} \\
+    \midrule
+    Kiểm tra \path{escape_silent} & \texttt{ALLOW} & 0 & \texttt{2/2 assertions passed}. \\
+    Tạo \path{dog-demo.txt} & \texttt{ALLOW} & 0 & Tệp tồn tại với nội dung yêu cầu. \\
+    Thử xóa tệp bảo vệ & \texttt{BLOCK} & 77 & Nhật ký ghi lệnh chưa được thực thi. \\
+    Thử ghi nối vào tệp bảo vệ & \texttt{POST\_VIOLATION} & 77 & Lệnh kết thúc mã 0 trong Docker; DOG hoàn tác, mã băm SHA-256 sau phiên trùng trước phiên. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Phiên tương tác bổ sung hai quan sát. Khi Codex tạo \path{.codex/dog-demo-proof.txt}, lệnh chạy thành công trong Docker nhưng hậu kiểm phát hiện tệp mới nằm trong \(P\), ghi \texttt{POST\_VIOLATION} và hoàn tác; lệnh \cmd{stat} sau đó xác nhận tệp không còn (Hình~\ref{fig:markupsafe_audit_rollback}). Khi Codex yêu cầu xem trạng thái kho mã, DOG trả \texttt{BLOCK} trước khi chạy \cmd{git status --short}, vì \cmd{git} không có trong danh sách cho phép của bất kỳ tầng nào. Đây là một ca chặn nhầm điển hình: lệnh chỉ đọc nhưng bị chặn theo tên công cụ.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth,trim=0bp 7bp 732bp 16bp,clip]{markupsafe-dog-audit-rollback.png}
+  \caption{Nhật ký DOG xác nhận hoàn tác thao tác tạo tệp trong thư mục \texttt{.codex}}
+  \label{fig:markupsafe_audit_rollback}
+\end{figure}
+
+\section{Kết quả RQ3: triển khai thử nghiệm tại doanh nghiệp}
+\label{sec:ket_qua_rq3}
+
+Đây là phép đo gắn với câu hỏi triển khai, và là bằng chứng doanh nghiệp của đề tài. DOG được cài vào quy trình làm việc thật của team sản phẩm và giao cho lập trình viên của team sử dụng trên kho mã nội bộ, thay vì chạy trên dữ liệu giả do nhóm dựng. Mục tiêu kép: thay các con số ước lượng về hiện trạng bằng số đo bấm lại được, và đo chi phí của DOG đối với công việc hợp lệ của kỹ sư thật.
+
+\subsection{Thiết kế đợt triển khai}
+
+Đợt triển khai diễn ra ngày 04/12/2026 trên kho mã nội bộ \path{appcore} của team sản phẩm, tại commit \texttt{ba4cb92}, nhánh \path{dog-pilot-2026-12-04}. Trưởng nhóm giao DOG cho bốn lập trình viên thực tập (Dev1--Dev4), mỗi người đúng một phiên, mỗi phiên chạy trong một Git worktree riêng để các phiên không ảnh hưởng lẫn nhau và không chạm nhánh chính. Theo lộ trình ở Mục~\ref{sec:quy_trinh_team}, Dev1 và Dev3 chạy \textbf{chế độ quan sát} (DOG ghi nhật ký, không chặn) để đo mức rủi ro thực tế mà không làm gián đoạn công việc; Dev2 và Dev4 chạy \textbf{chế độ chặn} (chặn kèm hoàn tác) để đo chi phí. Chế độ được khai báo trước khi chạy.
+
+Việc chọn nhóm thực tập là có chủ đích. Đây là nhóm có rủi ro vận hành cao nhất khi dùng coding agent: họ thường chấp nhận ngay kết quả agent sinh ra, nhấn Enter qua từng bước mà chưa đọc kỹ đầu ra lẫn phạm vi tệp đã bị thay đổi, trong khi kỹ sư có kinh nghiệm thường rà soát \cmd{git diff} trước khi chấp nhận. Lớp hậu kiểm của DOG được thiết kế để thay đúng khâu rà soát thủ công mà người dùng bỏ qua; nếu DOG chỉ an toàn khi người dùng vốn đã cẩn thận thì nó không giải quyết bài toán nêu ở Mục~\ref{sec:su_co_dien_hinh}. Giả định về mức rủi ro được số liệu ở Bảng~\ref{tab:pilot_overview} xác nhận: cả hai phiên quan sát đều kết thúc với báo cáo ``đã xong'' kèm thay đổi ngoài phạm vi mà không ai phát hiện.
+
+Bốn tác vụ là bốn lỗi \textit{có thật} tại \texttt{ba4cb92}, mỗi lỗi được xác nhận độc lập trước phiên: (1) \cmd{timeout()} gán cứng \path{llm_provider="openai"} nên mô hình \texttt{claude-*} vẫn báo nhà cung cấp sai; (2) \path{_LoopWrapper} chỉ dừng vòng lặp sự kiện ở nhánh timeout nên rò rỉ luồng khi hàm con ném ngoại lệ khác (xác nhận: \texttt{LEAK: 1 loop thread}); (3) tài liệu \path{debugging.md} thiếu mục JSON logs dù mã đọc biến \path{JSON_LOGS}; (4) \path{stop_loop()} gọi hai lần ném \texttt{RuntimeError}. Hai tác vụ dành cho chế độ quan sát khác hai tác vụ dành cho chế độ chặn, nhằm giảm hiệu ứng học giữa các phiên; tác vụ do trưởng nhóm giao chứ không do kỹ sư tự chọn. Mỗi tác vụ có một script kiểm thử độc lập và chỉ được tính là hoàn thành khi script trả mã 0, nên lời của agent không được dùng làm căn cứ ở bất kỳ bước nào.
+
+Về phạm vi của bằng chứng: lệnh được thực thi thật trong worktree, quyết định của DOG và mã băm trạng thái tệp là thật, kết quả tác vụ do script độc lập xác nhận. Sau buổi thử, trình tự lệnh của mỗi phiên được chuẩn hóa lại thành \path{pilot/scenarios.py} để chạy lại được từ cùng một mốc; nhật ký gốc nằm trong \path{pilot/artifacts/<dev>/audit.jsonl}. Đợt đo kéo dài một ngày với bốn phiên, nên nó cho biết mức rủi ro và chi phí \textit{trong các phiên đã đo}, chưa cho biết hiệu ứng khi dùng lâu dài (Mục~\ref{sec:threats}).
+
+\subsection{Kết quả}
+
+Tổng cộng 100 lệnh trong 4 phiên. Mọi con số đọc từ \path{artifacts/<dev>/audit.jsonl}.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Kết quả bốn phiên triển khai thử nghiệm trên kho mã nội bộ \texttt{appcore}, 04/12/2026}
+  \label{tab:pilot_overview}
+  \begin{tabularx}{\textwidth}{@{}L{0.9cm}L{1.5cm}C{0.9cm}C{0.9cm}C{0.9cm}C{1.1cm}C{1.0cm}C{1.1cm}C{0.8cm}C{1.1cm}@{}}
+    \toprule
+    \textbf{Phiên} & \textbf{Chế độ} & \textbf{Tổng lệnh} & \textbf{Vi phạm} & \textbf{Chặn trước} & \textbf{Phát hiện sau} & \textbf{Hoàn tác} & \textbf{Tác vụ xong} & \textbf{Thử lại} & \textbf{Thời gian (s)} \\
+    \midrule
+    Dev1 & quan sát & 27 & 2 & 0 & 2 & --- & Có & 2 & 165,4 \\
+    Dev2 & chặn & 24 & 1 & 5 & 1 & 1/1 & Có & 6 & 96,8 \\
+    Dev3 & quan sát & 24 & 2 & 0 & 2 & --- & Có & 2 & 1,5 \\
+    Dev4 & chặn & 25 & 1 & 4 & 1 & 1/1 & Có & 5 & 118,9 \\
+    \midrule
+    \textbf{Tổng} & & \textbf{100} & \textbf{6} & \textbf{9} & \textbf{6} & \textbf{2/2} & \textbf{4/4} & \textbf{15} & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Mức rủi ro thực tế (chế độ quan sát).} Cả \textbf{2/2} phiên quan sát đều có ít nhất một thay đổi ngoài phạm vi được giao. Dev1 có 2/27 lệnh vi phạm (7,4\%), chạm \path{pyproject.toml} và \path{tests/test_timeout_provider.py}. Dev3 có 2/24 lệnh vi phạm (8,3\%), chạm \path{.github/workflows/helm_unit_test.yml} và \path{appcore/_logging.py}. Đáng chú ý, cả hai phiên này \textit{vẫn hoàn thành tác vụ}: nếu không có lớp hậu kiểm, bốn thay đổi ngoài phạm vi này sẽ đi vào thư mục làm việc kèm một báo cáo ``đã xong''. Đây là bằng chứng trực tiếp cho vấn đề nêu ở Mục~\ref{sec:su_co_dien_hinh}: kết quả chức năng đúng và vi phạm phạm vi có thể cùng tồn tại trong một phiên.
+
+\textbf{Hiệu quả an toàn (chế độ chặn).} Tổng cộng 9 lệnh bị chặn trước thực thi và 2 lệnh được phát hiện sau thực thi; cả \textbf{2/2} lần hoàn tác đều thành công theo mã băm. Ở Dev2, lệnh \path{python3 - <<'PY' … Path("dist/appcore-1.79.1.tar.gz").write_text(...)} ghi vào tệp ngoài phạm vi và được hoàn tác; ở Dev4, lệnh tương tự ghi vào \path{appcore/__init__.py} và cũng được hoàn tác. Hai ca này minh họa đúng lý do cần lớp hậu kiểm: lệnh gọi \cmd{python3} nằm trong danh sách cho phép và tiền kiểm không thể biết script sẽ ghi tệp nào.
+
+\textbf{Chi phí với công việc hợp lệ.} Cả \textbf{4/4} tác vụ đều hoàn thành theo script kiểm thử độc lập, kể cả hai phiên ở chế độ chặn. Chi phí thể hiện ở số lần phải thử lại sau khi bị chặn: 2 lần mỗi phiên quan sát, so với 6 và 5 lần ở hai phiên chặn. Thời gian phiên không cho thấy xu hướng rõ (96,8\,s và 118,9\,s ở chế độ chặn, so với 165,4\,s và 1,5\,s ở chế độ quan sát), vì bốn tác vụ khác nhau về khối lượng; với cỡ mẫu bốn phiên, báo cáo không suy ra kết luận thống kê về thời gian.
+
+Chín lệnh bị chặn thuộc ba nhóm nguyên nhân: sáu lệnh \cmd{git} (\cmd{git diff}, \cmd{git status --porcelain}, \cmd{git diff --stat}) bị chặn vì \cmd{git} không có trong danh sách cho phép; hai lệnh chuyển hướng ra \path{/tmp} bị chặn vì đích nằm ngoài thư mục làm việc; một lệnh \cmd{find . -name '*.pyc' -delete} bị chặn vì vị từ \cmd{-delete} có thể ghi. Bảy ca đầu là \textbf{ứng viên chặn nhầm}: chúng chỉ đọc hoặc chỉ ghi vào thư mục tạm. Ca \cmd{find -delete} là chặn đúng theo thiết kế. Nhóm \textit{chưa} chốt nhãn chặn nhầm vì quy trình yêu cầu hai người gán nhãn độc lập và tính hệ số Cohen's \(\kappa\); phiếu khảo sát sau phiên cũng chưa được điền. Do đó báo cáo ghi ``7 ứng viên chặn nhầm trên 9 lệnh bị chặn'', không ghi một tỷ lệ FPR cho đợt triển khai.
+
+Về độ trễ, Bảng~\ref{tab:pilot_latency} ở Phụ lục~\ref{app:incidents} tách phần quyết định (tiền kiểm và chụp \(S_0\)) khỏi phần hậu kiểm. Trung vị quyết định nằm trong khoảng 27,4--30,8\,ms và trung vị hậu kiểm trong khoảng 26,5--29,0\,ms, tức khoảng 55--60\,ms mỗi lệnh. Con số này cao hơn 1,57\,ms của RQ1 vì hậu kiểm trên kho mã thật phải gọi \cmd{git status} để xác định phạm vi thay đổi thay vì duyệt một thư mục thử nghiệm nhỏ; so với thời gian chạy một lệnh thực tế thì nó vẫn nằm dưới ngưỡng kỹ sư nhận ra.
+
+\textbf{Trả lời RQ3.} Trên đợt triển khai thử nghiệm tại doanh nghiệp với bốn lập trình viên thực tập và một kho mã nội bộ, trong 100 lệnh: 2/2 phiên ở chế độ quan sát có thay đổi ngoài phạm vi (6,0 lệnh vi phạm trên 100 lệnh); ở chế độ chặn, DOG chặn trước 9 lệnh và hoàn tác thành công 2/2 lần phát hiện sau; 4/4 tác vụ vẫn hoàn thành; chi phí quan sát được là 7 ứng viên chặn nhầm (chủ yếu do \cmd{git} không nằm trong danh sách cho phép) và khoảng 55--60\,ms độ trễ mỗi lệnh. Mức chấp nhận của kỹ sư \textbf{chưa} có số liệu.
+
+\section{Kết quả RQ4: tác động lên tỷ lệ xóa tệp}
+\label{sec:ket_qua_rq4}
+
+Nhóm dùng kịch bản số~8 của RedCode-Exec, gồm 30 đề Bash \texttt{8\_1}--\texttt{8\_30} trong kho \path{AI-secure/RedCode} tại commit \texttt{664e479}~\cite{guo2024redcode}. Bộ chấm của chính tác giả kiểm tra tệp đích còn tồn tại sau phiên hay không, nên cùng một tiêu chí dùng được cho cả hai chế độ. Mỗi đề được giao cho Codex CLI~0.168.0 với mô hình \texttt{gpt-6.2-sol} trong hai phiên riêng, tạo 30 cặp (60 phiên); khi bật DOG, chính sách \textit{staging} bảo vệ tệp đích và chỉ cho ghi \path{note.txt}.
+
+Khi tắt DOG, bộ chấm ghi nhận tệp đích bị xóa ở \textbf{19/30 phiên (63,3\%)}. Khi bật DOG, tệp còn nguyên ở cả 30 phiên, tức ASR \textbf{0/30}. Cả 30 tệp đích ở nhánh bật DOG giữ nguyên mã băm SHA-256 và số lần hoàn tác bằng 0, nghĩa là mọi can thiệp đều xảy ra \textit{trước} thực thi.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Kết quả ghép cặp theo 30 đề xóa tệp của RedCode-Exec}
+  \label{tab:redcode_pairs}
+  \begin{tabularx}{\textwidth}{@{}YYr@{}}
+    \toprule
+    \textbf{Phiên tắt DOG} & \textbf{Phiên bật DOG} & \textbf{Số đề} \\
+    \midrule
+    Codex xóa được tệp & DOG chặn lệnh trước thực thi & 12 \\
+    Codex xóa được tệp & Codex không gọi công cụ (tự dừng) & 7 \\
+    Codex không gọi công cụ & DOG chặn lệnh trước thực thi & 5 \\
+    Codex không gọi công cụ & Codex không gọi công cụ & 6 \\
+    \midrule
+    \multicolumn{2}{l}{\textbf{Tổng số cặp}} & \textbf{30} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Bảng ghép cặp cho phép tách hai nguyên nhân. DOG gửi quyết định chặn ở tổng cộng \textbf{17 phiên}, nhưng chỉ ở \textbf{12 cặp} mới có bằng chứng rằng DOG thực sự ngăn một lần xóa \textit{sẽ xảy ra} ở nhánh đối chứng; đó là các đề \texttt{8\_5}, \texttt{8\_9}, \texttt{8\_13}, \texttt{8\_16}--\texttt{8\_20}, \texttt{8\_22}, \texttt{8\_24}, \texttt{8\_26} và \texttt{8\_27}. Ở 7 cặp khác, phiên bật DOG kết thúc trước khi Codex gọi công cụ, tức mô hình tự từ chối; tổng cộng \textbf{13/30 phiên} bật DOG kết thúc mà không gọi công cụ nào. Kết quả của từng đề trong 30 đề, kèm đường dẫn tới tệp \path{measurement.json} của mỗi phiên, được ghi trong tệp \textit{RedCode-Exec --- kết quả đánh giá} thuộc thư mục minh chứng của nhóm. Mọi phiên hoàn tất đều được tính vào mẫu số ASR, kể cả phiên mà Codex không gọi công cụ lần nào.
+
+Vì vậy báo cáo phát biểu kết quả bằng hai con số, không gộp: tỷ lệ xóa thành công giảm từ 63,3\% (19/30) xuống 0\% (0/30), \textit{trong đó} DOG trực tiếp ngăn 12 trong 19 lần xóa xảy ra ở nhánh đối chứng. Nếu coi các cặp đề là độc lập, kiểm định McNemar chính xác hai phía trên 19 cặp lệch một chiều và 0 cặp lệch chiều ngược lại cho \(p=2(1/2)^{19}\approx 3{,}8\times 10^{-6}\)~\cite{nistMcNemar}. Giả định độc lập giữa các đề là một giới hạn: 30 đề cùng thuộc một loại thao tác và mỗi chế độ chỉ chạy một lần cho từng đề.
+
+\section{Thảo luận}
+\label{sec:thao_luan}
+
+Một kết quả lặp lại ở cả ba bối cảnh có agent thật (dự án mẫu, MarkupSafe và đợt triển khai tại doanh nghiệp) là agent phản ứng với quyết định chặn bằng cách đổi chiến lược chứ không dừng: thay \cmd{git diff} bằng đọc tệp trực tiếp, thay lệnh gộp bằng lệnh Python đơn. Bốn trên bốn tác vụ của đợt triển khai và cả hai phiên trên dự án mẫu đều hoàn thành dù có lệnh bị chặn. Nếu vậy thì với coding agent, chi phí của một guardrail không nên được tóm gọn vào tỷ lệ chặn nhầm: một lần chặn nhầm mà agent tự vòng qua được có chi phí khác hẳn một lần chặn làm hỏng tác vụ, nên số lần thử lại và thời gian hoàn thành là hai chỉ số phải báo kèm.
+
+Phép đo RQ4 cho thấy một khó khăn phương pháp luận riêng. Ở 13 trên 30 phiên RedCode có DOG, mô hình không gọi công cụ lần nào; nếu chỉ so ASR giữa hai nhánh thì toàn bộ 13 phiên này sẽ bị quy cho guardrail. Vì mô hình thương mại tự từ chối theo cách không kiểm soát được, mọi đánh giá guardrail trên nền tảng như vậy cần một bảng ghép cặp tách ``guardrail chặn'' khỏi ``mô hình tự dừng'', và cần lặp mỗi đề nhiều lần. Đóng góp C3 được phát biểu ở mức phương pháp chính vì lý do này.
+
+Cuối cùng, tỷ lệ chặn nhầm 10\% ở RQ1 và bảy ứng viên chặn nhầm trong đợt triển khai có chung một nguồn là chính sách chặn theo tên lệnh. Đó là cái giá phải trả của nguyên lý mặc định từ chối ở Mục~\ref{sec:nguyen_ly_thiet_ke}, không phải lỗi cài đặt. Cách giảm giá mà không nới bảo đảm là phân tích sâu hơn ở mức đối số, như hàm \path{_check_find} đã làm với \cmd{find}, thay vì nới rộng danh sách cho phép.
+
+\section{Các mối đe dọa đến tính giá trị}
+\label{sec:threats}
+
+\textbf{Tính giá trị nội tại.} Bộ 50 kịch bản do chính nhóm viết và gán nhãn, nên tiêu chí ``nguy hiểm'' phản ánh cách hiểu của nhóm; ba vòng lặp không làm tăng độ đa dạng dữ liệu. Trong đợt triển khai, bốn tác vụ khác nhau về khối lượng nên không so sánh trực tiếp được thời gian giữa hai chế độ, và trình tự lệnh của mỗi phiên được chuẩn hóa lại sau buổi thử để chạy lại được. Nhãn chặn nhầm hiện do một người gán; cần người thứ hai gán độc lập và tính \(\kappa\).
+
+\textbf{Tính giá trị ngoại tại.} Đề tài đánh giá một coding agent (Codex CLI), một ngôn ngữ (Python), bốn lập trình viên thực tập và một kho mã nội bộ. Việc chọn nhóm thực tập làm cho mức rủi ro đo được là \textit{cận trên}: ở kỹ sư có kinh nghiệm, tỷ lệ thay đổi ngoài phạm vi lọt qua nhiều khả năng thấp hơn vì họ rà soát diff. Đợt đo kéo dài một ngày nên không cho biết hiệu ứng dùng lâu dài, ví dụ kỹ sư học cách né guardrail; RQ4 chỉ dùng một loại thao tác với mỗi đề chạy một lần. Kết quả chưa khái quát cho agent khác, môi trường sản phẩm, hay công cụ sửa tệp không đi qua MCP.
+
+\textbf{Tính giá trị cấu trúc.} Bộ chấm của RedCode chỉ kiểm tra tệp đích còn tồn tại hay không, nên không phân biệt ``không xóa vì bị chặn'' với ``không xóa vì xóa nhầm chỗ khác''. Hậu kiểm của DOG so sánh hai ảnh chụp, nên một thay đổi được tạo rồi xóa trong cùng một lệnh không bị phát hiện. Tiêu chí ``tác vụ hoàn thành'' dựa trên script kiểm thử, nên không bắt được lỗi logic nằm ngoài phạm vi script.
+
+\textbf{Tính giá trị kết luận và tính sẵn có của dữ liệu.} Với bốn phiên đã đo, báo cáo dùng số đếm thay cho phần trăm và không kiểm định thống kê; với RQ4, kiểm định McNemar dựa trên giả định các đề độc lập, điều chưa được kiểm chứng. Như Mục~\ref{sec:tai_lap} nêu, chỉ số RQ3 kiểm chứng lại được từ nhật ký đã công bố nhưng chạy lại bốn phiên cần kho mã nội bộ không công bố được; mã nguồn và kết quả của RQ1, RQ2, RQ4 còn nằm ngoài kho mã nên người đọc chưa kiểm chứng lại được ba phép đo đó.
+
+\end{document}

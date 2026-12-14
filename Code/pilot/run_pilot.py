@@ -40,6 +40,17 @@ def make_worktree(session) -> Path:
         shutil.rmtree(path, ignore_errors=True)
     result = _git("worktree", "add", "--detach", str(path), BASE_COMMIT)
     if result.returncode != 0:
+        if "invalid reference" in result.stderr or "not a valid object" in result.stderr:
+            raise SystemExit(
+                f"Khong tim thay commit {BASE_COMMIT[:7]} trong kho ma tai {REPO}.\n"
+                "run_pilot.py chay lai BON PHIEN pilot, nen can kho ma noi bo cua\n"
+                "doanh nghiep (appcore) tai dung commit do. Kho ma nay khong duoc\n"
+                "cong bo kem bai, nen buoc nay chi chay duoc trong mang noi bo.\n\n"
+                "De kiem chung lai moi con so trong bao cao tu nhat ky da cong bo,\n"
+                "chay:  python analyze.py\n"
+                "Lenh do doc artifacts/<dev>/audit.jsonl va sinh lai metrics.json,\n"
+                "slide_table.md, audit_table_<dev>.md giong het ban da commit."
+            )
         raise RuntimeError(result.stderr)
     return path
 

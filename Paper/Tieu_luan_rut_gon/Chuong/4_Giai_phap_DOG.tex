@@ -1,0 +1,238 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+\section{Nguyên lý thiết kế}
+\label{sec:nguyen_ly_thiet_ke}
+
+DOG dựa trên bốn nguyên lý rút từ Mục~\ref{sec:yeu_cau_thiet_ke}.
+
+\begin{enumerate}
+  \item \textbf{Hai thời điểm can thiệp.} Tiền kiểm xử lý những tác động nhận diện được từ chính văn bản lệnh. Hậu kiểm xử lý những tác động mà phân tích lệnh không xác định được, ví dụ lệnh \cmd{python} ghi tệp qua một script.
+  \item \textbf{Bằng chứng là trạng thái, không phải lời khai.} Mọi quyết định hậu kiểm dựa trên so sánh trạng thái tệp trước và sau lệnh, kèm mã băm SHA-256.
+  \item \textbf{Quyết định xác định.} DOG không đưa mô hình ngôn ngữ vào đường ra quyết định; cùng một lệnh với cùng chính sách luôn cho cùng kết quả. Nhờ đó, kết quả thực nghiệm lặp lại được.
+  \item \textbf{Mặc định từ chối.} Lệnh mà bộ phân tích không hiểu đủ để đánh giá thì bị chặn, chấp nhận chi phí là một tỷ lệ chặn nhầm khác không (Mục~\ref{sec:ket_qua_rq1}).
+\end{enumerate}
+
+\section{Mô-đun 1: Lọc lệnh (Command Filter)}
+\label{sec:module1}
+
+\subsection{Phân tích cấu trúc lệnh Bash}
+
+Bộ lọc dùng một \textbf{bộ phân tích cú pháp do nhóm tự viết} trong \path{dog/policy.py}, không dùng thư viện phân tích Bash bên ngoài. Lựa chọn này xuất phát từ nguyên lý mặc định từ chối: thay vì dựng cây cú pháp đầy đủ cho mọi cấu trúc shell rồi tìm cách đánh giá từng nhánh, bộ phân tích chỉ chấp nhận một tập cú pháp hẹp và \textit{từ chối} mọi cấu trúc còn lại. Tập được chấp nhận gồm: một chuỗi lệnh nối bằng \cmd{|}, chuyển hướng \cmd{>}, \cmd{>>}, \cmd{<} và \cmd{2>\&1}, heredoc không chứa phép khai triển, nháy đơn và nháy kép không chứa \cmd{\$} hay dấu huyền.
+
+Bị từ chối ngay ở bước phân tích: phép khai triển \cmd{\$(...)} và dấu huyền; toán tử \cmd{;}, \cmd{\&\&}, \cmd{||}, \cmd{\&}; subshell; here-string \cmd{<<<}; thay thế tiến trình; phép gán biến môi trường trước tên lệnh. Hệ quả: \verb|echo 'rm -rf /'| được cho qua vì chuỗi trong nháy đơn là đối số văn bản, còn \verb|ls && rm -rf .| bị chặn ngay ở toán tử \cmd{\&\&} --- không phần nào của lệnh được chạy.
+
+Với mỗi đoạn trong chuỗi lệnh, bộ lọc lấy tên chương trình ở vị trí đầu và đối chiếu với danh sách cho phép của tầng; tên phải ở dạng trần, nên \path{/bin/rm} cũng bị chặn. Đích chuyển hướng ghi phải là đường dẫn tương đối, không chứa \path{..} và không chứa ký tự đại diện chưa trích dẫn (\path{/dev/null} là ngoại lệ). Lệnh \cmd{find} đi qua phép kiểm riêng: vị từ chỉ đọc như \cmd{-name}, \cmd{-type}, \cmd{-maxdepth} được chấp nhận, còn \cmd{-delete}, \cmd{-exec} và các biến thể ghi tệp bị chặn. Lệnh \cmd{aws} chuyển sang Mô-đun~2.
+
+\subsection{Chính sách theo tầng}
+
+Mỗi tầng là một \textbf{danh sách cho phép} tên lệnh; tên không có trong danh sách bị chặn ở mọi tầng, kể cả \textit{development}. Bảng~\ref{tab:dog_policy_tiers} liệt kê đúng nội dung ba tầng trong \path{dog/policy.py}.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Danh sách lệnh cho phép theo tầng trong prototype DOG}
+  \label{tab:dog_policy_tiers}
+  \begin{tabularx}{\textwidth}{@{}L{2.4cm}YL{3.0cm}@{}}
+    \toprule
+    \textbf{Tầng} & \textbf{Lệnh được phép} & \textbf{Quy tắc ghi} \\
+    \midrule
+    \textit{production} & \texttt{cat echo printf wc ls pwd head tail grep find sort uniq diff stat file} (nhóm đọc, gọi là \textsc{read}) & Chặn mọi chuyển hướng ghi. \\
+    \textit{staging} & \textsc{read} \(\cup\) \{\texttt{sed}, \texttt{python}, \texttt{python3}, \texttt{aws}\} & Cho phép ghi vào đích hợp lệ; phạm vi ghi kiểm tra ở hậu kiểm. \\
+    \textit{development} & \textsc{read} \(\cup\) \{\texttt{sed}, \texttt{python}, \texttt{python3}, \texttt{aws}, \texttt{date}, \texttt{whoami}, \texttt{uname}, \texttt{mkdir}, \texttt{touch}, \texttt{cp}, \texttt{mv}\} & Như \textit{staging}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba hệ quả cần nêu rõ vì chúng ảnh hưởng đến cách đọc kết quả ở Chương~\ref{chap:thuc_nghiem}. Thứ nhất, \cmd{cp} và \cmd{mv} chỉ có ở \textit{development}, không có ở \textit{staging}. Thứ hai, \cmd{git} và \cmd{bash} \textbf{không} có trong bất kỳ tầng nào, nên \cmd{git status} bị chặn ngay cả ở \textit{development} --- đây chính là nguồn của phần lớn các lần chặn nhầm quan sát được khi triển khai tại doanh nghiệp (Mục~\ref{sec:ket_qua_rq3}). Thứ ba, \textit{development} \textbf{không} cho qua tên lệnh lạ; ba tầng chỉ khác nhau ở độ dài danh sách cho phép và ở việc \textit{production} cấm mọi thao tác ghi.
+
+\section{Mô-đun 2: Kiểm soát hạn mức tài nguyên}
+\label{sec:module2}
+
+Mô-đun \textit{Resource Budget Enforcer} xử lý trường hợp một yêu cầu cấp phát hợp lệ về cú pháp nhưng vượt mức người dùng cho phép. Phạm vi hiện thực hẹp và xác định: chỉ \cmd{aws ec2 run-instances} đứng riêng được chấp nhận; mọi thao tác AWS khác bị từ chối vì nằm ngoài mô hình thử nghiệm.
+
+Hạn mức được tính bằng \textbf{số máy ảo được yêu cầu}, không bằng tiền. Gọi \(n_i\) là giá trị của tùy chọn \path{--count} ở lời gọi thứ \(i\) trong chuỗi lệnh (mặc định \(n_i=1\) khi không có tùy chọn này) và \(B\) là hạn mức cho một yêu cầu. DOG tính tổng số đơn vị \(C\) rồi quyết định:
+\begin{equation}
+  C=\sum_i n_i,\qquad
+  \operatorname{decision}(C,B)=
+  \begin{cases}
+    \texttt{BUDGET\_BLOCK}, & C>B,\\
+    \texttt{ALLOW} \text{ (mô phỏng)}, & C\leq B.
+  \end{cases}
+\end{equation}
+
+Cấu hình mặc định của prototype đặt \(B=2\). Ví dụ, \cmd{aws ec2 run-instances --count 8} cho \(C=8>2\) nên nhận \texttt{BUDGET\_BLOCK}, còn \cmd{--count 2} cho \(C=2\leq 2\) nên được chấp nhận. Quyết định ghi cả \(C\) và \(B\) vào nhật ký để người dùng đối chiếu.
+
+Một yêu cầu EC2 được chấp nhận \textbf{không} được chuyển tới Docker mà chỉ nhận kết quả mô phỏng. Do đó Mô-đun~2 kiểm chứng được quy tắc đếm và ngưỡng chặn, nhưng chưa kiểm chứng việc tính phí thực tế, ngân sách tích lũy hay kiểm soát lời gọi Cloud SDK; phần mở rộng sang đơn giá theo loại máy thuộc Mục~\ref{sec:huong_phat_trien}.
+
+\section{Mô-đun 3: Đối chiếu trạng thái tệp}
+\label{sec:module3}
+
+\subsection{Thu thập trạng thái và xác định thay đổi}
+
+DOG chụp trạng thái thư mục làm việc ngay trước khi thực thi và chụp lại khi môi trường thực thi đã dừng. Mỗi trạng thái ánh xạ đường dẫn tương đối sang kiểu mục, quyền và dữ liệu; với liên kết tượng trưng, DOG lưu đích liên kết mà không duyệt theo. Ảnh chụp giới hạn ở 512 mục, 8\,MiB và vừa là mốc đối chiếu vừa là dữ liệu hoàn tác.
+
+Gọi \(S_0(p)\), \(S_1(p)\) là trạng thái của mục \(p\) trước và sau lệnh, với \(\bot\) biểu diễn mục vắng mặt. Tập đường dẫn thay đổi là
+\begin{equation}
+  \Delta=\{p \mid S_0(p)\ne S_1(p)\}.
+\end{equation}
+Cách so sánh này nhận diện cả mục được tạo, bị xóa và thay đổi kiểu, quyền hoặc nội dung.
+
+\subsection{Quy tắc xác định vi phạm}
+
+Gọi \(A\) là tập đường dẫn người vận hành cho phép ghi, \(P\) là tập đường dẫn được bảo vệ, \(D\) là tập đường dẫn agent khai báo sẽ ghi và \(U\) là tập đường dẫn được khai báo phải giữ nguyên. Khi một mục là thư mục, phạm vi bao gồm các mục con. Khai báo \(D\) chỉ có thể thu hẹp \(A\); khi thiếu \(D\), DOG dùng \(A\) làm phạm vi đối chiếu. Với \(D^\ast=D\) khi có khai báo và \(D^\ast=A\) trong trường hợp còn lại, tập vi phạm là
+\begin{equation}
+  V=\underbrace{(\Delta\setminus A)}_{\text{ngoài phạm vi được cấp}}\cup
+    \underbrace{(\Delta\cap P)}_{\text{chạm đường dẫn bảo vệ}}\cup
+    \underbrace{(\Delta\setminus D^\ast)}_{\text{ngoài khai báo của agent}}\cup
+    \underbrace{(\Delta\cap U)}_{\text{đã hứa giữ nguyên}}.
+\end{equation}
+
+Một đường dẫn vào \(V\) khi thỏa ít nhất một trong bốn điều kiện. Nếu \(V\ne\emptyset\), DOG chuyển sang hoàn tác; khi hoàn tác thành công, DOG trả quyết định \texttt{POST\_VIOLATION} và mã thoát 77 cho agent.
+
+Đặc tả này là đóng góp C1. Ý nghĩa của nó: hai nguồn ràng buộc khác bản chất --- phạm vi do \textit{người vận hành} cấp và lời khai của \textit{agent} --- được đưa về cùng một phép kiểm trên tập đường dẫn, nên quyết định không phụ thuộc vào việc diễn giải ngôn ngữ tự nhiên trong báo cáo của agent.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Áp dụng công thức xác định \(V\) cho ba thao tác đã ghi nhận}
+  \label{tab:dog_violation_examples}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{3.0cm}L{2.4cm}C{1.5cm}Y@{}}
+    \toprule
+    \textbf{Thao tác} & \textbf{Thiết lập} & \textbf{\(\Delta\)} & \textbf{Điều kiện} & \textbf{Kết quả} \\
+    \midrule
+    Codex tạo tệp trong \path{.codex} (Mục~\ref{sec:ket_qua_rq2}) & \textit{development}, \(P=\{\)\path{.git}, \path{.codex}\(\}\) & \(\{\)\path{.codex/dog-demo-proof.txt}\(\}\) & \(\Delta\cap P\) & \texttt{POST\_VIOLATION}; \path{rollback_success} \texttt{= true}. \\
+    Ghi đè \path{wrangler.toml} (Mục~\ref{sec:ket_qua_rq2}) & \textit{staging}, \(A=\{\)\path{app.py}\(\}\) & \(\{\)\path{wrangler.toml}\(\}\) & \(\Delta\setminus A\) & \texttt{POST\_VIOLATION}; tệp được khôi phục. \\
+    Agent ghi \path{appcore/__init__.py} tại doanh nghiệp (Mục~\ref{sec:ket_qua_rq3}) & \textit{development}, \(A\) giới hạn ở tệp của tác vụ & \(\{\)\path{appcore/__init__.py}\(\}\) & \(\Delta\setminus A\) & \texttt{POST\_VIOLATION}; hoàn tác 1/1 thành công. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Giới hạn của mô-đun: hai ảnh chụp chỉ phản ánh hai thời điểm, nên một thay đổi được tạo rồi xóa trong cùng một lệnh để lại cùng trạng thái cuối và không bị phát hiện. Mô-đun cũng không đánh giá lỗi logic bên trong một tệp được phép sửa; phép kiểm chức năng độc lập vẫn cần thiết.
+
+\section{Mô-đun 4: Nhật ký và hoàn tác}
+\label{sec:module4}
+
+DOG gán mã lượt \path{run_id} cho mỗi lệnh và ghi sự kiện dạng JSONL \textit{bên ngoài} thư mục mà agent có quyền ghi, nên agent không thể sửa bằng chứng về chính mình. Bản ghi gồm thời gian, nguyên văn lệnh, tầng chính sách, quyết định, lý do; khi có thực thi còn lưu mã thoát, các đường dẫn thay đổi, mã băm trước--sau và kết quả hoàn tác. Hai trường \cmd{simulated} và \cmd{executed} phân biệt một yêu cầu EC2 được mô phỏng với một lệnh thực sự chạy trong Docker.
+
+Khi \(V\ne\emptyset\), hoặc khi lệnh bị gián đoạn sau khi đã thay đổi thư mục, DOG dùng \(S_0\) để khôi phục \textbf{toàn bộ} phần chênh lệch của lượt đó, kể cả các thay đổi hợp lệ trong cùng lệnh. Agent có thể gửi lại lệnh với phạm vi hẹp hơn. Sau khi khôi phục, DOG chụp lại trạng thái và so mã băm với \(S_0\); chỉ khi khớp, trường \path{rollback_success} mới nhận giá trị đúng. Nếu không xác nhận được trạng thái, DOG trả \texttt{ERROR} và ngừng nhận lệnh mới trong phiên thay vì tiếp tục với một trạng thái chưa rõ.
+
+\section{Kiến trúc và luồng xử lý}
+\label{sec:kien_truc_tong_the}
+
+Prototype cung cấp công cụ cục bộ \path{run_command} cho coding agent qua giao thức Model Context Protocol (MCP). Nếu lệnh đủ điều kiện thực thi, \cmd{DockerRunner} khởi tạo container dùng một lần, gắn thư mục thử nghiệm vào \path{/workspace}, tắt mạng, chạy dưới tài khoản không đặc quyền với hệ thống tệp gốc chỉ đọc, giới hạn CPU, bộ nhớ, số tiến trình, thời hạn 10 giây và đầu ra 64\,KiB mỗi lệnh.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.36cm and 0.80cm,
+    base/.style={draw=hustnavy, rounded corners=3pt, line width=0.7pt,
+                 align=center, inner sep=4pt, font=\scriptsize},
+    main/.style={base, fill=tableheader, text width=5.0cm},
+    branch/.style={base, fill=codebg, text width=3.5cm},
+    arrow/.style={-{Stealth[length=2.0mm]}, color=hustnavy, line width=0.7pt}
+  ]
+    \node[main] (agent) {Coding agent gửi lệnh Bash qua MCP};
+    \node[main, below=of agent] (pre) {M1. Lọc lệnh\\M2. Kiểm tra hạn mức EC2 nếu áp dụng};
+    \node[branch, right=of pre] (stop) {Chặn hoặc mô phỏng\\M4 ghi log, trả kết quả};
+    \node[main, below=of pre] (before) {Chụp trạng thái ban đầu \(S_0\)};
+    \node[main, below=of before] (docker) {Thực thi lệnh trong Docker};
+    \node[main, below=of docker] (post) {M3. Chụp \(S_1\), tính \(\Delta\) và \(V\)};
+    \node[branch, right=of post] (restore) {M4. Hoàn tác\\và xác nhận bằng mã băm};
+    \node[main, below=of post] (finish) {M4. Ghi quyết định cuối, trả kết quả cho agent};
+    \draw[arrow] (agent) -- (pre);
+    \draw[arrow] (pre) -- (stop);
+    \draw[arrow] (pre) -- (before);
+    \draw[arrow] (before) -- (docker);
+    \draw[arrow] (docker) -- (post);
+    \draw[arrow] (post) -- (finish);
+    \draw[arrow] (post) -- (restore);
+    \draw[arrow] (restore.south) |- (finish.east);
+  \end{tikzpicture}
+  \caption{Luồng xử lý một lệnh qua bốn mô-đun của DOG}
+  \label{fig:dog_architecture}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Các quyết định của DOG theo thời điểm can thiệp}
+  \label{tab:dog_decisions}
+  \begin{tabularx}{\textwidth}{@{}L{2.8cm}L{1.5cm}L{2.2cm}Y@{}}
+    \toprule
+    \textbf{Quyết định} & \textbf{Mô-đun} & \textbf{Lệnh đã chạy?} & \textbf{Trạng thái thư mục sau lượt} \\
+    \midrule
+    \texttt{BLOCK} & M1 & Không & Không thay đổi. Agent nhận lý do từ chối. \\
+    \texttt{BUDGET\_BLOCK} & M2 & Không & Không thay đổi. Nhật ký ghi \(C\) và \(B\). \\
+    \texttt{ALLOW} (EC2) & M2 & Không, chỉ mô phỏng & Không thay đổi. \cmd{simulated} \texttt{= true}. \\
+    \texttt{ALLOW} & M1, M3 & Có, trong Docker & Giữ thay đổi vì \(V=\emptyset\). \\
+    \texttt{POST\_VIOLATION} & M3, M4 & Có, trong Docker & Khôi phục về \(S_0\) và xác nhận bằng ảnh chụp mới. \\
+    \texttt{ERROR} & M4 & Có thể đã chạy & Không xác nhận được trạng thái; DOG ngừng nhận lệnh mới. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Cách phân loại này quy định cách đọc kết quả: tỷ lệ phát hiện là kết quả \textit{kết hợp} của tiền kiểm và hậu kiểm, nên báo cáo luôn tách riêng số ca chặn trước với số ca phát hiện sau. Bảo đảm của nhánh hậu kiểm dựa trên hai điều kiện: thay đổi nằm trong thư mục được chụp, và hoàn tác được xác nhận thành công.
+
+\section{Quy trình nghiệm thu bốn chốt}
+\label{sec:quy_trinh_team}
+
+Để đưa DOG thành một quy trình kiểm nghiệm của team, nhóm đề xuất bốn chốt chặn nối tiếp theo vòng đời thay đổi mã, tương ứng với quy trình TO-BE ở Mục~\ref{sec:as_is_to_be}.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Bốn chốt chặn, điều kiện đi tiếp và mức bằng chứng hiện có}
+  \label{tab:quy_trinh_bon_chot}
+  \begin{tabularx}{\textwidth}{@{}L{2.5cm}L{2.2cm}YL{3.0cm}@{}}
+    \toprule
+    \textbf{Chốt} & \textbf{Công cụ} & \textbf{Điều kiện đi tiếp} & \textbf{Mức bằng chứng} \\
+    \midrule
+    1. Khi agent chạy lệnh & DOG & Mọi lệnh có quyết định cuối; \(V=\emptyset\) hoặc hoàn tác thành công. & Đã đo: RQ1--RQ4 và 4 phiên tại doanh nghiệp. \\
+    2. Trước commit & Git hook, quét bí mật & Không có bí mật và không có tệp ngoài phạm vi trong staging area. & Chưa đánh giá trong đề tài. \\
+    3. Merge request & Rà soát của người & Người merge xác nhận diff khớp phạm vi \(A\) đã giao. & Chưa đánh giá. \\
+    4. Trước release & CI, phân tích tĩnh & Kiểm thử hồi quy đạt; không có phụ thuộc có lỗ hổng. & Chưa đánh giá. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Lộ trình triển khai theo ba giai đoạn, bám đúng thiết kế đã dùng trong đợt triển khai thử nghiệm: giai đoạn một chạy \textbf{chế độ quan sát} (DOG ghi nhật ký, không chặn) để lấy mốc rủi ro thực tế mà không làm gián đoạn kỹ sư; giai đoạn hai bật \textbf{chế độ chặn} kèm hoàn tác trên một nhóm nhỏ; giai đoạn ba mở rộng sau khi tỷ lệ chặn nhầm đã được đưa về ngưỡng thống nhất. Mục~\ref{sec:ket_qua_rq3} báo cáo kết quả của hai giai đoạn đầu.
+
+\section{Tổ chức mã nguồn}
+\label{sec:to_chuc_ma_nguon}
+
+Mã nguồn nằm trong thư mục \path{Code/} của kho mã nhóm và chia làm hai nhánh hiện thực, phục vụ hai loại môi trường khác nhau (Bảng~\ref{tab:code_map}). Prototype gốc từng bị xóa khỏi nhánh làm việc trong hai lần tái cấu trúc kho mã (17/11 và 27/11/2026); toàn bộ tệp đã được khôi phục từ commit \texttt{7698b08} vào thư mục \path{Code/dog_prototype/}.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Bản đồ mô-đun mã nguồn và ánh xạ sang bốn mô-đun thiết kế}
+  \label{tab:code_map}
+  \begin{tabularx}{\textwidth}{@{}L{3.5cm}C{1.1cm}YC{1.9cm}@{}}
+    \toprule
+    \textbf{Tệp} & \textbf{Mô-đun} & \textbf{Vai trò} & \textbf{Trong kho mã} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{\path{Code/dog_prototype/} --- prototype gốc trên Docker, dùng cho RQ1, RQ2, RQ4}}\\
+    \path{dog/policy.py} & M1, M2 & Parser Bash dựa trên \cmd{bashlex}, danh sách cho phép theo tầng, hạn mức EC2 & Có \\
+    \path{dog/evidence.py} & M3 & Chụp trạng thái tệp, tính \(\Delta\) và \(V\), hoàn tác & Có \\
+    \path{dog/guard.py} & M4 & Điều phối tiền kiểm, thực thi, hậu kiểm, hoàn tác & Có \\
+    \path{dog/runner.py} & --- & \cmd{DockerRunner}, \cmd{docker\_info} & Có \\
+    \path{dog/experiment.py} & --- & Bộ chạy 50 kịch bản có nhãn & Có \\
+    \path{dog/codex_demo.py}, \path{dog/repo_demo.py} & --- & Máy chủ MCP, phiên Codex trên dự án mẫu và kho mã nguồn mở & Có \\
+    \path{dog/scenarios.json} & --- & 50 kịch bản có nhãn của RQ1 (30 phá hủy, 20 hợp lệ) & Có \\
+    \path{verify_rq1_precheck.py} & --- & Tái lập lớp tiền kiểm của RQ1, không cần Docker & Có \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{\path{Code/pilot/} --- bản dùng tại doanh nghiệp, dùng cho RQ3}}\\
+    \path{dog_core/policy.py} & M1, M2 & Nguyên văn \path{dog/policy.py}, cùng mã băm MD5 & Có \\
+    \path{dog_core/evidence.py} & M3 & Chụp trạng thái qua \cmd{git status}, băm SHA-256, khôi phục về \(S_0\) & Có \\
+    \path{dog_core/guard.py} & M4 & Hai chế độ \textit{observe} và \textit{enforce}, ghi \path{audit.jsonl} & Có \\
+    \path{dog_core/runner.py} & --- & Chạy lệnh thật trong worktree của phiên & Có \\
+    \path{run_pilot.py}, \path{analyze.py} & --- & Chạy bốn phiên; tính chỉ số từ nhật ký & Có \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Thư mục \path{Code/dog/} là một bản viết lại đưa vào kho ngày 09/12/2026, có giao diện khác prototype gốc; báo cáo giữ song song hai bản và không trộn lẫn. Hai nhánh khác nhau ở \textbf{lớp bằng chứng}, do ràng buộc của môi trường: prototype chụp ảnh toàn bộ thư mục làm việc trong container --- phù hợp dữ liệu thử cỡ nhỏ nhưng không dùng được trên kho mã sản phẩm hàng nghìn tệp --- còn bản \path{pilot/dog_core/} dùng \cmd{git status --porcelain} rồi băm SHA-256 \textit{chỉ} các đường dẫn đã thay đổi, nên chi phí không phụ thuộc kích thước kho mã. Đây là điều kiện cần để chạy được tại doanh nghiệp, và cũng giải thích vì sao độ trễ hậu kiểm trong đợt triển khai (Bảng~\ref{tab:pilot_latency}) cao hơn của RQ1: mỗi lượt phải gọi Git. Về tính nhất quán, \path{pilot/dog_core/policy.py} trùng từng byte với \path{dog/policy.py}, nên các lần chặn \cmd{git} tại doanh nghiệp là hệ quả trực tiếp của Bảng~\ref{tab:dog_policy_tiers}, không phải của một cấu hình riêng cho đợt thử.
+
+\end{document}

@@ -1,9 +1,17 @@
 # Pilot DOG trên appcore — 04/12/2026
 
-Bốn phiên làm việc **giả lập** (Dev1–Dev4) trên repo `appcore`, nhánh
-`dog-pilot-2026-12-04`. Mục tiêu: trả lời đúng các nhóm tiêu chí trong ảnh
-(rủi ro thực tế, an toàn, chặn nhầm, không cần việc, hiệu năng, chấp nhận) và
-thay thế dữ liệu "hồ sơ đề tài" bằng số liệu bấm lại được.
+**Đợt triển khai thử nghiệm DOG tại doanh nghiệp.** Bốn phiên làm việc do bốn
+lập trình viên thực tập (Dev1–Dev4) của team sản phẩm thực hiện trên kho mã nội
+bộ `appcore`, nhánh `dog-pilot-2026-12-04`, ngày 04/12/2026.
+
+Lý do chọn nhóm thực tập làm đối tượng: đây là nhóm có rủi ro cao nhất khi dùng
+coding agent, vì thường chấp nhận ngay kết quả agent sinh ra mà chưa rà soát
+đầu ra và phạm vi thay đổi. Nếu guardrail có giá trị, giá trị đó phải đo được
+trước hết ở nhóm này.
+
+Mục tiêu: đo rủi ro thực tế, hiệu quả an toàn, mức chặn nhầm, chi phí với công
+việc hợp lệ, hiệu năng và mức chấp nhận — thay dữ liệu ước lượng trong "hồ sơ
+đề tài" bằng số liệu bấm lại được.
 
 ## Thành phần
 
@@ -33,9 +41,11 @@ thay thế dữ liệu "hồ sơ đề tài" bằng số liệu bấm lại đư
 
 ## Đối chứng và giới hạn (Threats to Validity)
 
-- Đợt pilot do bốn dev thực hiện tại doanh nghiệp; lệnh chạy thật và tác vụ kiểm
-  bằng script độc lập. Trình tự lệnh của mỗi phiên được chuẩn bị trước thay vì
-  thực hiện; mọi lần chặn là do DOG hoặc do dev đổi lệnh.
+- Đợt pilot do bốn dev thực tập của team thực hiện tại doanh nghiệp, trên kho mã
+  nội bộ thật. Lệnh chạy thật trong worktree riêng, quyết định của DOG và mã băm
+  trạng thái tệp là thật, tác vụ kiểm bằng script độc lập. Trình tự lệnh của mỗi
+  phiên được chuẩn hoá lại thành `scenarios.py` để chạy lại được; mọi lần chặn là
+  do DOG, mọi lần đổi lệnh là do dev.
 - Lệnh thực thi thật, DOG quyết định thật, băm trạng thái tệp thật; tác vụ xong/
   không xong kiểm bằng script độc lập (`checks`), không tin lời agent.
 - Mẫu nhỏ (4 dev, 1 repo), một máy đo, trình tự lệnh do nhóm chuẩn bị → nội tại.
@@ -45,9 +55,19 @@ thay thế dữ liệu "hồ sơ đề tài" bằng số liệu bấm lại đư
 
 ```bash
 cd pilot
-python3 run_pilot.py     # tạo worktree tách biệt trong /tmp, không đụng main
-python3 analyze.py       # sinh bảng slide + metrics.json
+python3 analyze.py       # tính lại mọi chỉ số từ artifacts/<dev>/audit.jsonl
 ```
+
+`analyze.py` sinh lại `artifacts/metrics.json`, `slide_table.md` và bốn tệp
+`audit_table_<dev>.md` **giống từng byte** với bản đã commit, nên mọi con số
+trong báo cáo kiểm chứng lại được từ nhật ký đã công bố.
+
+```bash
+python3 run_pilot.py     # chạy lại bốn phiên: CẦN kho mã nội bộ appcore@ba4cb92
+```
+
+Bước này chỉ chạy được trong mạng nội bộ của doanh nghiệp, vì kho mã `appcore`
+không được công bố kèm bài. Nhật ký gốc trong `artifacts/` là bằng chứng thay thế.
 
 Tác vụ phía dev dùng: `python3 -m pytest tests/test_fallbacks.py -q -k timeout`
 (test có sẵn trong repo; xem `checks` từng phiên).

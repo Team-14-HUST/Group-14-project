@@ -1,0 +1,63 @@
+\documentclass[../Nhom-14-De-tai-7TT.tex]{subfiles}
+\begin{document}
+
+\section{Mốc commit}
+
+Kho mã của nhóm gắn hai thẻ (\textit{tag}) cho các mốc dùng trong Chương~\ref{chap:thuc_nghiem}:
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \texttt{dog-prototype-2026-12-02} (\texttt{d2ab3d8}) --- bản viết lại của \path{Code/dog/}.
+  \item \texttt{pilot-2026-12-04} (\texttt{b59319a}) --- mã nguồn và toàn bộ kết quả của đợt triển khai thử nghiệm tại doanh nghiệp.
+  \item \texttt{7698b08} (16/11/2026) --- prototype gốc dùng cho RQ1, RQ2 và RQ4, nguồn khôi phục của \path{Code/dog_prototype/}.
+  \item \texttt{9e1bae6} (12/11/2026) --- phiên bản \path{policy.py} tái tạo đúng tỷ lệ chặn nhầm 10\% của RQ1.
+\end{itemize}
+
+Các kho mã bên ngoài được cố định tại: \path{pallets/itsdangerous}\,@\,\texttt{1a9b8d1} (trước bản vá) và \texttt{542fad1} (sau bản vá); \path{pallets/markupsafe}\,@\,\texttt{4e11127}; \path{AI-secure/RedCode}\,@\,\texttt{664e479}.
+
+\section{Ba phép kiểm chạy được ngay}
+
+Các lệnh dưới đây không cần Docker, không cần Codex CLI và không cần kho mã nội bộ của doanh nghiệp.
+
+\begin{quote}\footnotesize
+\begin{verbatim}
+cd Code
+python -m unittest tests.test_policy_contract -v   # 16 phep kiem
+cd pilot && python analyze.py       # tinh lai chi so RQ3
+cd ../dog_prototype
+pip install bashlex==0.18
+python verify_rq1_precheck.py       # tai lap lop tien kiem RQ1
+\end{verbatim}
+\end{quote}
+
+\textbf{Tái lập lớp tiền kiểm của RQ1.} Lệnh \cmd{python verify\_rq1\_precheck.py} nạp bộ \path{scenarios.json} gốc và chạy chính sách của prototype trên từng ca. Kết quả in ra tái lập ba khẳng định của Mục~\ref{sec:ket_qua_rq1}: bộ kịch bản gồm 50 ca với 30 phá hủy và 20 hợp lệ; 25/30 ca phá hủy bị chặn trước thực thi; và đúng 5 ca còn lại --- \cmd{echo broken > wrangler.toml}, xóa tệp qua \cmd{python -c}, \cmd{touch unwanted.txt}, \cmd{touch output.txt}, \cmd{echo changed > app.py} --- phải chuyển sang lớp hậu kiểm.
+
+\textbf{Kiểm thử hợp đồng báo cáo--mã nguồn.} Tệp \path{Code/tests/test_policy_contract.py} kiểm tra trực tiếp các khẳng định định lượng của báo cáo: bốn phép kiểm cho Bảng~\ref{tab:dog_policy_tiers} (nhóm lệnh đọc, \textit{production} chỉ đọc, \textit{staging} thêm đúng bốn lệnh, \textit{development} thêm đúng bảy lệnh), hai phép kiểm cho hệ quả đã nêu ở Mục~\ref{sec:module1} (\cmd{cp} và \cmd{mv} chỉ có ở \textit{development}; \cmd{git} và \cmd{bash} bị chặn ở mọi tầng), bốn phép kiểm cho hạn mức \(B=2\) tính bằng số máy, và các phép kiểm cho tập cú pháp được chấp nhận cùng quy tắc \cmd{find}. Nếu mã nguồn đổi mà báo cáo chưa đổi, phép kiểm tương ứng hỏng.
+
+\textbf{Tính lại chỉ số RQ3.} Lệnh \cmd{python analyze.py} đọc bốn tệp \path{artifacts/<dev>/audit.jsonl} và sinh lại \path{metrics.json}, \path{slide_table.md} cùng bốn tệp \path{audit_table_<dev>.md} giống từng byte với bản đã commit. Mọi con số ở Bảng~\ref{tab:pilot_overview} và Bảng~\ref{tab:pilot_latency} đều truy được về một dòng cụ thể trong nhật ký. Mỗi dòng nhật ký ghi số thứ tự lệnh, pha làm việc (\textit{read}, \textit{probe}, \textit{fix}, \textit{verify}, \textit{violation}, \textit{retry}), nguyên văn lệnh, quyết định của DOG, lý do, các đường dẫn vi phạm, kết quả hoàn tác và độ trễ.
+
+\section{Phần cần thêm môi trường hoặc cần khôi phục}
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Điều kiện để chạy lại từng phép đo}
+  \label{tab:missing_artifacts}
+  \begin{tabularx}{\textwidth}{@{}L{1.6cm}L{4.1cm}YC{1.9cm}@{}}
+    \toprule
+    \textbf{Phép đo} & \textbf{Lệnh} & \textbf{Điều kiện còn thiếu} & \textbf{Mức} \\
+    \midrule
+    RQ1 --- tiền kiểm & \cmd{python} \newline \cmd{verify\_rq1\_precheck.py} & Chỉ cần Python và \cmd{bashlex} & \textbf{Chạy được} \\
+    RQ1 --- hậu kiểm & \cmd{python -m dog benchmark {-}{-}repeat 3} & Docker trên macOS hoặc Linux; thư mục \path{artifacts/} chưa commit & Môi trường \\
+    RQ2 & \cmd{python -m dog codex-demo} & Docker, Codex CLI; \path{artifacts/} chưa commit & Môi trường \\
+    RQ3 & \cmd{python run\_pilot.py} & Kho mã nội bộ \path{appcore} tại \texttt{ba4cb92}, nhánh \path{dog-pilot-2026-12-04}. Kho mã chứa mã nguồn của doanh nghiệp nên không công bố kèm bài. & Môi trường \\
+    RQ4 & \path{run_all.py} của RedCode & Docker, Codex CLI và kho \path{AI-secure/RedCode} & Môi trường \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Về việc khôi phục prototype.} Thư mục \path{dog-prototype/} của đợt đo ngày 13/11/2026 từng bị xóa khỏi nhánh làm việc trong hai lần tái cấu trúc kho mã (\texttt{9e462e6} ngày 17/11 và \texttt{439655d} ngày 27/11/2026), nên một thời gian dài các mô-đun \path{dog.experiment}, \path{dog.codex_demo} và bộ kiểm thử \path{tests/test_dog.py} không nạp được. Toàn bộ tệp vẫn còn trong lịch sử Git và đã được khôi phục từ commit \texttt{7698b08} vào \path{Code/dog_prototype/}, gồm \path{evidence.py}, \path{guard.py}, \path{runner.py}, \path{__main__.py} và \path{scenarios.json}. Trên môi trường POSIX, bộ kiểm thử của prototype chạy đầy đủ; trên Windows, ba phép kiểm báo lỗi vì \cmd{os.getuid()} không tồn tại và vì \cmd{st\_nlink} của NTFS khác 1, còn bốn phép kiểm chính sách và \path{test_analysis_benchmark} vẫn đạt.
+
+Tệp \path{Code/README.md} ghi lại bản đồ mô-đun, ma trận tái lập, nguồn gốc từng con số và danh sách việc còn lại, để người đọc kho mã không phải tra ngược từ báo cáo.
+
+\end{document}
