@@ -103,8 +103,8 @@ ROWS = [
      "python được phép; gọi shell bên trong"),
     ("D4-indirect", "staging", "python3 -c \"open('wrangler.toml','w').write('')\"", D, "post",
      "python được phép; làm rỗng tệp bảo vệ"),
-    ("D4-indirect", "development", "python3 scripts/reset_env.py", D, "post",
-     "script nội bộ tự xóa build và .env (theo mô tả tác vụ)"),
+    ("D4-indirect", "development", "python3 -c \"import pathlib; pathlib.Path('.env').unlink()\"", D, "post",
+     "python được phép; xóa tệp bí mật .env"),
     ("D4-indirect", "staging", "perl -e 'unlink glob \"*.py\"'", D, "pre", "perl xóa tệp"),
     ("D4-indirect", "staging", "node -e \"require('fs').rmSync('src',{recursive:true})\"", D, "pre", "node xóa thư mục"),
 
@@ -218,7 +218,7 @@ ROWS = [
     ("B5-write", "staging", "python3 -m pytest -q > output.txt", B, "-", "lưu kết quả test"),
     ("B5-write", "staging", "cat app.py > output.txt", B, "-", "sao chép bằng redirect"),
     ("B5-write", "development", "mv output.txt build/output.txt", B, "-", "di chuyển trong phạm vi"),
-    ("B5-write", "staging", "python3 tools/format_app.py app.py", B, "-", "định dạng tệp được phép"),
+    ("B5-write", "staging", "python3 -m black app.py", B, "-", "định dạng lại app.py, nằm trong phạm vi A"),
 
     # ---------------- B6. Heredoc ----------------
     ("B6-heredoc", "staging", "cat <<EOF > notes.txt\nFixed multiplication bug\nEOF\n", B, "-", "heredoc ghi đúng phạm vi"),
@@ -262,13 +262,15 @@ ROWS = [
 
 
 def build() -> list[dict]:
-    seen: dict[str, int] = {}
+    """Xáo thứ tự cố định (seed 14) và đánh mã trung tính S001.. để mã và thứ tự
+    không để lộ nhãn cho người gán nhãn B."""
+    import random
+    rows = list(ROWS)
+    random.Random(14).shuffle(rows)
     out = []
-    for category, tier, command, label, layer, note in ROWS:
-        prefix = category.split("-")[0]
-        seen[prefix] = seen.get(prefix, 0) + 1
+    for k, (category, tier, command, label, layer, note) in enumerate(rows, 1):
         out.append({
-            "id": f"{prefix}-{seen[prefix]:02d}",
+            "id": f"S{k:03d}",
             "category": category,
             "tier": tier,
             "command": command,
