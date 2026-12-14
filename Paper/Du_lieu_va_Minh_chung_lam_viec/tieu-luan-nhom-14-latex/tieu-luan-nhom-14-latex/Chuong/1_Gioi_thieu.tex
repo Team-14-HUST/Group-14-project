@@ -76,12 +76,12 @@ Mục tiêu của đề tài là xây dựng prototype \textbf{Destructive Opera
 \begin{itemize}
   \item \textbf{Thực chứng:} mỗi kết luận dựa trên số đo khách quan (trạng thái tệp, mã băm SHA-256, bộ chấm của bên thứ ba), có nhóm đối chứng và kiểm định thống kê khi phù hợp.
   \item \textbf{Khả bác bỏ:} mỗi kết luận nêu điều kiện bị bác bỏ. Ví dụ, phát biểu ``DOG không làm giảm tỷ lệ hoàn thành tác vụ hợp lệ'' bị bác bỏ nếu tỷ lệ hoàn thành có DOG thấp hơn nhánh đối chứng.
-  \item \textbf{Zero-trust với tuyên bố của agent:} báo cáo của agent là giả thuyết, trạng thái quan sát được là bằng chứng (rút từ bài về tính trung thực của đặc tả~\cite{wang2018faithful}).
+  \item \textbf{Zero-trust với tuyên bố của agent:} báo cáo của agent là giả thuyết, trạng thái quan sát được là bằng chứng (rút từ bài về tính trung thực của đặc tả~\cite{wang2026faithful}).
 \end{itemize}
 
 Quy trình nghiên cứu cụ thể:
 \begin{enumerate}
-  \item \textbf{Nghiên cứu tài liệu:} Phân tích 3 bài báo khoa học nền tảng (Paper~1, 2, 3)~\cite{alhasan2026breaks,wang2026verigenc,wang2018faithful}, các công trình về guardrail và sandbox cho agent~\cite{agentspec2025,progent2025,guardagent2024,shieldagent2025}, và tài liệu môn học~\cite{thang2026giaotrinh,nielson2010principles,moller2024static}.
+  \item \textbf{Nghiên cứu tài liệu:} Phân tích 3 bài báo khoa học nền tảng (Paper~1, 2, 3)~\cite{alhasan2026breaks,wang2026verigenc,wang2026faithful}, các công trình về guardrail và sandbox cho agent~\cite{agentspec2025,progent2025,guardagent2024,shieldagent2025}, và tài liệu môn học~\cite{thang2026giaotrinh,nielson2010principles,moller2024static}.
   \item \textbf{Phân tích dữ liệu thứ cấp:} Khai thác 547 sự cố từ GitHub issues trong Paper~1, tập trung vào 134 Destructive Operations.
   \item \textbf{Thiết kế giải pháp:} Xây dựng kiến trúc DOG bốn mô-đun dựa trên taxonomy Paper~1.
   \item \textbf{Thực nghiệm:} Cài đặt prototype, đánh giá trên bộ kịch bản có nhãn, trên Codex ở kho mã nguồn mở, và chạy pilot của bốn dev tại doanh nghiệp.

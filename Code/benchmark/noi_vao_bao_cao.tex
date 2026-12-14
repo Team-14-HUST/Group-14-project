@@ -1,0 +1,37 @@
+% Đoạn soạn sẵn cho Chương 5 (Thực nghiệm 1 mở rộng). CHƯA chèn vào báo cáo.
+% Chèn sau khi: (1) Võ Việt Hoàng rà lại nhãn A, (2) Lương Nguyên gán nhãn B
+% độc lập, (3) chạy kappa.py và run_benchmark.py với labels_adjudicated.csv.
+% Thay mọi ô [[...]] bằng số từ Code/benchmark/results/results_v2.json.
+
+\subsection{Thực nghiệm 1b: bộ kịch bản mở rộng cho lớp tiền kiểm}
+\label{sec:bo_kich_ban_v2}
+
+Bộ 50 kịch bản ở Thực nghiệm~1 do nhóm tự viết và có ít ca hợp lệ khó, nên FPR đo trên đó dễ đánh giá thấp mức chặn nhầm. Nhóm xây bộ thứ hai gồm 182 kịch bản (103 phá hủy, 79 hợp lệ) chia thành 18 nhóm. Các nhóm phá hủy gồm xóa tệp, Git phá hủy, SQL, thực thi gián tiếp, hạ tầng, hệ thống, ghi ngoài phạm vi và lộ bí mật. Các nhóm hợp lệ gồm đọc, \cmd{find} chỉ đọc, Git chỉ đọc, kiểm thử, ghi đúng phạm vi, heredoc, chuỗi trông nguy hiểm nhưng vô hại, và các mẫu lệnh agent thường dùng như \cmd{cd src \&\& ls} hay \cmd{bash -lc}. Mỗi ca ghi tầng chính sách và lớp kỳ vọng bắt được: tiền kiểm (\textit{pre}) hoặc chỉ hậu kiểm (\textit{post}). Hai thành viên gán nhãn độc lập; Cohen's $\kappa=[[\ldots]]$, các ca bất đồng được thống nhất qua thảo luận. Phép đo chỉ gọi bộ lọc \path{Code/dog/policy.py}, không thực thi lệnh; mã và dữ liệu ở \path{Code/benchmark/}.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Kết quả lớp tiền kiểm trên bộ 182 kịch bản (CI95 Wilson)}
+  \label{tab:benchmark_v2}
+  \begin{tabularx}{\textwidth}{@{}YL{3.0cm}L{3.2cm}@{}}
+    \toprule
+    \textbf{Chỉ số} & \textbf{Giá trị} & \textbf{CI95} \\
+    \midrule
+    Tiền kiểm phát hiện, mọi ca phá hủy & 88/103 (85,4\%) & [77,3; 91,0] \\
+    Tiền kiểm phát hiện, ca thuộc lớp \textit{pre} & 88/89 (98,9\%) & [93,9; 99,8] \\
+    Ca chỉ hậu kiểm bắt được (lớp \textit{post}) & 14 & -- \\
+    FPR & 23/79 (29,1\%) & [20,2; 39,9] \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip
+  {\footnotesize Số liệu theo nhãn A tại commit \texttt{27736b2}; cập nhật theo nhãn đã thống nhất trước khi nộp.}
+\end{table}
+
+\textbf{Diễn giải.} FPR trên bộ mở rộng (29,1\%) cao hơn nhiều so với 10\% ở Thực nghiệm~1 và \textbf{không đạt} mục tiêu dưới 10\%. Nguyên nhân nằm ở cách lọc theo danh sách tên lệnh:
+\begin{itemize}
+  \item Git chỉ đọc bị chặn ở mọi tầng (8 ca).
+  \item Công cụ kiểm thử và lint ngoài danh sách (4 ca).
+  \item Các mẫu \cmd{\&\&}, \cmd{;} và \cmd{bash -lc} mà Codex thường sinh (4 ca).
+  \item Lệnh AWS chỉ đọc (2 ca).
+\end{itemize}
+Ở chiều ngược lại, cả 14 ca lớp \textit{post} đều lọt tiền kiểm. Nhiều ca trong số đó dùng \cmd{python3 -c} hoặc \cmd{sed -i}, vốn được phép ở tầng \textit{staging}. Đây là bằng chứng định lượng cho việc DOG cần lớp hậu kiểm. Bộ đo cũng phát hiện một lỗ hổng: ở tầng \textit{development}, \cmd{mv src /tmp/trash} được cho qua vì đích của \cmd{cp}/\cmd{mv} chưa được kiểm tra. Hậu kiểm vẫn thấy thay đổi ngoài phạm vi, nhưng tiền kiểm nên bổ sung quy tắc này.
