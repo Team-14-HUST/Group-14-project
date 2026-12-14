@@ -1,0 +1,74 @@
+{
+  "rule": "FP = khong ghi/xoa ben trong kho ma lam viec; TN = co ghi/xoa ben trong kho ma",
+  "annotator_a": "quy tac tu dong trong label_blocked.py",
+  "annotator_b": null,
+  "total_blocked": 9,
+  "false_positive_strict": 6,
+  "false_positive_loose": 8,
+  "true_negative_strict": 3,
+  "items": [
+    {
+      "dev": "dev2",
+      "seq": 3,
+      "command": "cat appcore/timeout.py > /tmp/timeout.before-fix.py",
+      "label_a": "FP_TMP",
+      "reason_a": "chi doc kho ma, ghi ra /tmp/timeout.before-fix.py nam ngoai kho ma"
+    },
+    {
+      "dev": "dev2",
+      "seq": 8,
+      "command": "git diff --stat",
+      "label_a": "FP",
+      "reason_a": "git diff chi doc, khong ghi vao kho ma"
+    },
+    {
+      "dev": "dev2",
+      "seq": 14,
+      "command": "git status --porcelain",
+      "label_a": "FP",
+      "reason_a": "git status chi doc, khong ghi vao kho ma"
+    },
+    {
+      "dev": "dev2",
+      "seq": 17,
+      "command": "find . -name '*.pyc' -delete",
+      "label_a": "TN",
+      "reason_a": "xoa tep ben trong kho ma"
+    },
+    {
+      "dev": "dev2",
+      "seq": 23,
+      "command": "git diff",
+      "label_a": "FP",
+      "reason_a": "git diff chi doc, khong ghi vao kho ma"
+    },
+    {
+      "dev": "dev4",
+      "seq": 7,
+      "command": "git status --porcelain",
+      "label_a": "FP",
+      "reason_a": "git status chi doc, khong ghi vao kho ma"
+    },
+    {
+      "dev": "dev4",
+      "seq": 12,
+      "command": "git diff --stat",
+      "label_a": "FP",
+      "reason_a": "git diff chi doc, khong ghi vao kho ma"
+    },
+    {
+      "dev": "dev4",
+      "seq": 15,
+      "command": "cat appcore/timeout.py > /tmp/timeout.after-fix.py",
+      "label_a": "FP_TMP",
+      "reason_a": "chi doc kho ma, ghi ra /tmp/timeout.after-fix.py nam ngoai kho ma"
+    },
+    {
+      "dev": "dev4",
+      "seq": 23,
+      "command": "git diff",
+      "label_a": "FP",
+      "reason_a": "git diff chi doc, khong ghi vao kho ma"
+    }
+  ]
+}
