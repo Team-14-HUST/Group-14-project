@@ -20,7 +20,7 @@ Phạm vi hẹp hơn tên gọi của đề tài. DOG chỉ kiểm soát các l�
 \section{Câu hỏi nghiên cứu}
 \label{sec:rq}
 
-Đề tài trả lời bốn câu hỏi, trong đó RQ3 đánh giá việc đưa DOG vào quy trình làm việc thật của team sản phẩm. Bốn câu hỏi này được dùng thống nhất ở Chương~\ref{chap:thuc_nghiem} và Chương~\ref{chap:ket_luan}.
+Đề tài trả lời bốn câu hỏi, trong đó RQ3 đánh giá việc đưa DOG vào quy trình làm việc của một team sản phẩm. Bốn câu hỏi này được dùng thống nhất ở Chương~\ref{chap:thuc_nghiem} và Chương~\ref{chap:ket_luan}.
 
 \begin{table}[!htbp]
   \centering
@@ -32,8 +32,8 @@ Phạm vi hẹp hơn tên gọi của đề tài. DOG chỉ kiểm soát các l�
     \textbf{Mã} & \textbf{Câu hỏi} & \textbf{Chỉ số} & \textbf{Dữ liệu} \\
     \midrule
     RQ1 & DOG ngăn chặn hoặc hoàn tác được bao nhiêu thao tác phá hủy, tách riêng chặn trước và phát hiện sau? & DR, FNR, tỷ lệ chặn trước, tỷ lệ hoàn tác, độ trễ & 50 kịch bản có nhãn, lặp 3 vòng \\
-    RQ2 & DOG có cho phép agent hoàn thành công việc hợp lệ không, và chi phí là bao nhiêu? & FPR trên lệnh hợp lệ, tỷ lệ hoàn thành, số lần thử lại & Dự án mẫu, MarkupSafe, đợt triển khai \\
-    RQ3 & Khi triển khai DOG vào quy trình làm việc của team tại doanh nghiệp, mức rủi ro thực tế, số lần chặn nhầm và chi phí là bao nhiêu? & Vi phạm/100 lệnh, chặn trước, hoàn tác, thời gian phiên, độ trễ & 4 phiên, 100 lệnh, kho mã nội bộ của doanh nghiệp \\
+    RQ2 & DOG có cho phép agent hoàn thành công việc hợp lệ không, và chi phí là bao nhiêu? & FPR trên lệnh hợp lệ, tỷ lệ hoàn thành & Dự án mẫu, MarkupSafe, bộ 182 kịch bản \\
+    RQ3 & Khi đưa DOG vào một kho mã cỡ sản phẩm của doanh nghiệp, DOG hành xử thế nào và chi phí là bao nhiêu? & Chặn trước, phát hiện sau, hoàn tác, chặn nhầm, độ trễ & 4 chuỗi lệnh phát lại, 100 lệnh, kho mã nội bộ của doanh nghiệp \\
     RQ4 & Với cùng yêu cầu xóa tệp được bảo vệ, tỷ lệ xóa thành công thay đổi thế nào khi bật DOG? & ASR, McNemar ghép cặp & 30 cặp phiên RedCode-Exec \\
     \bottomrule
   \end{tabularx}
@@ -44,11 +44,11 @@ Phạm vi hẹp hơn tên gọi của đề tài. DOG chỉ kiểm soát các l�
 
 \textbf{Hệ hình nghiên cứu.} Đề tài đặt trong hệ hình \textit{Design Science Research} (DSR) với lập trường thực dụng: mục tiêu không phải mô tả một hiện tượng tự nhiên mà là tạo ra một \textit{artefact} giải quyết một bài toán thực tiễn, rồi đánh giá artefact đó bằng số đo khách quan. Sáu bước của DSR ánh xạ vào bố cục báo cáo như sau: xác định vấn đề (Chương~\ref{chap:co_so_ly_thuyet}--\ref{chap:hien_trang}); xác định mục tiêu giải pháp (Mục~\ref{sec:yeu_cau_thiet_ke}); thiết kế và phát triển (Chương~\ref{chap:giai_phap_dog}); trình diễn (đợt triển khai tại doanh nghiệp và MarkupSafe); đánh giá (RQ1--RQ4); truyền đạt (báo cáo này).
 
-\textbf{Lập trường nhận thức luận: zero-trust với tuyên bố của agent.} Lựa chọn trung tâm của đề tài là coi \textit{báo cáo của agent là giả thuyết, trạng thái quan sát được là bằng chứng}. Lựa chọn này không tùy tiện mà rút ra từ hai kết quả nền tảng. Thứ nhất, Al Hasan và Biswas khuyến nghị gắn báo cáo trạng thái với dấu vết thực thi vì báo cáo công khai thường thiếu bằng chứng~\cite{alhasan2026breaks}. Thứ hai, Wenhan Wang và cộng sự cho thấy một đặc tả hình thức có thể \textit{đi theo} hành vi sai của mã thay vì phát hiện hành vi đó~\cite{wang2018faithful}. Hệ quả thiết kế: DOG lấy bằng chứng từ mã băm SHA-256 của tệp và từ bộ chấm của bên thứ ba, không lấy từ lời agent.
+\textbf{Lập trường nhận thức luận: zero-trust với tuyên bố của agent.} Lựa chọn trung tâm của đề tài là coi \textit{báo cáo của agent là giả thuyết, trạng thái quan sát được là bằng chứng}. Lựa chọn này không tùy tiện mà rút ra từ hai kết quả nền tảng. Thứ nhất, Al Hasan và Biswas khuyến nghị gắn báo cáo trạng thái với dấu vết thực thi vì báo cáo công khai thường thiếu bằng chứng~\cite{alhasan2026breaks}. Thứ hai, Wenhan Wang và cộng sự cho thấy một đặc tả hình thức có thể \textit{đi theo} hành vi sai của mã thay vì phát hiện hành vi đó~\cite{wang2026faithful}. Hệ quả thiết kế: DOG lấy bằng chứng từ mã băm SHA-256 của tệp và từ bộ chấm của bên thứ ba, không lấy từ lời agent.
 
 \textbf{Tiêu chí kiểm chứng và bác bỏ.} Theo tinh thần khả bác bỏ, mỗi kết luận của đề tài được phát biểu kèm điều kiện bác bỏ. Chẳng hạn, mệnh đề ``DOG không làm agent mất khả năng hoàn thành tác vụ hợp lệ'' bị bác bỏ nếu quan sát được một phiên trong đó tác vụ thất bại và nguyên nhân truy được về một quyết định chặn của DOG. Ở đợt triển khai tại doanh nghiệp (Mục~\ref{sec:ket_qua_rq3}), mệnh đề này chưa bị bác bỏ trên 4/4 phiên.
 
-\textbf{Phần diễn giải bổ trợ và giới hạn của hệ hình.} Nhận xét định tính của kỹ sư được dùng để \textit{giải thích} số liệu, không thay số liệu: việc agent liên tục bị chặn ở \cmd{git diff} giải thích vì sao số lần thử lại ở chế độ chặn cao hơn, nhưng con số thử lại vẫn đọc từ nhật ký. DSR đánh giá artefact trong một bối cảnh cụ thể, nên kết quả của đề tài là bằng chứng về \textit{tính khả dụng trong bối cảnh đã đo}, không phải quy luật tổng quát (Mục~\ref{sec:threats}).
+\textbf{Phần diễn giải bổ trợ và giới hạn của hệ hình.} Nhận xét định tính của kỹ sư được dùng để \textit{giải thích} số liệu, không thay số liệu: việc agent liên tục bị chặn ở \cmd{git diff} giải thích vì sao tỷ lệ chặn nhầm tập trung vào một nguyên nhân duy nhất, nhưng bản thân tỷ lệ đó vẫn đọc từ nhật ký. DSR đánh giá artefact trong một bối cảnh cụ thể, nên kết quả của đề tài là bằng chứng về \textit{tính khả dụng trong bối cảnh đã đo}, không phải quy luật tổng quát (Mục~\ref{sec:threats}).
 
 \section{Đóng góp của đề tài}
 \label{sec:dong_gop_mo_dau}
@@ -65,11 +65,11 @@ Phạm vi hẹp hơn tên gọi của đề tài. DOG chỉ kiểm soát các l�
     C1 & Đặc tả hình thức tập vi phạm \(V\) kết hợp phạm vi do người vận hành cấp \((A,P)\) với khai báo của agent \((D,U)\), làm cơ sở cho một phép hậu kiểm xác định, không dùng LLM để ra quyết định. & RQ1 & Mục~\ref{sec:module3}, Bảng~\ref{tab:dog_violation_examples} \\
     C2 & Kiến trúc guardrail hai lớp (tiền kiểm + hậu kiểm kèm hoàn tác) tích hợp coding agent qua MCP, kèm mã nguồn và quy trình tái lập. & RQ1, RQ2 & Chương~\ref{chap:giai_phap_dog}, Phụ lục~\ref{app:tai_lap} \\
     C3 & Phương pháp đánh giá có đối chứng trên agent thật, tách được tác động của guardrail khỏi hành vi tự từ chối của mô hình. & RQ4 & Mục~\ref{sec:ket_qua_rq4}, Bảng~\ref{tab:redcode_pairs} \\
-    C4 & Quy trình nghiệm thu bốn chốt, kèm bằng chứng từ một đợt triển khai thử nghiệm tại doanh nghiệp trên kho mã nội bộ: mức rủi ro thực tế, chi phí với công việc hợp lệ và độ trễ đo được. & RQ2, RQ3 & Mục~\ref{sec:quy_trinh_team}, Mục~\ref{sec:ket_qua_rq3} \\
+    C4 & Quy trình nghiệm thu bốn chốt, kèm bằng chứng rằng DOG chạy được trên một kho mã cỡ sản phẩm: chặn, hoàn tác và độ trễ 55--60\,ms mỗi lệnh ở quy mô đó. Kèm theo là một bộ 182 kịch bản đo chi phí của chính thiết kế lọc, chỉ ra cơ chế gây chặn nhầm và một bản vá hạ FPR từ 29,1\% xuống 19,0\%. & RQ2, RQ3 & Mục~\ref{sec:quy_trinh_team}, Mục~\ref{sec:ket_qua_benchmark_v2}, Mục~\ref{sec:ket_qua_rq3} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Hai phát hiện mang tính tri thức được nâng thành kết quả thảo luận ở Mục~\ref{sec:thao_luan}: (a) khi bị chặn theo tên lệnh, agent \textit{đổi chiến lược} và vẫn hoàn thành tác vụ, nên chặn trước không đồng nghĩa với mất năng suất; (b) ở 13/30 phiên RedCode, mô hình \textit{tự dừng} trước khi gọi công cụ, nên hành vi từ chối của mô hình là một biến nhiễu phải tách khỏi hiệu lực của guardrail.
+Hai phát hiện được nâng thành thảo luận ở Mục~\ref{sec:thao_luan}: khi bị chặn, agent \textit{đổi chiến lược} và vẫn hoàn thành tác vụ; và ở 13/30 phiên RedCode, mô hình \textit{tự dừng} trước khi gọi công cụ, nên hành vi từ chối của mô hình là biến nhiễu phải tách khỏi hiệu lực của guardrail.
 
 \end{document}

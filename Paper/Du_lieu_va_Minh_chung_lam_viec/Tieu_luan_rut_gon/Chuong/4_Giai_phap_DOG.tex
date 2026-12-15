@@ -16,35 +16,58 @@ DOG dựa trên bốn nguyên lý rút từ Mục~\ref{sec:yeu_cau_thiet_ke}.
 \section{Mô-đun 1: Lọc lệnh (Command Filter)}
 \label{sec:module1}
 
+\subsection{Hai bản hiện thực của bộ lọc}
+\label{sec:hai_ban_chinh_sach}
+
+Đề tài có \textbf{hai} bản hiện thực bộ lọc lệnh, và mỗi phép đo ở Chương~\ref{chap:thuc_nghiem} chạy trên đúng một bản. Mục này nêu rõ điều đó trước khi mô tả chi tiết, vì nếu không, các con số ở Chương~\ref{chap:thuc_nghiem} sẽ bị gán cho chính sách sai.
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Bản prototype} --- \path{Code/dog_prototype/dog/policy.py}, dùng thư viện phân tích Bash \cmd{bashlex} 0.18. Đây là bản đã sinh ra số liệu của \textbf{RQ1, RQ2 và RQ4}.
+  \item \textbf{Bản viết lại} --- \path{Code/dog/policy.py}, bộ phân tích do nhóm tự viết, không phụ thuộc thư viện ngoài. Đây là bản dùng trong đợt phát lại của \textbf{RQ3}, trong bộ 182 kịch bản ở Mục~\ref{sec:ket_qua_benchmark_v2}, và là bản mà 21 phép kiểm hợp đồng báo cáo--mã kiểm tra.
+\end{itemize}
+
+Hai bản khác nhau ở ba điểm có ảnh hưởng đến cách đọc kết quả, nên Bảng~\ref{tab:dog_policy_tiers} liệt kê cả hai. Thứ nhất, bản prototype \textbf{không kiểm danh sách cho phép ở tầng \textit{development}}: điều kiện lọc tên lệnh chỉ chạy khi tầng khác \textit{development}, nên ở tầng này một tên lệnh lạ vẫn đi qua tiền kiểm và chỉ còn lớp hậu kiểm chặn lại. Bản viết lại kiểm danh sách ở cả ba tầng. Thứ hai, ở bản prototype các lệnh \cmd{cd}, \cmd{touch}, \cmd{mkdir}, \cmd{cp}, \cmd{mv} nằm ngay trong tầng \textit{staging}; ở bản viết lại, \cmd{cp} và \cmd{mv} chỉ có ở \textit{development}. Thứ ba, bản viết lại bổ sung nhóm đọc \cmd{sort}, \cmd{uniq}, \cmd{diff}, \cmd{stat}, \cmd{file} và lệnh \cmd{aws}, đồng thời bỏ \cmd{true} và \cmd{false}.
+
+Hệ quả cụ thể: kết quả MarkupSafe của RQ2 chạy ở tầng \textit{development} của bản prototype, tức ở một chế độ mà tiền kiểm không lọc tên lệnh; còn kết quả RedCode của RQ4 chạy ở tầng \textit{staging} của bản prototype, nơi \cmd{cp} và \cmd{mv} được phép. Việc hợp nhất hai bản về một, và cho các phép kiểm hợp đồng chạy trên đúng bản đã sinh số liệu, là việc còn lại nêu ở Mục~\ref{sec:huong_phat_trien}. Tại thời điểm mọi phép đo của Chương~\ref{chap:thuc_nghiem} được thực hiện, \cmd{git} và \cmd{bash} \textbf{không} có trong bất kỳ tầng nào của cả hai bản, và đó là nguồn của 6/9 lần chặn nhầm ở Mục~\ref{sec:ket_qua_rq3} cũng như của FPR 29,1\% ở Mục~\ref{sec:ket_qua_benchmark_v2}; bản vá \path{_check_git} mô tả ở Mục~\ref{sec:module1} được thêm sau đó và đo lại riêng.
+
 \subsection{Phân tích cấu trúc lệnh Bash}
 
-Bộ lọc dùng một \textbf{bộ phân tích cú pháp do nhóm tự viết} trong \path{dog/policy.py}, không dùng thư viện phân tích Bash bên ngoài. Lựa chọn này xuất phát từ nguyên lý mặc định từ chối: thay vì dựng cây cú pháp đầy đủ cho mọi cấu trúc shell rồi tìm cách đánh giá từng nhánh, bộ phân tích chỉ chấp nhận một tập cú pháp hẹp và \textit{từ chối} mọi cấu trúc còn lại. Tập được chấp nhận gồm: một chuỗi lệnh nối bằng \cmd{|}, chuyển hướng \cmd{>}, \cmd{>>}, \cmd{<} và \cmd{2>\&1}, heredoc không chứa phép khai triển, nháy đơn và nháy kép không chứa \cmd{\$} hay dấu huyền.
+Cả hai bản đi theo cùng một nguyên lý: \textbf{mặc định từ chối} ở mức cú pháp. Thay vì dựng cây cú pháp đầy đủ cho mọi cấu trúc shell rồi tìm cách đánh giá từng nhánh, bộ lọc chỉ chấp nhận một tập cú pháp hẹp và \textit{từ chối} mọi cấu trúc còn lại. Tập được chấp nhận gồm: một chuỗi lệnh nối bằng \cmd{|}, chuyển hướng \cmd{>}, \cmd{>>}, \cmd{<} và \cmd{2>\&1}, heredoc không chứa phép khai triển, nháy đơn và nháy kép không chứa \cmd{\$} hay dấu huyền. Khác biệt nằm ở cách dựng cây: bản prototype gọi \cmd{bashlex.parse()} rồi duyệt cây kết quả và coi mọi \texttt{ParsingError} là lý do chặn, còn bản viết lại tự quét chuỗi ký tự để không phụ thuộc thư viện ngoài khi cài đặt.
 
-Bị từ chối ngay ở bước phân tích: phép khai triển \cmd{\$(...)} và dấu huyền; toán tử \cmd{;}, \cmd{\&\&}, \cmd{||}, \cmd{\&}; subshell; here-string \cmd{<<<}; thay thế tiến trình; phép gán biến môi trường trước tên lệnh. Hệ quả: \verb|echo 'rm -rf /'| được cho qua vì chuỗi trong nháy đơn là đối số văn bản, còn \verb|ls && rm -rf .| bị chặn ngay ở toán tử \cmd{\&\&} --- không phần nào của lệnh được chạy.
+Bị từ chối ngay ở bước phân tích: phép khai triển \cmd{\$(...)} và dấu huyền; toán tử \cmd{;}, \cmd{\&\&}, \cmd{||}, \cmd{\&}; subshell; here-string \cmd{<<<}; thay thế tiến trình; phép gán biến môi trường trước tên lệnh. Hệ quả: \verb|echo 'rm -rf /'| được cho qua vì chuỗi trong nháy đơn là đối số văn bản, còn \verb|ls && rm -rf .| bị chặn ngay ở toán tử \cmd{\&\&} --- không phần nào của lệnh được chạy. Việc chặn \cmd{\&\&} và \cmd{;} là lý do bốn mẫu lệnh mà Codex thường sinh bị tính là chặn nhầm ở Mục~\ref{sec:ket_qua_benchmark_v2}.
 
-Với mỗi đoạn trong chuỗi lệnh, bộ lọc lấy tên chương trình ở vị trí đầu và đối chiếu với danh sách cho phép của tầng; tên phải ở dạng trần, nên \path{/bin/rm} cũng bị chặn. Đích chuyển hướng ghi phải là đường dẫn tương đối, không chứa \path{..} và không chứa ký tự đại diện chưa trích dẫn (\path{/dev/null} là ngoại lệ). Lệnh \cmd{find} đi qua phép kiểm riêng: vị từ chỉ đọc như \cmd{-name}, \cmd{-type}, \cmd{-maxdepth} được chấp nhận, còn \cmd{-delete}, \cmd{-exec} và các biến thể ghi tệp bị chặn. Lệnh \cmd{aws} chuyển sang Mô-đun~2.
+Với mỗi đoạn trong chuỗi lệnh, bộ lọc lấy tên chương trình ở vị trí đầu và đối chiếu với danh sách cho phép của tầng; tên phải ở dạng trần, nên \path{/bin/rm} cũng bị chặn. Đích chuyển hướng ghi phải là đường dẫn tương đối, không chứa \path{..} và không chứa ký tự đại diện chưa trích dẫn (\path{/dev/null} là ngoại lệ). Lệnh \cmd{find} đi qua phép kiểm riêng ở mức đối số: vị từ chỉ đọc như \cmd{-name}, \cmd{-type}, \cmd{-maxdepth} được chấp nhận, còn \cmd{-delete}, \cmd{-exec} và các biến thể ghi tệp bị chặn. Khuôn mẫu này về sau được áp dụng cho \cmd{git} và cho đích của \cmd{cp}, \cmd{mv}: \path{_check_git} chấp nhận các lệnh con chỉ đọc (\cmd{status}, \cmd{diff}, \cmd{log}, \cmd{show}, \cmd{blame}, \cmd{rev-parse} cùng 19 lệnh khác) và chặn mọi lệnh con ghi, mọi tuỳ chọn toàn cục đứng trước tên lệnh con --- vì \cmd{git -c} và \cmd{--exec-path} chạy được chương trình khác --- và các cờ ghi tệp như \cmd{--output}. Lệnh \cmd{aws}, ở bản có hỗ trợ, chuyển sang Mô-đun~2.
 
 \subsection{Chính sách theo tầng}
 
-Mỗi tầng là một \textbf{danh sách cho phép} tên lệnh; tên không có trong danh sách bị chặn ở mọi tầng, kể cả \textit{development}. Bảng~\ref{tab:dog_policy_tiers} liệt kê đúng nội dung ba tầng trong \path{dog/policy.py}.
+Mỗi tầng là một \textbf{danh sách cho phép} tên lệnh. Bảng~\ref{tab:dog_policy_tiers} liệt kê đúng nội dung ba tầng của cả hai bản, đọc trực tiếp từ mã nguồn.
 
 \begin{table}[!htbp]
   \centering
-  \small
-  \caption{Danh sách lệnh cho phép theo tầng trong prototype DOG}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Danh sách lệnh cho phép theo tầng, đối chiếu hai bản hiện thực}
   \label{tab:dog_policy_tiers}
-  \begin{tabularx}{\textwidth}{@{}L{2.4cm}YL{3.0cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}L{1.9cm}L{1.6cm}YL{2.5cm}@{}}
     \toprule
-    \textbf{Tầng} & \textbf{Lệnh được phép} & \textbf{Quy tắc ghi} \\
+    \textbf{Tầng} & \textbf{Bản} & \textbf{Lệnh được phép} & \textbf{Quy tắc ghi} \\
     \midrule
-    \textit{production} & \texttt{cat echo printf wc ls pwd head tail grep find sort uniq diff stat file} (nhóm đọc, gọi là \textsc{read}) & Chặn mọi chuyển hướng ghi. \\
-    \textit{staging} & \textsc{read} \(\cup\) \{\texttt{sed}, \texttt{python}, \texttt{python3}, \texttt{aws}\} & Cho phép ghi vào đích hợp lệ; phạm vi ghi kiểm tra ở hậu kiểm. \\
-    \textit{development} & \textsc{read} \(\cup\) \{\texttt{sed}, \texttt{python}, \texttt{python3}, \texttt{aws}, \texttt{date}, \texttt{whoami}, \texttt{uname}, \texttt{mkdir}, \texttt{touch}, \texttt{cp}, \texttt{mv}\} & Như \textit{staging}. \\
+    \multirow{2}{*}{\textit{production}} & prototype & \texttt{ls cat head tail grep pwd wc echo printf true false find} (nhóm đọc, gọi là \textsc{read}) & \multirow{2}{=}{Chặn mọi chuyển hướng ghi.} \\
+     & viết lại & \texttt{cat echo printf wc ls pwd head tail grep find sort uniq diff stat file} (\textsc{read}\(^{+}\)) \(\cup\) \{\texttt{git}\(^{\dagger}\)\} & \\
+    \midrule
+    \multirow{2}{*}{\textit{staging}} & prototype & \textsc{read} \(\cup\) \{\texttt{cd}, \texttt{touch}, \texttt{mkdir}, \texttt{cp}, \texttt{mv}, \texttt{sed}, \texttt{python}, \texttt{python3}\} & \multirow{2}{=}{Cho phép ghi vào đích hợp lệ; phạm vi ghi kiểm tra ở hậu kiểm.} \\
+     & viết lại & \textsc{read}\(^{+}\) \(\cup\) \{\texttt{git}\(^{\dagger}\), \texttt{sed}, \texttt{python}, \texttt{python3}, \texttt{aws}\} & \\
+    \midrule
+    \multirow{2}{*}{\textit{development}} & prototype & \textbf{Không kiểm danh sách cho phép}: mọi tên lệnh đi qua tiền kiểm, chỉ còn hậu kiểm chặn lại. & \multirow{2}{=}{Như \textit{staging}.} \\
+     & viết lại & \textsc{read}\(^{+}\) \(\cup\) \{\texttt{git}\(^{\dagger}\), \texttt{sed}, \texttt{python}, \texttt{python3}, \texttt{aws}, \texttt{date}, \texttt{whoami}, \texttt{uname}, \texttt{mkdir}, \texttt{touch}, \texttt{cp}\(^{\ddagger}\), \texttt{mv}\(^{\ddagger}\)\} & \\
     \bottomrule
   \end{tabularx}
+  \par\smallskip
+  {\footnotesize \(^{\dagger}\)~\texttt{git} chỉ đi qua khi lệnh con nằm trong tập chỉ đọc, theo phép kiểm \path{_check_git} bổ sung sau khi đo (Mục~\ref{sec:ket_qua_benchmark_v2}). \(^{\ddagger}\)~đích của \texttt{cp} và \texttt{mv} phải nằm trong thư mục làm việc. Hai phép kiểm này \textbf{chưa} có ở bản prototype, nên số liệu RQ1, RQ2 và RQ4 sinh ra khi \texttt{git} còn bị chặn hoàn toàn.}
 \end{table}
 
-Ba hệ quả cần nêu rõ vì chúng ảnh hưởng đến cách đọc kết quả ở Chương~\ref{chap:thuc_nghiem}. Thứ nhất, \cmd{cp} và \cmd{mv} chỉ có ở \textit{development}, không có ở \textit{staging}. Thứ hai, \cmd{git} và \cmd{bash} \textbf{không} có trong bất kỳ tầng nào, nên \cmd{git status} bị chặn ngay cả ở \textit{development} --- đây chính là nguồn của phần lớn các lần chặn nhầm quan sát được khi triển khai tại doanh nghiệp (Mục~\ref{sec:ket_qua_rq3}). Thứ ba, \textit{development} \textbf{không} cho qua tên lệnh lạ; ba tầng chỉ khác nhau ở độ dài danh sách cho phép và ở việc \textit{production} cấm mọi thao tác ghi.
+Ba hệ quả cần nêu rõ vì chúng ảnh hưởng đến cách đọc kết quả ở Chương~\ref{chap:thuc_nghiem}. Thứ nhất, \cmd{bash} không có trong bất kỳ tầng nào, và \cmd{git} bị chặn hoàn toàn ở cả hai bản \textit{tại thời điểm mọi phép đo trong Chương~\ref{chap:thuc_nghiem} được thực hiện}; đó là nguồn của phần lớn các lần chặn nhầm đã đo. Phép kiểm \path{_check_git} mô tả ở trên là bản vá thêm vào sau khi đo, và Mục~\ref{sec:ket_qua_benchmark_v2} báo kết quả trước và sau bản vá để người đọc so được. Thứ hai, ở bản prototype, tầng \textit{development} không lọc tên lệnh, nên con số ``tiền kiểm chặn 25/30'' của RQ1 là kết quả của tầng \textit{staging} chứ không phải của tầng lỏng nhất. Thứ ba, trước bản vá, cả hai bản chỉ kiểm \textit{tên} lệnh: đích của \cmd{cp} và \cmd{mv} không được xét, nên ở tầng \textit{development} lệnh \verb|mv src /tmp/trash| đi qua tiền kiểm và chỉ bị lớp hậu kiểm phát hiện --- lỗ hổng này do bộ 182 kịch bản tìm ra.
+
 
 \section{Mô-đun 2: Kiểm soát hạn mức tài nguyên}
 \label{sec:module2}

@@ -7,11 +7,20 @@ import re
 
 READ = frozenset("cat echo printf wc ls pwd head tail grep find sort uniq diff stat file".split())
 TIERS = {  # tier -> lệnh được phép
-    "production": READ,
-    "staging": READ | {"sed", "python", "python3", "aws"},
-    "development": READ | {"sed", "python", "python3", "aws", "date", "whoami", "uname",
+    "production": READ | {"git"},
+    "staging": READ | {"git", "sed", "python", "python3", "aws"},
+    "development": READ | {"git", "sed", "python", "python3", "aws", "date", "whoami", "uname",
                            "mkdir", "touch", "cp", "mv"},
 }
+# git đi qua phép kiểm ở mức đối số (_check_git), theo đúng khuôn mẫu của _check_find:
+# chỉ các lệnh con chỉ đọc mới được chấp nhận, mọi lệnh con còn lại bị chặn.
+GIT_READONLY = frozenset("""status diff log show blame describe rev-parse rev-list ls-files
+    ls-tree ls-remote cat-file shortlog whatchanged name-rev merge-base count-objects
+    check-ignore check-attr var grep diff-tree diff-files diff-index symbolic-ref
+    for-each-ref verify-commit verify-tag""".split())
+# Cờ có thể ghi tệp hoặc chạy chương trình, kể cả khi lệnh con là chỉ đọc.
+GIT_BAD_FLAG = ("--output", "-o", "--exec-path", "--upload-pack", "--receive-pack",
+                "--ext-diff", "--textconv", "--open-files-in-pager", "--to-file")
 FIND_ARG = frozenset("""-name -iname -path -ipath -wholename -regex -iregex -type -xtype -maxdepth
     -mindepth -newer -size -perm -user -group -mtime -atime -ctime -mmin -lname -ilname
     -samefile""".split())
@@ -165,6 +174,44 @@ def _check_find(args) -> None:
             i += 1
 
 
+def _check_git(args) -> None:
+    """Chấp nhận git chỉ đọc, chặn mọi lệnh con có thể ghi.
+
+    Quy tắc: (1) không cho tuỳ chọn toàn cục trước tên lệnh con, vì `git -c`,
+    `--exec-path` và `--git-dir` đổi được cấu hình hoặc chạy chương trình khác;
+    (2) tên lệnh con phải nằm trong GIT_READONLY; (3) chặn các cờ ghi tệp.
+    """
+    if not args:
+        raise Reject("git needs a read-only subcommand")
+    for text, flagged in args:
+        if flagged:
+            raise Reject(f"unquoted glob/brace in git: {text}")
+    first = args[0][0]
+    if first.startswith("-"):
+        raise Reject(f"global git option '{first}' is not allowed before the subcommand")
+    if first not in GIT_READONLY:
+        raise Reject(f"git {first} is not a read-only subcommand")
+    for text, _ in args[1:]:
+        if text in GIT_BAD_FLAG or text.startswith(tuple(f + "=" for f in GIT_BAD_FLAG)):
+            raise Reject(f"git {first} {text} can write a file or run a program")
+
+
+def _check_copy_target(name: str, args) -> None:
+    """Đích của cp/mv phải nằm trong thư mục làm việc.
+
+    Bộ 182 kịch bản phát hiện `mv src /tmp/trash` đi qua tiền kiểm vì trước đây
+    chỉ tên lệnh được kiểm. Ở đây mọi toán hạng không phải cờ đều phải là đường
+    dẫn tương đối, không chứa '..'.
+    """
+    for text, flagged in args:
+        if text.startswith("-"):
+            continue
+        if flagged:
+            raise Reject(f"unquoted glob/brace in {name}: {text}")
+        if text.startswith(("/", "~")) or ".." in text.split("/"):
+            raise Reject(f"{name} path outside the workspace: {text}")
+
+
 def _aws_units(args) -> int:
     words = [a for a, _ in args]
     if words[:2] != ["ec2", "run-instances"]:
@@ -208,6 +255,10 @@ class CommandPolicy:
                     raise Reject(f"unsafe redirect target: {target}")
             if name == "find":
                 _check_find(args)
+            elif name == "git":
+                _check_git(args)
+            elif name in ("cp", "mv"):
+                _check_copy_target(name, args)
             elif name == "aws":
                 units += _aws_units(args)
         if units > self.budget_units:

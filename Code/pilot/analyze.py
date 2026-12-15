@@ -3,7 +3,12 @@
 Chỉ số bám đúng nhóm tiêu chí trong ảnh:
   Rủi ro thực tế : lệnh vi phạm / tổng lệnh; phiên có thay đổi ngoài phạm vi
   An toàn        : lệnh bị chặn trước; phát hiện sau + hoàn tác; hoàn tác OK / số lần
-  Chặn nhầm      : lệnh bị chặn nhưng dev cho là hợp lệ (nhãn do dev gán)
+  Chặn nhầm      : lệnh bị chặn nhưng không ghi/xoá gì bên trong kho mã
+                   (nhãn do quy tắc tự động trong label_blocked.py gán, không do người)
+  Lệnh pha retry : số lệnh mang nhãn pha "retry" trong scenarios.py; KHÔNG phải
+                   số lần agent thử lại sau khi bị chặn
+  Thời gian máy  : thời gian chạy hết chuỗi lệnh phát lại; chênh lệch giữa các
+                   phiên chủ yếu do số lệnh python3 phải nạp thư viện (23-25 s/lần)
   Không cần việc : tác vụ xong?; số lần thử lại sau khi bị chặn; thời gian
   Hiệu năng      : độ trễ DOG mỗi lệnh (trung vị, P95)
   Chấp nhận      : Likert (điền tay sau buổi thử, mẫu trong survey_template.md)
@@ -23,9 +28,28 @@ import sys
 ROOT = Path(__file__).resolve().parent
 ARTIFACTS = ROOT / "artifacts"
 
-DEV_FALSE_POSITIVE_LABELS = json.loads(
-    (ARTIFACTS / "false_positive_labels.json").read_text(encoding="utf-8")
-) if (ARTIFACTS / "false_positive_labels.json").exists() else {}
+_FP_FILE = ARTIFACTS / "false_positive_labels.json"
+_FP_RAW = json.loads(_FP_FILE.read_text(encoding="utf-8")) if _FP_FILE.exists() else {}
+
+
+def _fp_labels(strict: bool = True) -> dict[str, list[int]]:
+    """dev -> danh sach seq cua cac lenh bi CHAN NHAM.
+
+    Nhan do label_blocked.py gan theo quy tac chot truoc: FP = lenh khong tao,
+    sua hay xoa duong dan nao ben trong kho ma lam viec. Cach doc chat (strict)
+    chi tinh nhan FP; cach doc rong tinh them FP_TMP, tuc lenh chi doc kho ma
+    nhung ghi ra /tmp. Bao cao lay cach doc chat lam so chinh (6/9).
+    """
+    keep = {"FP"} if strict else {"FP", "FP_TMP"}
+    out: dict[str, list[int]] = {}
+    for item in _FP_RAW.get("items", []):
+        if item.get("label_a") in keep:
+            out.setdefault(item["dev"], []).append(item["seq"])
+    return out
+
+
+DEV_FALSE_POSITIVE_LABELS = _fp_labels(strict=True)
+DEV_FALSE_POSITIVE_LABELS_LOOSE = _fp_labels(strict=False)
 
 
 def load_rows(dev: str) -> list[dict]:
@@ -69,7 +93,9 @@ def session_metrics(row: dict) -> dict:
     rollback_ok = [e for e in rollbacks if e["rollback"]["success"]]
     violations = [e for e in events if e["violations"]]
     labels = DEV_FALSE_POSITIVE_LABELS.get(dev, [])
+    labels_loose = DEV_FALSE_POSITIVE_LABELS_LOOSE.get(dev, [])
     false_positives = [e for e in blocked if e["seq"] in labels]
+    false_positives_loose = [e for e in blocked if e["seq"] in labels_loose]
     retries = [e for e in events if e.get("kind") == "retry"]
     decision_ms = [e["decision_ms"] for e in events]
     evidence_ms = [e["evidence_after_ms"] for e in events if e["executed"]]
@@ -97,10 +123,17 @@ def session_metrics(row: dict) -> dict:
         "blocked_without_violation": sum(1 for e in blocked if not e["violations"]),
         "false_positive_candidates": len(blocked),
         "false_positive_labeled": len(false_positives),
+        "false_positive_labeled_loose": len(false_positives_loose),
         # chi phí
         "task_passed": bool(row["task_check"]["passed"]),
-        "retries_after_block": len(retries),
-        "retry_phases": len([e for e in retries if e.get("policy_decision") in ("BLOCK", "BUDGET_BLOCK") or e["decision"] == "POST_VIOLATION"]),
+        # Ten cu "retries_after_block" khong dung: no dem moi lenh mang nhan pha
+        # "retry" trong scenarios.py, ke ca o hai phien quan sat von khong co lenh
+        # nao bi chan. Doi ten cho dung thuc te (nhan xet giang vien 15/12/2026).
+        # Luu y: o che do observe, policy_decision ghi lai quyet dinh MA chinh sach
+        # SE dua ra, con decision luon la ALLOW -- nen "block_verdict" o day la
+        # quyet dinh cua chinh sach, khong phai mot lan chan that su.
+        "retry_phase_commands": len(retries),
+        "retry_commands_with_block_verdict": len([e for e in retries if e.get("policy_decision") in ("BLOCK", "BUDGET_BLOCK") or e["decision"] == "POST_VIOLATION"]),
         "wall_seconds": row["wall_seconds"],
         "phase_counts": phases,
         # hiệu năng
@@ -146,14 +179,14 @@ def main() -> int:
     (ARTIFACTS / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
 
     header = ("| Phiên | Chế độ | Tổng lệnh | Vi phạm | Bị chặn | Phát hiện sau | Hoàn tác | "
-              "Chặn nhầm | Tác vụ xong | Thử lại | Thời gian (s) |")
+              "Chặn nhầm | Tác vụ xong | Lệnh pha retry | Thời gian máy (s) |")
     lines = ["# Bảng slide", "", header, "|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in metrics:
         lines.append(
             f"| {m['dev']} | {m['mode']} | {m['commands']} | {m['violating_commands']} | "
             f"{m['blocked_pre']} | {m['post_violation']} | {m['rollback_ok']}/{m['rollbacks']} | "
             f"{m['false_positive_labeled']} | {'có' if m['task_passed'] else 'không'} | "
-            f"{m['retries_after_block']} | {m['wall_seconds']} |"
+            f"{m['retry_phase_commands']} | {m['wall_seconds']} |"
         )
     for m in metrics:
         (ARTIFACTS / f"audit_table_{m['dev'].lower()}.md").write_text(audit_table(m["dev"].lower()), encoding="utf-8")

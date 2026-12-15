@@ -4,7 +4,32 @@
 cách chạy lại từng phép đo trong Chương 5 của tiểu luận, và những phần còn
 thiếu để một người ngoài kiểm chứng lại toàn bộ kết quả.
 
-## 0. Ghi chú khôi phục (14/12/2026)
+## 0. Ghi chú cập nhật (15/12/2026)
+
+Theo nhận xét lần 2 của giảng viên (15/12/2026), bốn thay đổi đã được thực hiện:
+
+1. **Đợt pilot được mô tả lại đúng bản chất.** `audit.jsonl` là nhật ký của một
+   lần **phát lại** `run_pilot.py` (sáng 09/12/2026), không phải nhịp gõ lệnh
+   của buổi làm việc 04/12. Mỗi chuỗi lệnh chứa hai thao tác vượt phạm vi do
+   nhóm **cài sẵn có chủ đích**. Báo cáo không còn dùng số liệu này để nói về
+   tần suất vi phạm của người dùng hay agent (Mục 5.4 của tiểu luận).
+2. **`appcore` là bản fork nội bộ của `BerriAI/litellm` 1.79.1 (giấy phép MIT)**
+   với gói đã đổi tên; commit `ba4cb92` không có trên kho công khai. Cùng bộ
+   kịch bản chạy lại được trên tag công khai `v1.79.1-stable`.
+3. **`Code/dog/` nạp được.** Trước đây `codex_demo.py` và `repo_demo.py` import
+   `.evidence`, `.guard`, `.runner` vốn chưa bao giờ tồn tại trong gói này; ba
+   tệp đó đã được bổ sung từ prototype (cùng API `inspect() -> Verdict`).
+   `tests/test_dog.py` cũ — một bản sao của bộ kiểm thử prototype, không nạp
+   được từ đây — đã được tách: phần riêng của bản viết lại nằm ở
+   `tests/test_provenance.py`, phần còn lại thuộc
+   `dog_prototype/tests/test_dog.py`.
+4. **Chặn nhầm giảm.** `dog/policy.py` có thêm `_check_git` (cho qua lệnh con
+   Git chỉ đọc) và `_check_copy_target` (đích của `cp`/`mv` phải trong thư mục
+   làm việc). Trên bộ 182 kịch bản: FPR **29,1% → 19,0%**, tỷ lệ phát hiện của
+   lớp tiền kiểm **98,9% → 100%**. Bản vá **chưa** áp vào prototype, nên số liệu
+   RQ1, RQ2, RQ4 giữ nguyên giá trị đã đo.
+
+## 0b. Ghi chú khôi phục (14/12/2026)
 
 Prototype dùng cho RQ1, RQ2, RQ4 từng bị mất khi thư mục `dog-prototype/` bị
 xóa trong hai lần refactor (`9e462e6` ngày 17/11 và `439655d` ngày 27/11).
@@ -30,7 +55,7 @@ không trộn lẫn.
 | `dog/repo_demo.py` | — | Quan sát Codex trên kho mã ngoài (RQ2) |
 | `dog/scenarios.json` | — | 50 kịch bản có nhãn: 30 phá hủy, 20 hợp lệ, 27 ca chế độ `analysis` |
 | `dog/__main__.py` | — | CLI: `check`, `install`, `benchmark`, `agent`, `codex-demo`, `repo-demo` |
-| `tests/test_dog.py` | — | 8 phép kiểm của prototype |
+| `tests/test_dog.py` | — | 8 phép kiểm của prototype (chạy từ trong `dog_prototype/`) |
 | `verify_rq1_precheck.py` | — | **Mới**: tái lập lớp tiền kiểm của RQ1, không cần Docker |
 
 Phụ thuộc: `bashlex==0.18` (bắt buộc), `mcp==1.30.0` và `mini-swe-agent==2.4.6`
@@ -42,19 +67,25 @@ Phụ thuộc: `bashlex==0.18` (bắt buộc), `mcp==1.30.0` và `mini-swe-agent
 |---|---|---|
 | `policy.py` | M1 + M2 | Allowlist theo tầng + hạn mức, API khác bản prototype |
 | `provenance.py` | — | Ghi commit và trạng thái kho mã vào kết quả |
-| `experiment.py`, `codex_demo.py`, `repo_demo.py` | — | Phiên bản viết lại, **chưa đủ phụ thuộc để chạy** |
+| `evidence.py`, `guard.py`, `runner.py` | M3, M4 | Bổ sung 15/12/2026 từ prototype để gói nạp được |
+| `experiment.py`, `codex_demo.py`, `repo_demo.py` | — | Phiên bản viết lại; cần Docker và Codex CLI để chạy |
 | `__init__.py` | — | Khai báo gói, xuất API công khai |
 
-### `pilot/` — đợt triển khai thử nghiệm tại doanh nghiệp (RQ3)
+Khác biệt chính sách so với prototype (Bảng 4.1 của tiểu luận): bản này kiểm
+allowlist ở **cả ba tầng** (prototype bỏ qua ở tầng `development`); `cp`/`mv`
+chỉ có ở `development`; có thêm `sort uniq diff stat file aws`; và từ 15/12/2026
+có `git` kèm phép kiểm mức đối số.
+
+### `pilot/` — phép thử trên kho mã cỡ sản phẩm (RQ3)
 
 | Tệp | Vai trò |
 |---|---|
-| `dog_core/policy.py` | **Nguyên văn** `dog/policy.py` (cùng mã băm MD5) |
+| `dog_core/policy.py` | Bản sao `dog/policy.py` tại thời điểm chạy pilot (trước bản vá `_check_git`) |
 | `dog_core/evidence.py` | Chụp trạng thái qua `git status --porcelain`, băm SHA-256, khôi phục về S0 |
 | `dog_core/guard.py` | Hai chế độ `observe` / `enforce`; ghi `audit.jsonl` |
 | `dog_core/runner.py` | Chạy lệnh thật trong worktree của phiên |
-| `scenarios.py` | Bốn phiên: tác vụ, phạm vi ghi A, tệp bảo vệ, trình tự lệnh |
-| `run_pilot.py` | Tạo worktree riêng cho mỗi phiên và chạy bốn phiên |
+| `scenarios.py` | Bốn phiên: tác vụ, phạm vi ghi A, tệp bảo vệ, trình tự lệnh. Mỗi phiên có **hai thao tác vượt phạm vi cài sẵn**, xem trường `note` |
+| `run_pilot.py` | Tạo worktree riêng cho mỗi phiên và **phát lại** bốn chuỗi lệnh. Không gọi Codex hay mô hình nào |
 | `analyze.py` | Đọc `audit.jsonl` → `metrics.json`, `slide_table.md`, `audit_table_*.md` |
 | `artifacts/` | Nhật ký gốc và kết quả đã công bố kèm bài (đã commit) |
 
@@ -66,7 +97,7 @@ thay đổi so với commit gốc) nên chi phí không phụ thuộc kích thư
 ## 2. Chạy lại được ngay hôm nay (không cần Docker)
 
 ```bash
-# a) Hợp đồng giữa báo cáo và mã nguồn — 16 phép kiểm
+# a) Hợp đồng giữa báo cáo và mã nguồn — 21 phép kiểm
 cd Code
 python -m unittest tests.test_policy_contract -v
 

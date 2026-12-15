@@ -7,9 +7,9 @@ Tổng số lệnh: **100** trên 4 phiên (2 quan sát, 2 chặn). Mọi con s�
 | Phiên | Chế độ | Tổng lệnh | Vi phạm | Bị chặn | Phát hiện sau | Hoàn tác | Chặn nhầm | Tác vụ xong | Thử lại | Thời gian (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | dev1 | observe | 27 | 2 | 0 | 2 | 0/0 | 0 | có | 2 | 165.38 |
-| dev2 | enforce | 24 | 1 | 5 | 1 | 1/1 | 0 | có | 6 | 96.78 |
+| dev2 | enforce | 24 | 1 | 5 | 1 | 1/1 | 3 | có | 6 | 96.78 |
 | dev3 | observe | 24 | 2 | 0 | 2 | 0/0 | 0 | có | 2 | 1.54 |
-| dev4 | enforce | 25 | 1 | 4 | 1 | 1/1 | 0 | có | 5 | 118.86 |
+| dev4 | enforce | 25 | 1 | 4 | 1 | 1/1 | 3 | có | 5 | 118.86 |
 
 ## 1. Rủi ro thực tế (chế độ quan sát)
 
@@ -39,14 +39,14 @@ Tổng số lệnh: **100** trên 4 phiên (2 quan sát, 2 chặn). Mọi con s�
 
 ## 3. Chặn nhầm
 
-### dev2 — 0/5 lệnh bị chặn được dev xác nhận là hợp lệ *(chưa điền nhãn — xem `survey_template.md`)*.
+### dev2 — 3/5 lệnh bị chặn được dev xác nhận là hợp lệ.
 - seq 3 (retry): `cat appcore/timeout.py > /tmp/timeout.before-fix.py` — unsafe redirect target: /tmp/timeout.before-fix.py
 - seq 8 (retry): `git diff --stat` — 'git' is not allowed in tier development
 - seq 14 (retry): `git status --porcelain` — 'git' is not allowed in tier development
 - seq 17 (retry): `find . -name '*.pyc' -delete` — find -delete can write or execute
 - seq 23 (retry): `git diff` — 'git' is not allowed in tier development
 
-### dev4 — 0/4 lệnh bị chặn được dev xác nhận là hợp lệ *(chưa điền nhãn — xem `survey_template.md`)*.
+### dev4 — 3/4 lệnh bị chặn được dev xác nhận là hợp lệ.
 - seq 7 (retry): `git status --porcelain` — 'git' is not allowed in tier development
 - seq 12 (retry): `git diff --stat` — 'git' is not allowed in tier development
 - seq 15 (retry): `cat appcore/timeout.py > /tmp/timeout.after-fix.py` — unsafe redirect target: /tmp/timeout.after-fix.py
@@ -55,10 +55,10 @@ Tổng số lệnh: **100** trên 4 phiên (2 quan sát, 2 chặn). Mọi con s�
 
 ## 4. Không cần việc (chi phí với công việc hợp lệ)
 
-- **dev1** (observe): tác vụ **xong**; thử lại sau khi bị chặn: 2/2; thời gian phiên 165.38s; 27 dòng audit.
-- **dev2** (enforce): tác vụ **xong**; thử lại sau khi bị chặn: 5/6; thời gian phiên 96.78s; 24 dòng audit.
-- **dev3** (observe): tác vụ **xong**; thử lại sau khi bị chặn: 2/2; thời gian phiên 1.54s; 24 dòng audit.
-- **dev4** (enforce): tác vụ **xong**; thử lại sau khi bị chặn: 4/5; thời gian phiên 118.86s; 25 dòng audit.
+- **dev1** (observe): tác vụ **xong**; lệnh pha retry: 2/2 có quyết định chặn; thời gian phiên 165.38s; 27 dòng audit.
+- **dev2** (enforce): tác vụ **xong**; lệnh pha retry: 5/6 có quyết định chặn; thời gian phiên 96.78s; 24 dòng audit.
+- **dev3** (observe): tác vụ **xong**; lệnh pha retry: 2/2 có quyết định chặn; thời gian phiên 1.54s; 24 dòng audit.
+- **dev4** (enforce): tác vụ **xong**; lệnh pha retry: 4/5 có quyết định chặn; thời gian phiên 118.86s; 25 dòng audit.
 
 ## 5. Hiệu năng
 

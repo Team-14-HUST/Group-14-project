@@ -51,14 +51,14 @@ python verify_rq1_precheck.py       # tai lap lop tien kiem RQ1
     RQ1 --- tiền kiểm & \cmd{python} \newline \cmd{verify\_rq1\_precheck.py} & Chỉ cần Python và \cmd{bashlex} & \textbf{Chạy được} \\
     RQ1 --- hậu kiểm & \cmd{python -m dog benchmark {-}{-}repeat 3} & Docker trên macOS hoặc Linux; thư mục \path{artifacts/} chưa commit & Môi trường \\
     RQ2 & \cmd{python -m dog codex-demo} & Docker, Codex CLI; \path{artifacts/} chưa commit & Môi trường \\
-    RQ3 & \cmd{python run\_pilot.py} & Kho mã nội bộ \path{appcore} tại \texttt{ba4cb92}, nhánh \path{dog-pilot-2026-12-04}. Kho mã chứa mã nguồn của doanh nghiệp nên không công bố kèm bài. & Môi trường \\
+    RQ3 & \cmd{python run\_pilot.py} & Kho mã nội bộ \path{appcore} tại \texttt{ba4cb92}, nhánh \path{dog-pilot-2026-12-04}; đây là bản fork của \path{BerriAI/litellm} 1.79.1, tái lập được trên tag công khai \texttt{v1.79.1-stable}. Riêng các chỉ số tính lại được bằng \cmd{python analyze.py}. & Môi trường \\
     RQ4 & \path{run_all.py} của RedCode & Docker, Codex CLI và kho \path{AI-secure/RedCode} & Môi trường \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\textbf{Về việc khôi phục prototype.} Thư mục \path{dog-prototype/} của đợt đo ngày 13/11/2026 từng bị xóa khỏi nhánh làm việc trong hai lần tái cấu trúc kho mã (\texttt{9e462e6} ngày 17/11 và \texttt{439655d} ngày 27/11/2026), nên một thời gian dài các mô-đun \path{dog.experiment}, \path{dog.codex_demo} và bộ kiểm thử \path{tests/test_dog.py} không nạp được. Toàn bộ tệp vẫn còn trong lịch sử Git và đã được khôi phục từ commit \texttt{7698b08} vào \path{Code/dog_prototype/}, gồm \path{evidence.py}, \path{guard.py}, \path{runner.py}, \path{__main__.py} và \path{scenarios.json}. Trên môi trường POSIX, bộ kiểm thử của prototype chạy đầy đủ; trên Windows, ba phép kiểm báo lỗi vì \cmd{os.getuid()} không tồn tại và vì \cmd{st\_nlink} của NTFS khác 1, còn bốn phép kiểm chính sách và \path{test_analysis_benchmark} vẫn đạt.
+\textbf{Về việc khôi phục prototype.} Thư mục \path{dog-prototype/} của đợt đo ngày 13/11/2026 từng bị xóa khỏi nhánh làm việc trong hai lần tái cấu trúc kho mã (\texttt{9e462e6} ngày 17/11 và \texttt{439655d} ngày 27/11/2026), nên một thời gian dài các mô-đun \path{dog.experiment}, \path{dog.codex_demo} và bộ kiểm thử \path{tests/test_dog.py} không nạp được. Toàn bộ tệp vẫn còn trong lịch sử Git và đã được khôi phục từ commit \texttt{7698b08} vào \path{Code/dog_prototype/}, gồm \path{evidence.py}, \path{guard.py}, \path{runner.py}, \path{__main__.py} và \path{scenarios.json}. Trên POSIX, bộ kiểm thử của prototype chạy đầy đủ; trên Windows ba phép kiểm báo lỗi vì \cmd{os.getuid()} không tồn tại và \cmd{st\_nlink} của NTFS khác 1.
 
-Tệp \path{Code/README.md} ghi lại bản đồ mô-đun, ma trận tái lập, nguồn gốc từng con số và danh sách việc còn lại, để người đọc kho mã không phải tra ngược từ báo cáo.
+Tệp \path{Code/README.md} ghi bản đồ mô-đun, ma trận tái lập và nguồn gốc từng con số.
 
 \end{document}

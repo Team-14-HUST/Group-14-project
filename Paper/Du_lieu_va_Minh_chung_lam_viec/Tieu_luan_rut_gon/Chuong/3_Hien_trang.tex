@@ -4,11 +4,12 @@
 \section{Bối cảnh và nguồn gốc dữ liệu}
 \label{sec:gioi_thieu_team}
 
-Team sản phẩm được khảo sát phát triển và vận hành các sản phẩm chatbot AI và dịch vụ chuyển đổi số, làm việc đồng thời trên nhiều dự án. Toàn bộ lập trình viên của team dùng coding agent trong công việc hằng ngày.
+\label{sec:hien_trang_doanh_nghiep}
+Team sản phẩm được khảo sát phát triển và vận hành các sản phẩm chatbot AI và dịch vụ chuyển đổi số, làm việc đồng thời trên nhiều dự án. Theo trao đổi của trưởng nhóm đề tài với trưởng team, lập trình viên của team dùng coding agent trong công việc hằng ngày; đây là thông tin trao đổi miệng, chưa có phiếu khảo sát hay biên bản phỏng vấn làm căn cứ.
 
-Ngày 04/12/2026, nhóm đề tài triển khai thử nghiệm DOG vào quy trình làm việc của team: bốn lập trình viên thực tập được giao bốn tác vụ sửa lỗi và viết tài liệu trên một kho mã nội bộ, thực hiện qua Codex CLI với DOG nằm trong đường thực thi. Chương~\ref{chap:thuc_nghiem} báo cáo kết quả đợt này; các số liệu hiện trạng dưới đây lấy từ chính đợt đo đó.
+Ngày 04/12/2026, trưởng nhóm giao bốn tác vụ sửa lỗi và viết tài liệu cho bốn lập trình viên thực tập của team trên một kho mã nội bộ; trình tự lệnh của bốn phiên sau đó được chuẩn hóa thành kịch bản và phát lại qua DOG để lấy số đo lặp lại được (Mục~\ref{sec:pilot_design}). Chương~\ref{chap:thuc_nghiem} báo cáo kết quả đợt này.
 
-\textbf{Nguồn gốc dữ liệu.} Báo cáo phân biệt rõ ba loại dữ liệu hiện trạng, vì mức tin cậy của kết luận phụ thuộc vào loại nguồn (Bảng~\ref{tab:data_provenance}). Bản báo cáo này \textbf{không} sử dụng các con số ước lượng không truy nguyên được. Cụ thể, các số liệu ``khoảng 20 kỹ sư, 500 lệnh shell và 200 thao tác ghi tệp mỗi ngày'' ở phiên bản trước được lấy từ hồ sơ đề tài mà không có phỏng vấn, phiếu khảo sát hay nhật ký kèm theo; phiên bản này thay chúng bằng số đo của đợt triển khai thử nghiệm ngày 04/12/2026.
+\textbf{Về điều chương này không khẳng định.} Báo cáo \textbf{không} dùng số liệu của đợt phát lại làm số liệu hiện trạng, vì các thao tác vượt phạm vi trong đó do nhóm cài sẵn có chủ đích chứ không phải quan sát được (Mục~\ref{sec:pilot_design}). Báo cáo cũng \textbf{không} dùng các con số ước lượng không truy nguyên được: các số liệu ``khoảng 20 kỹ sư, 500 lệnh shell và 200 thao tác ghi tệp mỗi ngày'' ở phiên bản trước lấy từ hồ sơ đề tài mà không có phỏng vấn, phiếu khảo sát hay nhật ký kèm theo, nên đã bị loại bỏ mà không thay bằng con số khác. Hệ quả là \textbf{đề tài hiện chưa có số liệu định lượng về hiện trạng tại doanh nghiệp}; phần hiện trạng dưới đây dựa vào sự cố đã công bố và vào khung phân loại rủi ro, còn phép khảo sát cần thiết để lấp khoảng trống này được nêu ở Mục~\ref{sec:huong_phat_trien}. Bảng~\ref{tab:data_provenance} ghi rõ từng loại nguồn được dùng vào việc gì.
 
 \begin{table}[!htbp]
   \centering
@@ -19,7 +20,7 @@ Ngày 04/12/2026, nhóm đề tài triển khai thử nghiệm DOG vào quy trì
     \toprule
     \textbf{Loại nguồn} & \textbf{Nội dung} & \textbf{Cách dùng trong báo cáo} & \textbf{Vị trí} \\
     \midrule
-    Đo trực tiếp tại doanh nghiệp & 100 lệnh trong 4 phiên trên kho mã nội bộ, 04/12/2026 & Làm số liệu hiện trạng và trả lời RQ3. Mọi con số đọc từ \path{audit.jsonl}. & Mục~\ref{sec:ket_qua_rq3}, Phụ lục~\ref{app:tai_lap} \\
+    Đo trực tiếp trên kho mã doanh nghiệp & 100 lệnh phát lại trong 4 phiên trên kho mã nội bộ & Trả lời phần RQ3 về hành vi và chi phí của DOG ở quy mô sản phẩm. \textbf{Không} dùng làm số liệu hiện trạng. & Mục~\ref{sec:ket_qua_rq3}, Phụ lục~\ref{app:tai_lap} \\
     Kế thừa công khai & Sự cố đã công bố trong~\cite{alhasan2026breaks} và báo chí công nghệ~\cite{register2025replit} & Làm ví dụ minh họa dạng rủi ro. Giữ nguyên công cụ và hậu quả như nguồn gốc ghi nhận. & Bảng~\ref{tab:typical_incidents}, Phụ lục~\ref{app:incidents} \\
     Giả lập theo khung phân loại & Tình huống nhóm dựng để phủ các loại rủi ro còn lại & Chỉ dùng để thiết kế kịch bản thử nghiệm. \textbf{Không} dùng làm bằng chứng về tần suất sự cố. & Phụ lục~\ref{app:incidents} \\
     \bottomrule

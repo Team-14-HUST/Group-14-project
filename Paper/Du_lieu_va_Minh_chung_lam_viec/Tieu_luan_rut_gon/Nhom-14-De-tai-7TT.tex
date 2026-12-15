@@ -197,18 +197,18 @@
 \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
 {\let\oldnumberline\numberline\renewcommand{\numberline}{Hình~\oldnumberline}\listoffigures}
 \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
-{\let\oldnumberline\numberline\renewcommand{\numberline}{Bảng~\oldnumberline}\listoftables}
+{\let\oldnumberline\numberline\renewcommand{\numberline}{Bảng~\oldnumberline}\renewcommand*{\addvspace}[1]{}\listoftables}
+{\let\cleardoublepage\clearpage
 \glsaddall
 \renewcommand*{\acronymname}{DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT}
 \renewcommand*{\entryname}{Từ viết tắt}
 \renewcommand*{\descriptionname}{Nghĩa đầy đủ và giải thích}
-\printnoidxglossaries
+\printnoidxglossary[type=\acronymtype]}
 
 \renewcommand\appendixname{PHỤ LỤC}
 \renewcommand\appendixpagename{PHỤ LỤC}
 \renewcommand\appendixtocname{PHỤ LỤC}
 
-\newpage
 \pagenumbering{arabic}
 \pagestyle{fancy}
 \fancyhf{}
@@ -249,6 +249,8 @@
 \phantomsection\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
 {\emergencystretch=2em
 \setlength{\bibitemsep}{0pt}
+\setlength{\bibhang}{0pt}
+\renewcommand*{\bibfont}{\fontsize{12.5}{14.5}\selectfont}
 \printbibliography[title={TÀI LIỆU THAM KHẢO}]
 }
 

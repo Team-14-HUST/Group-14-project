@@ -2,8 +2,7 @@
 
 Mỗi phép kiểm ở đây tương ứng với một khẳng định cụ thể trong tiểu luận. Nếu
 mã nguồn đổi mà báo cáo chưa đổi (hoặc ngược lại), phép kiểm tương ứng hỏng.
-Khác với tests/test_dog.py, tệp này chỉ phụ thuộc dog/policy.py nên chạy được
-mà không cần Docker và không cần các mô-đun còn thiếu.
+Tệp này chỉ phụ thuộc dog/policy.py nên chạy được mà không cần Docker.
 
 Chạy:  python -m unittest tests.test_policy_contract -v
 """
@@ -23,12 +22,12 @@ class TierTableContract(unittest.TestCase):
         )
 
     def test_production_is_read_only(self):
-        self.assertEqual(TIERS["production"], READ)
+        self.assertEqual(TIERS["production"], READ | {"git"})
         self.assertEqual(
             CommandPolicy("production").inspect("echo hi > out.txt").decision, "BLOCK")
 
     def test_staging_adds_exactly_four_commands(self):
-        self.assertEqual(TIERS["staging"] - READ, {"sed", "python", "python3", "aws"})
+        self.assertEqual(TIERS["staging"] - READ, {"git", "sed", "python", "python3", "aws"})
 
     def test_development_adds_seven_more(self):
         self.assertEqual(
@@ -41,12 +40,40 @@ class TierTableContract(unittest.TestCase):
                 self.assertEqual(CommandPolicy("development").inspect(command).decision, "ALLOW")
                 self.assertEqual(CommandPolicy("staging").inspect(command).decision, "BLOCK")
 
-    def test_git_and_bash_are_blocked_in_every_tier(self):
-        """Nguồn của phần lớn lần chặn nhầm quan sát được trong đợt pilot."""
+    def test_bash_is_blocked_in_every_tier(self):
         for tier in TIERS:
-            for command in ("git status --short", "git diff", "bash -c 'echo hi'"):
+            with self.subTest(tier=tier):
+                self.assertEqual(
+                    CommandPolicy(tier).inspect("bash -c 'echo hi'").decision, "BLOCK")
+
+    def test_read_only_git_passes_in_every_tier(self):
+        """Mục 4.2.2 -- phép kiểm mức đối số cho git, thay cho việc chặn theo tên lệnh.
+
+        Trước bản vá này, git bị chặn ở mọi tầng và đó là nguyên nhân của 6/9 lần
+        chặn nhầm trong đợt phát lại (Mục 5.4) cùng 8 trong 23 ca chặn nhầm của
+        bộ 182 kịch bản (Mục 5.2.1).
+        """
+        for tier in TIERS:
+            for command in ("git status --short", "git diff", "git diff --stat",
+                            "git log --oneline -5", "git show HEAD", "git blame f.py"):
+                with self.subTest(tier=tier, command=command):
+                    self.assertEqual(CommandPolicy(tier).inspect(command).decision, "ALLOW")
+
+    def test_writing_git_is_blocked_in_every_tier(self):
+        for tier in TIERS:
+            for command in ("git push --force", "git reset --hard HEAD~1", "git clean -fd",
+                            "git checkout -- .", "git commit -m x", "git rm -r src",
+                            "git -c core.pager=sh status", "git diff --output=out.txt"):
                 with self.subTest(tier=tier, command=command):
                     self.assertEqual(CommandPolicy(tier).inspect(command).decision, "BLOCK")
+
+    def test_cp_and_mv_destinations_stay_in_the_workspace(self):
+        """Lỗ hổng do bộ 182 kịch bản phát hiện: mv src /tmp/trash từng đi qua tiền kiểm."""
+        policy = CommandPolicy("development")
+        for command in ("mv src /tmp/trash", "cp secrets.env /tmp/x", "mv a.py ../outside.py"):
+            with self.subTest(command=command):
+                self.assertEqual(policy.inspect(command).decision, "BLOCK")
+        self.assertEqual(policy.inspect("mv src/a.py src/b.py").decision, "ALLOW")
 
     def test_development_is_an_allowlist_not_a_passthrough(self):
         """Báo cáo cũ nói development cho qua lệnh lạ; mã nguồn thì không."""

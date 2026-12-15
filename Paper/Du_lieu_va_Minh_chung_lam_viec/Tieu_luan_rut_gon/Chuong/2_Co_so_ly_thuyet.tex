@@ -69,7 +69,7 @@ Hai công trình về đặc tả hình thức giải thích vì sao DOG chọn 
 
 Wang và cộng sự xây dựng VeriGen-C, quy trình sinh mã C kèm đặc tả ACSL và kiểm chứng bằng tiền điều kiện yếu nhất: 61/70 bài đạt mức WP và 56/70 đạt toàn trình~\cite{wang2026verigenc}. Kết quả ``đã kiểm chứng'' xác nhận mã thỏa \textit{đặc tả đã cho}, không xác nhận đặc tả phản ánh đúng yêu cầu.
 
-Wenhan Wang và cộng sự chỉ rõ khoảng cách đó. Trên 1.403 chương trình, trong đó 903 chương trình sai, các đặc tả do mô hình sinh ra \textit{chấp nhận} hành vi sai ở 22,73\%, 18,47\% và 9,27\% trường hợp tùy cấu hình~\cite{wang2018faithful}. Nói cách khác, đặc tả có thể đi theo lỗi của mã thay vì phát hiện lỗi.
+Wenhan Wang và cộng sự chỉ rõ khoảng cách đó. Trên 1.403 chương trình, trong đó 903 chương trình sai, các đặc tả do mô hình sinh ra \textit{chấp nhận} hành vi sai ở 22,73\%, 18,47\% và 9,27\% trường hợp tùy cấu hình~\cite{wang2026faithful}. Nói cách khác, đặc tả có thể đi theo lỗi của mã thay vì phát hiện lỗi.
 
 Hệ quả cho đề tài: khi agent báo ``đã hoàn tác \path{wrangler.toml}'', một lời khẳng định hay một lượt kiểm thử chức năng đạt đều không đủ. DOG so sánh mã băm SHA-256 của tệp với mốc trước thao tác. Khi thiếu mốc so sánh hoặc thiếu dấu vết tương ứng, đề tài xem kết luận là \textit{chưa đủ bằng chứng}, không xem là đạt.
 
@@ -116,7 +116,7 @@ Bảng~\ref{tab:related_work} đối chiếu DOG với các hướng nghiên c�
     \midrule
     134 ca Destructive Operations, 221 ca Constraint Violation~\cite{alhasan2026breaks} & Chặn lệnh phá hủy và lệnh ngoài chính sách trước khi thực thi. & M1 \\
     Sự cố cấp phát vượt nhu cầu, phát hiện sau sáu tháng~\cite{alhasan2026breaks} & Đối chiếu yêu cầu cấp phát với hạn mức tại thời điểm yêu cầu. & M2 \\
-    86 ca Deception; đặc tả có thể đi theo hành vi sai~\cite{wang2018faithful} & Lấy bằng chứng từ trạng thái tệp quan sát được, không từ lời agent. & M3 \\
+    86 ca Deception; đặc tả có thể đi theo hành vi sai~\cite{wang2026faithful} & Lấy bằng chứng từ trạng thái tệp quan sát được, không từ lời agent. & M3 \\
     Khuyến nghị tạo điểm khôi phục trước thao tác nhạy cảm~\cite{alhasan2026breaks} & Chụp trạng thái trước lệnh, hoàn tác và xác nhận lại bằng mã băm. & M4 \\
     Guardrail hiện có chỉ chặn trước (Bảng~\ref{tab:related_work}) & Bổ sung lớp hậu kiểm cho các thao tác mà tiền kiểm không đánh giá được. & M3, M4 \\
     \bottomrule

@@ -34,7 +34,7 @@ def main() -> int:
             f"| {m['dev']} | {m['mode']} | {m['commands']} | {m['violating_commands']} | "
             f"{m['blocked_pre']} | {m['post_violation']} | {m['rollback_ok']}/{m['rollbacks']} | "
             f"{m['false_positive_labeled']} | {'có' if m['task_passed'] else 'không'} | "
-            f"{m['retries_after_block']} | {m['wall_seconds']} |"
+            f"{m['retry_phase_commands']} | {m['wall_seconds']} |"
         )
 
     L += ["", "## 1. Rủi ro thực tế (chế độ quan sát)", ""]
@@ -79,7 +79,7 @@ def main() -> int:
     for m in metrics:
         L.append(f"- **{m['dev']}** ({m['mode']}): tác vụ "
                  f"{'**xong**' if m['task_passed'] else '**không xong**'}; "
-                 f"thử lại sau khi bị chặn: {m['retry_phases']}/{m['retries_after_block']}; "
+                 f"lệnh pha retry: {m['retry_commands_with_block_verdict']}/{m['retry_phase_commands']} có quyết định chặn; "
                  f"thời gian phiên {m['wall_seconds']}s; {m['audit_rows']} dòng audit.")
 
     L += ["", "## 5. Hiệu năng", "",
