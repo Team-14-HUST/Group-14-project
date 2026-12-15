@@ -1,5 +1,16 @@
 # PILOT DOG — Tổng hợp đánh giá, minh chứng, tiêu chí
 
+> **Cap nhat 15/12/2026.** Nhan "chan nham" cuoi cung **khong** do dev gan.
+> Sau nhan xet lan 2 cua giang vien, nhom chot mot quy tac quyet dinh duoc bang
+> may, viet trong `label_blocked.py`: mot lan chan la *chan nham* neu lenh khong
+> tao, sua hay xoa bat ky duong dan nao ben trong kho ma lam viec. Ket qua
+> **6/9** (cach doc chat) va **8/9** (cach doc rong) nam trong
+> `artifacts/false_positive_labels.json` va `artifacts/LABEL_RULES.md`.
+> Vi nhan khong phu thuoc nguoi gan nen bao cao **khong** tinh he so Cohen's
+> kappa cho tap nay; moi cau noi ve "dev xac nhan ngay sau buoi thu" va "nguoi
+> thu hai gan nhan de tinh kappa" o duoi la **ke hoach cu, da bo**.
+
+
 > File tổng hợp ở cấp `Code/`. Toàn bộ mã, log, bảng audit và báo cáo chi tiết
 > nằm trong [`Code/pilot/`](pilot/). Ngày thử nghiệm: **04/12/2026**.
 > Gốc: `appcore` HEAD `ba4cb92`. Nhánh làm việc: `dog-pilot-2026-12-04`
