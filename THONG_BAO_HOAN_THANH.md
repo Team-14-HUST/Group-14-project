@@ -1,11 +1,12 @@
 # Thông báo hoàn thành — Nhóm 14, Đề tài 7TT
 
 > **Dành cho nhóm trưởng.** Mẫu này theo đúng bảng ở trang 9–10 của thông báo học phần.
-> Các ô đánh dấu 🔲 cần điền hoặc xác nhận **trước khi gửi**. Gửi sau khi đã tạo Git tag
-> và cấp quyền truy cập repository cho giảng viên.
+> Các ô đánh dấu 🔲 cần điền hoặc xác nhận **trước khi gửi**. Gửi sau khi đã cấp quyền
+> truy cập repository cho giảng viên.
 
 **Gửi:** PGS. TS. Huỳnh Quyết Thắng
 **Người gửi:** Phạm Trung Hiếu — nhóm trưởng Nhóm 14, MSHV 20251065M
+**Liên hệ:** hieupham2k2uet@gmail.com · 0868 370 050
 
 ---
 
@@ -15,8 +16,8 @@
 | **Tên đề tài tiểu luận** | Xây dựng Destructive Operations Guardrail (DOG) cho Coding Agent |
 | **Tên bài báo tiếng Anh** | *Destructive Operations Guardrail: Two-Phase Runtime Enforcement with State-Based Evidence and Rollback for Coding Agents* |
 | **Tên công cụ và phiên bản** | DOG V1.0 |
-| **Nhóm trưởng** | Phạm Trung Hiếu — 20251065M — 🔲 *(email, số điện thoại)* |
-| **GitHub Repository** | 🔲 `https://github.com/<chủ-kho>/Group-14-project` *(điền đúng URL; kho đang ở chế độ riêng tư)* |
+| **Nhóm trưởng** | Phạm Trung Hiếu — MSHV 20251065M — hieupham2k2uet@gmail.com — 0868 370 050 |
+| **GitHub Repository** | `https://github.com/doanduccuong/Group-14-project` |
 | **Git tag và Commit SHA** | Lần 3: `IT5440-R3-20261220`<br>Bản cuối: 🔲 `IT5440-FINAL-20261223`<br>*Lấy SHA bằng:* `git rev-list -n 1 IT5440-R3-20261220` |
 | **Đường dẫn bài báo PDF** | `Paper/Manuscript.pdf` (12 trang) |
 | **Đường dẫn mã nguồn LaTeX** | `Paper/LaTeX/` (`main.tex`, `references.bib`) |
