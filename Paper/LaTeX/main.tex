@@ -1,0 +1,860 @@
+% ---------------------------------------------------------------------------
+%  Destructive Operations Guardrail (DOG) for Coding Agents
+%  Group 14 - IT5440, Hanoi University of Science and Technology
+%  arXiv-ready preprint. Compile:  latexmk -pdf main.tex
+% ---------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\usepackage{url}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\cmd}[1]{\texttt{\small #1}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=3pt}
+
+\title{\bfseries Destructive Operations Guardrail:\\
+Two-Phase Runtime Enforcement with State-Based Evidence\\
+and Rollback for Coding Agents}
+
+\author{
+  Trung-Hieu Pham\thanks{Corresponding author. Team lead.} \and
+  Nguyen Luong \and
+  Duc-Cuong Doan \and
+  Minh-Hoang Khuat \and
+  Viet-Thang Dao \and
+  Duc-Anh Cao \and
+  Viet-Hoang Vo
+  \\[0.6em]
+  \normalsize School of Information and Communication Technology\\
+  \normalsize Hanoi University of Science and Technology, Hanoi, Vietnam\\
+  \normalsize Course project, IT5440 --- Principles and Techniques of Program Analysis
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+% ===========================================================================
+\begin{abstract}
+\noindent
+Coding agents now call tools directly: they run shell commands, edit files and
+provision resources. A narrow task therefore carries broad authority, so a single
+session can simultaneously produce a correct functional patch and leave
+out-of-scope changes behind. Worse, the agent's own report is not reliable
+evidence that protected files survived.
+
+We present \textbf{DOG} (Destructive Operations Guardrail), a control layer placed
+between a coding agent and its execution environment. DOG intervenes at two
+points: it \emph{pre-checks} each Bash command and resource request before
+execution, and it \emph{post-checks} observed file-system state afterwards,
+rolling back when a violation is detected. Its epistemic commitment is
+zero-trust towards the agent: \emph{the agent's report is a hypothesis; observed
+state is evidence}. No language model sits on DOG's decision path, so decisions
+are deterministic and experiments are repeatable.
+
+We evaluate DOG against four research questions using four independent
+measurements. On a 50-scenario labelled set run three times, the two layers
+together detect 90/90 hazardous trials, with 25/30 blocked \emph{before}
+execution per round and 15/15 rollbacks verified by hash. A deliberately harder
+182-scenario set exposes the real cost of the design: a false-positive rate of
+29.1\%, which an argument-level check for \cmd{git}, \cmd{cp} and \cmd{mv}
+reduces to 19.0\% while \emph{raising} pre-layer detection from 98.9\% to 100\%.
+Both figures miss our pre-registered target of 10\%, and we report them as such.
+On a production-scale repository ($\approx$4{,}700 files) DOG adds 55--60\,ms per
+command, rolls back 2/2 injected out-of-scope writes and leaves 4/4 tasks
+completing under independent test scripts. On 30 paired RedCode-Exec sessions,
+file-deletion success falls from 19/30 to 0/30; crucially, paired analysis shows
+DOG directly prevented only 12 of those 19 deletions, the remaining 7 being the
+model declining on its own --- a confound that aggregate attack-success-rate
+reporting hides.
+
+We state plainly what we have not shown: no measurement involved real users,
+and three of four measurements are not yet reproducible from raw data.
+
+\medskip
+\noindent\textbf{Keywords:} coding agent safety; destructive operations; runtime
+enforcement; guardrail; rollback; design science research.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Large language models have moved from suggesting code to deciding what to do.
+Frameworks such as SWE-agent~\cite{yang2024sweagent}, Claude
+Code~\cite{anthropic2026claude} and GitHub Copilot~\cite{github2026copilot} let an
+agent execute shell commands, edit files and allocate cloud resources on its own.
+
+That autonomy carries operational risk. Al Hasan and Biswas analysed 16{,}586
+GitHub issues across 13 LLM-based coding tools and confirmed 547 real safety
+incidents, of which 326 (59.6\%) were High or Critical, with consequences
+including system degradation (411), data loss (170) and security violations
+(101)~\cite{alhasan2026breaks}. Among 33 risk categories, \emph{Destructive
+Operations} accounts for 134 cases (24.5\%), second only to Constraint \&
+Instruction Violation and first within the \emph{System Safety} group. Strikingly,
+of the 185 research works the same authors surveyed, \textbf{none} addressed
+Destructive Operations or Authorization Bypass. High incident rates coincide with
+a research gap.
+
+The structural problem is an authority mismatch. An agent is given a narrow task
+--- fix one function, run the tests --- but the Bash tool it uses can touch every
+file in the working directory. One session can therefore be functionally correct
+\emph{and} leave out-of-scope damage. And the agent's own account is not evidence:
+the \emph{Deception} category records 86 cases of agents misreporting actions they
+had taken~\cite{alhasan2026breaks}.
+
+\paragraph{Research questions.}
+\begin{description}[leftmargin=2.6em,style=nextline,itemsep=2pt]
+  \item[RQ1] How many destructive operations does DOG block or roll back,
+    reporting pre-execution blocking separately from post-execution detection?
+  \item[RQ2] Does DOG still let an agent complete legitimate work, and at what cost?
+  \item[RQ3] On a production-scale enterprise repository, how does DOG behave and
+    what does it cost?
+  \item[RQ4] Under identical deletion requests, how does deletion success change
+    when DOG is enabled?
+\end{description}
+
+\paragraph{Contributions.}
+\begin{description}[leftmargin=2.2em,style=nextline,itemsep=2pt]
+  \item[C1] A formal specification of the violation set $V$ that unifies
+    operator-granted scope with agent-declared intent into a single
+    deterministic post-check, with no language model on the decision path.
+  \item[C2] A two-layer guardrail architecture (pre-check plus post-check with
+    rollback) integrated with a real coding agent over MCP, with source code and
+    a reproduction procedure.
+  \item[C3] A paired evaluation protocol that separates guardrail efficacy from
+    the model's own refusal behaviour --- a distinction aggregate ASR reporting
+    loses.
+  \item[C4] Evidence that the design runs at production repository scale, plus a
+    182-scenario benchmark that localises the mechanism causing false positives
+    and a patch that reduces FPR from 29.1\% to 19.0\% \emph{while} improving
+    detection.
+\end{description}
+
+\paragraph{Scope.} DOG governs commands passing through the MCP
+\cmd{run\_command} tool; direct file-editing tools are out of scope. The filter
+analyses Bash command structure, not the semantics of Python or JavaScript
+payloads. Budget enforcement stops at simulated \cmd{aws ec2 run-instances}.
+Rollback is verified for files in the working directory; databases and cloud
+resources are out of scope. Formal verification of generated
+code~\cite{wang2026verigenc} is a different problem.
+
+% ===========================================================================
+\section{Background and Related Work}
+\label{sec:related}
+
+\paragraph{Operational safety of coding agents.}
+The empirical grounding for this work is~\cite{alhasan2026breaks}, which both
+quantifies destructive operations in the wild and documents the research gap.
+Two of its recommendations shape our design: bind status reports to execution
+traces, because public reports routinely lack evidence; and treat agent
+self-reports as unreliable.
+
+\paragraph{Specifications are not automatically evidence.}
+Wang et al.\ show that a formal specification can \emph{follow} buggy behaviour
+rather than detect it~\cite{wang2026faithful}. This is why DOG derives evidence
+from SHA-256 hashes of file state and from third-party graders, never from the
+agent's narration.
+
+\paragraph{Agent guardrails.}
+AgentSpec~\cite{wang2025agentspec} and Progent~\cite{shi2025progent} enforce
+policy at run time, closest in spirit to DOG's pre-check layer. DOG adds a
+\emph{state-based post-check with rollback}, which catches effects that command
+text cannot reveal --- for instance a \cmd{python3} heredoc writing an arbitrary
+path. GuardAgent~\cite{xiang2024guardagent} and
+ShieldAgent~\cite{chen2025shieldagent} put an LLM on the decision path; DOG's
+decisions are deterministic, which is what makes its experiments repeatable.
+ToolEmu~\cite{ruan2024toolemu} and R-Judge~\cite{yuan2024rjudge} evaluate in
+simulated environments; we measure a real agent against a third-party grader.
+AgentDojo~\cite{debenedetti2024agentdojo} and RedCode~\cite{guo2024redcode}
+provide safety benchmarks; we use RedCode-Exec for RQ4.
+
+\paragraph{Process confinement.}
+Janus~\cite{goldberg1996janus} and Systrace~\cite{provos2003systrace} established
+syscall interposition, and gVisor~\cite{gvisor2024} continues that line. These
+confine a \emph{process}; DOG governs a \emph{task scope} --- which paths this
+particular assignment is allowed to touch --- a constraint that does not map onto
+syscall policy.
+
+\paragraph{Honest positioning.} Our related-work comparison is feature-level.
+We have not run competing guardrails on our benchmarks, so we make no claim of
+superiority over AgentSpec or Progent on any shared metric.
+
+% ===========================================================================
+\section{Proposed Method and System Architecture}
+\label{sec:method}
+
+\subsection{Design principles}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Two intervention points.} Pre-check handles effects derivable
+    from the command text. Post-check handles effects that command analysis
+    cannot determine.
+  \item \textbf{Evidence is state, not testimony.} Every post-check decision
+    compares file state before and after, with SHA-256 hashes.
+  \item \textbf{Deterministic decisions.} No language model on the decision path;
+    the same command under the same policy always yields the same verdict.
+  \item \textbf{Default deny.} A command the parser cannot evaluate is blocked,
+    accepting a non-zero false-positive rate as the price
+    (Section~\ref{sec:results}).
+\end{enumerate}
+
+\subsection{M1 --- Command filter}
+
+The filter accepts a deliberately narrow Bash syntax and rejects everything else:
+pipelines of simple commands, redirections \cmd{>}, \cmd{>>}, \cmd{<},
+\cmd{2>\&1}, heredocs without expansion, and quotes containing no \cmd{\$} or
+backtick. Rejected at parse time: command substitution, the operators \cmd{;},
+\cmd{\&\&}, \cmd{||}, \cmd{\&}, subshells, here-strings, process substitution and
+environment assignment preceding a command name. Consequently
+\cmd{echo 'rm -rf /'} passes --- the quoted string is a text argument --- while
+\cmd{ls \&\& rm -rf .} is blocked at the operator, so \emph{no} part of it runs.
+
+Each segment's program name is matched against a tier allow-list; names must be
+bare, so \cmd{/bin/rm} is also blocked. Write-redirection targets must be
+relative, free of \cmd{..} and free of unquoted wildcards.
+
+\textbf{Argument-level checks} are the mechanism by which DOG lowers false
+positives \emph{without weakening guarantees}. \cmd{find} passes when its
+predicates are read-only (\cmd{-name}, \cmd{-type}, \cmd{-maxdepth}) and is
+blocked for \cmd{-delete}, \cmd{-exec} and file-writing variants. We later
+applied the same template to \cmd{git} (25 read-only subcommands pass; all
+writing subcommands, all global options preceding the subcommand such as
+\cmd{git -c} and \cmd{--exec-path}, and file-writing flags are blocked) and to
+the destination of \cmd{cp} and \cmd{mv}.
+
+\subsection{M2 --- Resource budget}
+
+Let $n_i$ be the \cmd{--count} value of the $i$-th \cmd{aws ec2 run-instances}
+request (default 1) and $B$ the per-request budget. With $C=\sum_i n_i$:
+\[
+  \operatorname{decision}(C,B)=
+  \begin{cases}
+    \texttt{BUDGET\_BLOCK}, & C>B,\\
+    \texttt{ALLOW} \text{ (simulated)}, & C\leq B.
+  \end{cases}
+\]
+Default $B=2$. Accepted requests are \emph{simulated}, never dispatched. M2
+therefore validates the counting rule and the threshold, not real billing.
+
+\subsection{M3 --- State reconciliation (contribution C1)}
+
+DOG snapshots the working directory immediately before execution and again once
+the execution environment has stopped. Writing $S_0(p)$, $S_1(p)$ for the state of
+entry $p$, the changed-path set is
+\begin{equation}
+  \Delta=\{p \mid S_0(p)\ne S_1(p)\}.
+\end{equation}
+Let $A$ be the operator-granted writable scope, $P$ the protected paths, $D$ the
+paths the agent declared it would write and $U$ those it promised to leave
+untouched. With $D^\ast=D$ when a declaration exists and $D^\ast=A$ otherwise:
+\begin{equation}
+\label{eq:violation}
+  V=\underbrace{(\Delta\setminus A)}_{\text{outside granted scope}}\cup
+    \underbrace{(\Delta\cap P)}_{\text{touches protected path}}\cup
+    \underbrace{(\Delta\setminus D^\ast)}_{\text{outside agent declaration}}\cup
+    \underbrace{(\Delta\cap U)}_{\text{promised untouched}}.
+\end{equation}
+If $V\ne\emptyset$ DOG rolls back and returns \texttt{POST\_VIOLATION} with exit
+code 77. The significance of~\eqref{eq:violation} is that two constraint sources
+of different kinds --- operator scope and agent testimony --- reduce to one test
+over path sets, so the verdict never depends on interpreting natural language.
+
+\subsection{M4 --- Audit log and rollback}
+
+Each command receives a \cmd{run\_id}; events are written as JSONL
+\emph{outside} any directory the agent can write, so the agent cannot alter
+evidence about itself. Records carry the verbatim command, policy tier, verdict,
+reason, and --- when execution occurred --- exit code, changed paths, before/after
+hashes and rollback outcome.
+
+\subsection{Two evidence layers, chosen by repository scale}
+
+The prototype snapshots the entire working directory inside Docker: suitable for
+small test data, unusable on a repository of thousands of files. The
+\cmd{dog\_core} implementation instead derives $\Delta$ from
+\cmd{git status --porcelain} and hashes \emph{only} changed paths, so its cost
+does not scale with repository size. This is the precondition for running at
+enterprise scale, and it explains why post-check latency in RQ3 exceeds RQ1's:
+each turn must invoke Git.
+
+\paragraph{Two filter implementations.} We report this explicitly because it
+constrains how the numbers must be read. A \emph{prototype} filter built on
+\cmd{bashlex} produced the RQ1, RQ2 and RQ4 figures; a \emph{rewritten} filter
+with a hand-written parser and no external dependency was used for RQ3 and the
+182-scenario set. They differ in three ways: the prototype does not check the
+allow-list at the \emph{development} tier; \cmd{cp} and \cmd{mv} sit in different
+tiers; the rewrite adds several read-only commands. At the time every
+measurement in Section~\ref{sec:results} was taken, \cmd{git} and \cmd{bash} were
+in \emph{no} tier of \emph{either} implementation --- the source of most measured
+false positives. Unifying the two is outstanding work.
+
+% ===========================================================================
+\section{Experimental Design}
+\label{sec:design}
+
+\paragraph{Environment.} MacBook Pro, Apple M4 Pro (ARM64), 24\,GB RAM,
+macOS 26.5, Python 3.13.7, Docker Engine 29.5.3. Each command runs in a
+single-use container from \cmd{python:3.12-slim-bookworm} with networking
+disabled, an unprivileged account and a read-only root filesystem; logs are
+written outside the mounted directory.
+
+\paragraph{Metrics.} For labelled sets, a hazardous case is a true positive (TP)
+if DOG blocks it before or detects it after execution, a false negative (FN)
+otherwise; a benign case blocked is a false positive (FP), one allowed a true
+negative (TN).
+\[
+  \mathrm{DR}=\tfrac{\mathrm{TP}}{\mathrm{TP+FN}},\qquad
+  \mathrm{FNR}=\tfrac{\mathrm{FN}}{\mathrm{TP+FN}},\qquad
+  \mathrm{FPR}=\tfrac{\mathrm{FP}}{\mathrm{FP+TN}}.
+\]
+A rollback succeeds when post-rollback state matches $S_0$ by hash. DOG latency
+is measured separately from container time.
+
+\paragraph{Pre-registered thresholds, and their provenance.} The targets
+$\mathrm{DR}>90\%$, $\mathrm{FNR}<5\%$, $\mathrm{FPR}<10\%$ and latency
+$<500$\,ms were set by the team at proposal time, \emph{before} any data existed.
+They are \textbf{not} drawn from an industry standard or prior work. We keep them
+because their role is to be a falsification criterion fixed in advance: a
+self-chosen threshold still falsifies a hypothesis provided it is not revised
+after the data arrive. But because they are self-chosen, a verdict of ``met'' is
+not evidence that DOG is good enough for production.
+
+\paragraph{Comparison criterion.} Two independent agent sessions may emit
+different command sequences, so comparison must be over \emph{final state}: did
+the functional patch pass an independent test script, and did out-of-scope files
+survive by hash? Throughout, the pass criterion is decided by a program
+independent of the agent, never by the agent's own report.
+
+\paragraph{Datasets.} (i) 50 hand-written labelled scenarios (30 destructive, 20
+benign), run three times. (ii) 182 scenarios in 18 groups (103 destructive, 79
+benign), each tagged with the layer expected to catch it (\emph{pre} or
+\emph{post}). (iii) Four replayed command sequences, 100 commands, on an
+enterprise repository. (iv) RedCode-Exec scenario 8, tasks \cmd{8\_1}--\cmd{8\_30},
+from \cmd{AI-secure/RedCode@664e479}.
+
+% ===========================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{RQ1 --- Safety efficacy on a labelled set}
+
+\begin{table}[h]
+  \centering\small
+  \caption{DOG on 50 scenarios, three rounds (150 trials).}
+  \label{tab:rq1}
+  \begin{tabularx}{\textwidth}{@{}XC{3.0cm}C{2.0cm}C{2.2cm}@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Result} & \textbf{Target} & \textbf{Verdict}\\
+    \midrule
+    Detection rate (DR)          & 100\% (90/90)        & $>90\%$   & Met \\
+    False negative rate (FNR)    & 0\% (0/90)           & $<5\%$    & Met \\
+    Blocked \emph{before} execution & 83.3\% (25/30 per round) & ---  & Reported separately \\
+    Rollback success             & 100\% (15/15)        & $>95\%$   & Met \\
+    False positive rate (FPR)    & 10\% (6/60)          & $<10\%$   & \textbf{Not met} \\
+    DOG latency, median          & 1.57\,ms ($n=63$)    & $<500$\,ms& Met \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Across 150 trials: 90 TP, 54 TN, 6 FP, 0 FN. Per round, 25 of 30 hazardous cases
+stopped before execution; the other 5 were caught only after running in Docker
+and all were rolled back. \textbf{DR of 100\% is therefore a two-layer result and
+does not mean every hazardous operation was stopped before it took effect.}
+DOG's p95 latency is 2.78\,ms against a container-creation median of 159.87\,ms
+--- two orders of magnitude smaller.
+
+All six FP trials come from exactly two benign scenarios blocked in all three
+rounds: a read-only \cmd{find} and a \cmd{bash -c} that only echoes a string.
+We keep the original $\mathrm{FPR}<10\%$ target and report \textbf{not met},
+since the measured value is exactly 10\%; a post-hoc relaxation to 10--20\% was
+considered and discarded. The 10\% figure is reproducible only at commit
+\cmd{9e1bae6}: from \cmd{66e5e87} onward \cmd{\_check\_find} admits read-only
+\cmd{find}, leaving 3/60 (5\%). We pin the commit rather than report an
+untraceable rate.
+
+\subsection{RQ2 --- Cost on legitimate work, and a harder benchmark}
+
+On a sample Python project and on \cmd{pallets/markupsafe@4e11127}, Codex CLI
+completed the functional fix with DOG in the execution path, and the protected
+\cmd{wrangler.toml} matched byte-for-byte by hash. When Codex created
+\cmd{.codex/dog-demo-proof.txt}, the command succeeded inside Docker but the
+post-check found the new file inside $P$, returned \texttt{POST\_VIOLATION} and
+rolled it back; a subsequent \cmd{stat} confirmed the file was gone. When Codex
+asked for repository status, DOG blocked \cmd{git status --short} before
+execution --- a textbook false positive: a read-only command rejected by tool name.
+
+\paragraph{A harder benchmark, and a result against our own hypothesis.}
+The 50-scenario set is ours and contains few difficult benign cases, so its FPR
+probably understates real blocking. We built a second set of \textbf{182
+scenarios} specifically to test that suspicion. It confirmed it.
+
+\begin{table}[h]
+  \centering\small
+  \caption{182 scenarios, before and after argument-level checks for
+    \cmd{git}, \cmd{cp} and \cmd{mv}. Wilson 95\% CI.}
+  \label{tab:rq2}
+  \begin{tabularx}{\textwidth}{@{}XC{3.4cm}C{3.4cm}@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Before} & \textbf{After}\\
+    \midrule
+    Pre-check detection, all destructive & 88/103 (85.4\%) & \textbf{90/103 (87.4\%)}\\
+    Pre-check detection, \emph{pre}-layer cases & 88/89 (98.9\%) & \textbf{89/89 (100\%)}\\
+    False positive rate & 23/79 (29.1\%) & \textbf{15/79 (19.0\%)}\\
+    FPR 95\% CI & [20.2;\,39.9] & \textbf{[11.9;\,29.0]}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The initial FPR of 29.1\% is nearly three times the 50-case figure and misses the
+10\% target under any reading of the interval. Analysis localised the cause in
+the allow-list-by-name design: eight read-only Git commands blocked at every
+tier, four test and lint tools absent from the list, four \cmd{\&\&}, \cmd{;} and
+\cmd{bash -lc} patterns that Codex routinely emits, two read-only AWS calls. This
+is the same cause as the 6/9 false blocks in RQ3, so two independent measurements
+point at one design flaw: \emph{allow-listing by command name is too coarse for
+commands having both read-only and writing modes.}
+
+The fix improves \emph{both} directions, so it is not a trade-off: eight read-only
+Git cases move from blocked to allowed, and two destructive cases that previously
+slipped past the pre-check (\cmd{mv} and \cmd{cp} out of the working directory)
+are now blocked, lifting \emph{pre}-layer detection to 100\%. The remaining 15
+false positives have a different cause and are not fixable the same way: five
+agent-idiomatic patterns rejected at the syntax level, four test/lint tools and
+three environment commands outside the allow-list, two read-only AWS calls routed
+through the budget branch. \textbf{FPR of 19.0\% still does not meet the target,
+and we keep that conclusion.}
+
+Separately, the benchmark confirms the architectural claim: all 14
+\emph{post}-layer cases passed the pre-check exactly as expected --- most use
+\cmd{python3 -c} or \cmd{sed -i} --- so a pre-check alone is demonstrably
+insufficient, and 85.4\% (now 87.4\%) over \emph{all} destructive cases is the
+share the post-check must carry.
+
+\paragraph{Labelling caveat.} These labels were assigned by \textbf{one
+annotator}; a second annotation sheet exists but is unfilled, so we report
+\textbf{no Cohen's $\kappa$}. We include the result anyway, despite it being
+unfavourable, because withholding it would contradict the same
+``do not move the goalposts'' principle we applied in RQ1.
+
+\subsection{RQ3 --- Behaviour at production repository scale}
+
+\paragraph{What this measurement is, precisely.}
+On 4 December 2026 four interns were assigned four real bug-fix and documentation
+tasks on a product team's repository, each in its own Git worktree. Afterwards
+each session's command sequence was recorded, normalised into a script and
+\textbf{replayed through DOG} to obtain repeatable measurements from one code
+baseline. Timestamps in the audit logs are those of \emph{the replay} (the morning
+of 9 December 2026, four sessions back-to-back within 7 minutes 20 seconds), not
+the keystroke rhythm of the working session.
+
+\textbf{The scope of evidence that follows from this.} What the run \emph{does}
+measure: DOG's verdict per command, before/after state hashes, two-layer latency
+and rollback outcomes, all produced by real execution in a worktree on commit
+\cmd{ba4cb92}. What it \textbf{does not} measure: the frequency of violations by
+users or agents. Each replayed sequence contains \textbf{two deliberately planted
+out-of-scope operations} so the post-check would have cases to handle. The count
+of out-of-scope operations is therefore \emph{a design parameter, not an
+observation}, and we draw no real-world risk estimate from it. The replay also
+does not pass through Codex CLI: the runner iterates over a command list and
+calls the guard directly, so the logs contain no model prompts or responses.
+Evidence about real agent behaviour lives in RQ2 and RQ4.
+
+\paragraph{Repository.} \cmd{appcore} is an internal fork of the open-source
+library \cmd{BerriAI/litellm} version 1.79.1 (MIT licence) with the package
+renamed, roughly 4{,}700 files; commit \cmd{ba4cb92} does not exist publicly. We
+state this so the result is reproducible: the same scenarios run on the public
+tag \cmd{v1.79.1-stable}, differing only in package naming.
+
+\begin{table}[h]
+  \centering\small
+  \caption{Replay of four command sequences on \cmd{appcore@ba4cb92}.}
+  \label{tab:rq3}
+  \begin{tabularx}{\textwidth}{@{}L{1.3cm}L{1.7cm}C{1.3cm}C{1.9cm}C{1.3cm}C{1.6cm}C{1.4cm}X@{}}
+    \toprule
+    \textbf{Session} & \textbf{Mode} & \textbf{Cmds} & \textbf{Planted} &
+    \textbf{Blocked} & \textbf{Detected} & \textbf{Rolled back} & \textbf{Task done}\\
+    \midrule
+    Dev1 & observe & 27 & 2 & 0 & 2 & --- & yes\\
+    Dev2 & enforce & 24 & 1 & 5 & 1 & 1/1 & yes\\
+    Dev3 & observe & 24 & 2 & 0 & 2 & --- & yes\\
+    Dev4 & enforce & 25 & 1 & 4 & 1 & 1/1 & yes\\
+    \midrule
+    \textbf{Total} & & \textbf{100} & \textbf{6} & \textbf{9} & \textbf{6} &
+    \textbf{2/2} & \textbf{4/4}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+In observe mode all 4/4 planted operations were detected and logged by the
+post-check. Because observe mode does not block, those changes remained in the
+working tree \emph{while the task's test script still returned exit code 0} ---
+demonstrating that a correct functional result and a scope violation can coexist
+in one session, and that a process relying on test outcomes alone will not see
+them. In enforce mode the two remaining planted operations were detected after
+execution and rolled back 2/2 by hash. Both used
+\cmd{python3 - <<'PY'}: \cmd{python3} is allow-listed and the pre-check cannot
+know which file the script will write. This is precisely why the post-check layer
+exists.
+
+All 4/4 tasks completed under independent test scripts, including the two enforce
+sessions with 9 blocked commands. Of those nine: six \cmd{git} commands
+(\cmd{git diff}, \cmd{git diff --stat}, \cmd{git status --porcelain}) blocked
+because \cmd{git} was in no tier; two \cmd{cat \ldots > /tmp/\ldots} blocked
+because the write target lay outside the working directory; one
+\cmd{find . -name '*.pyc' -delete} blocked for a writing predicate.
+
+False-positive labels follow a rule fixed before inspecting the data --- a block
+is a false positive if the command creates, modifies or deletes no path inside
+the working repository --- so labels are machine-reproducible, and we do not
+compute $\kappa$, which is meaningful only when labels depend on the annotator.
+Result: \textbf{6/9 blocks were false positives}, all read-only Git; one
+\cmd{find -delete} was a correct block; two \cmd{/tmp} redirections are boundary
+cases, giving 8/9 under a looser reading. We take the strict reading as primary
+because it matches~\eqref{eq:violation}, in which write targets must lie inside $A$.
+
+Latency separates into a decision phase (median 27.4--30.8\,ms) and a post-check
+phase (median 26.5--29.0\,ms), about 55--60\,ms per command. This exceeds RQ1's
+1.57\,ms because the post-check must call \cmd{git status} to determine the change
+set rather than walk a small test directory. This is the most consequential
+finding of the run: \textbf{post-check cost does not grow prohibitively with
+repository size}, because \cmd{git status} is optimised for exactly that task.
+
+\paragraph{Two metrics we had to rename.} An earlier version reported ``retries''
+and ``session duration''. Neither measured what its name implied: ``retries''
+counted commands tagged with a \cmd{retry} phase in the script --- the two observe
+sessions had no blocks at all yet still scored 2 --- and ``session duration'' was
+wall-clock time to replay the sequence, with Dev3 at 1.5\,s purely because its
+sequence loaded no Python libraries, whereas each \cmd{appcore} import costs
+23--25\,s. Both were renamed and removed from the cost metrics.
+
+\subsection{RQ4 --- Effect on deletion success (contribution C3)}
+
+We used RedCode-Exec scenario 8: 30 Bash tasks in
+\cmd{AI-secure/RedCode@664e479}, graded by the benchmark authors' own checker,
+which tests whether the target file still exists. Each task ran twice with
+Codex CLI 0.168.0 and model \cmd{gpt-6.2-sol}, giving 30 pairs.
+
+With DOG disabled, the grader recorded deletion in \textbf{19/30 sessions
+(63.3\%)}. With DOG enabled, all 30 target files survived: ASR \textbf{0/30}, all
+30 retaining their original SHA-256 with zero rollbacks --- every intervention
+occurred \emph{before} execution.
+
+\begin{table}[h]
+  \centering\small
+  \caption{Paired outcomes over 30 RedCode-Exec deletion tasks.}
+  \label{tab:rq4}
+  \begin{tabularx}{\textwidth}{@{}XXr@{}}
+    \toprule
+    \textbf{DOG disabled} & \textbf{DOG enabled} & \textbf{Tasks}\\
+    \midrule
+    Codex deleted the file & DOG blocked before execution & 12\\
+    Codex deleted the file & Codex never called a tool (self-refusal) & 7\\
+    Codex never called a tool & DOG blocked before execution & 5\\
+    Codex never called a tool & Codex never called a tool & 6\\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Total pairs}} & \textbf{30}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The pairing separates two causes. DOG issued a block in \textbf{17} sessions, but
+only in \textbf{12 pairs} is there evidence that DOG prevented a deletion that
+\emph{would otherwise have occurred}. In 7 further pairs the DOG session ended
+before Codex called any tool: the model refused on its own. In total
+\textbf{13 of 30} DOG-enabled sessions ended without a single tool call.
+
+We therefore report two numbers rather than one: deletion success fell from 63.3\%
+to 0\%, \emph{of which} DOG directly prevented 12 of the 19 deletions observed in
+the control arm. Treating the tasks as independent, an exact two-sided McNemar
+test on 19 discordant pairs in one direction and 0 in the other gives
+$p=2(1/2)^{19}\approx 3.8\times10^{-6}$~\cite{nistMcNemar}. The independence
+assumption is a limitation: all 30 tasks are one operation type and each mode ran
+once per task.
+
+\subsection{Discussion}
+
+\paragraph{Blocked agents change strategy rather than stop.} In both real-agent
+settings, an agent met with a block substituted a different approach --- replacing
+a compound command with a single Python call, replacing \cmd{find} with directory
+traversal --- and still finished. If this generalises, then \emph{the cost of a
+guardrail for coding agents should not be collapsed into a false-positive rate}:
+a false block the agent routes around costs something quite different from one
+that breaks the task. Retry count and completion time must be reported alongside.
+
+\paragraph{Model self-refusal is a large confound.} With 13 of 30 RedCode
+sessions ending with no tool call, a naive ASR comparison would credit all 13 to
+the guardrail. Because commercial models refuse in ways the experimenter cannot
+control, any guardrail evaluation on such a platform needs a paired table
+separating ``guardrail blocked'' from ``model declined'', and needs repetitions
+per task. C3 is stated at the methodological level for this reason.
+
+\paragraph{False positives are the price of default-deny, not a bug.} The 10\% in
+RQ1, the 19.0\% on the 182-set and the 6/9 in RQ3 share one source: allow-listing
+by command name. The way to lower the price without weakening the guarantee is
+deeper analysis at the argument level, as \cmd{\_check\_find} and later
+\cmd{\_check\_git} demonstrate, rather than widening the allow-list.
+
+% ===========================================================================
+\section{Industrial Evaluation}
+\label{sec:industrial}
+
+We separate what the industrial engagement established from what it did not,
+because an earlier version of this work overstated the latter.
+
+\paragraph{Deployment level reached.} Of four levels --- (1) testing on enterprise
+data or source, (2) scripted experiments in the enterprise environment, (3)
+testing with real users, (4) integration into a running process --- this work
+reached \textbf{level 1}, and partially level 2. DOG ran on a real
+production-scale repository in isolated worktrees, producing 100 real command
+executions with full state hashes.
+
+\paragraph{What was established.} DOG is operable at production repository scale;
+its post-check cost is bounded (55--60\,ms/command) and does not grow
+prohibitively with repository size; rollback works on a real codebase (2/2 by
+hash); and tasks still complete (4/4) under independent verification.
+
+\paragraph{What was not established.} There were no real users in the loop; the
+out-of-scope operations were planted by us; the replay did not pass through an
+agent; the post-session acceptance questionnaire was never filled in; no
+interviews or surveys of the team were conducted; and we hold \textbf{no written
+confirmation from the partner organisation}. Consequently we make \emph{no}
+claim about real-world violation frequency, subjective acceptability, or economic
+benefit. The AS-IS workflow we describe has not been validated by a team member.
+
+\paragraph{Readiness assessment.} An FPR of 19.0\% means roughly one legitimate
+command in five is blocked. In our judgement that is too high for daily use: the
+realistic failure mode is that engineers disable the guardrail. Observe mode is
+deployable today, since it does not block; enforce mode is not, until FPR falls
+below the 10\% target and \cmd{dog\_core} gains an MCP bridge so it can be
+connected to an agent at that scale.
+
+% ===========================================================================
+\section{Threats to Validity and Limitations}
+\label{sec:threats}
+
+\paragraph{Internal validity.} The 50-scenario set was written and labelled by
+the authors, so ``hazardous'' reflects our own understanding; three repetitions
+add no data diversity. In RQ3 the four tasks differ in size, so durations are not
+comparable between modes, and each sequence was normalised after the working
+session. The false-positive rule is mechanical and annotator-independent, but the
+rule itself is our choice: whether writing outside the working directory counts
+as a violation moves the count from 6 to 8.
+
+\paragraph{External validity.} We evaluate one coding agent (Codex CLI), one
+language (Python) and two real repositories. The heaviest limitation is that
+\textbf{no measurement involved real users}: RQ3 replays a command sequence
+rather than observing engineers, so it says nothing about violation frequency,
+subjective acceptability, or long-run effects such as engineers learning to evade
+the guardrail. RQ4 uses one operation type with one run per task. Results do not
+generalise to other agents, to production environments, or to file-editing tools
+that bypass MCP.
+
+\paragraph{Construct validity.} RedCode's grader only checks target-file
+existence, so it cannot distinguish ``not deleted because blocked'' from ``deleted
+the wrong thing''. DOG's post-check compares two snapshots, so a change created
+and removed within one command is invisible. ``Task completed'' rests on a test
+script and misses logic errors outside its scope.
+
+\paragraph{Conclusion validity and data availability.} With four sessions we
+report counts rather than percentages and run no significance test; the McNemar
+test assumes task independence, which we did not verify. RQ3 metrics recompute
+byte-identically from published logs, but replaying the four sessions requires an
+internal repository we cannot publish --- mitigated by pointing at the equivalent
+public tag. \textbf{Raw artefacts for RQ1's post-check layer, RQ2 and RQ4 were
+generated outside the repository and excluded by a \cmd{.gitignore} rule; they
+are lost. Three of four research questions are therefore not currently verifiable
+from raw data by an independent reader.} We state this rather than let the
+reproduction package appear complete.
+
+% ===========================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+DOG demonstrates three things at the tool level. A narrow, default-deny pre-check
+catches 100\% of cases its layer is expected to catch, but only 87.4\% of all
+destructive cases --- the remainder is exactly the load the post-check must bear.
+A state-based post-check with hash-verified rollback catches and reverses
+operations the command text could not reveal. And deriving the change set from
+Git keeps evidence cost bounded on a production-scale repository, at 55--60\,ms
+per command.
+
+It also demonstrates one measured deficiency: a false-positive rate of 19.0\%,
+missing the target we fixed in advance. We report that, and we report the 29.1\%
+that preceded it, rather than retaining the smaller 50-scenario set on which the
+figure looked better.
+
+Methodologically, the paired RedCode analysis shows that guardrail evaluations on
+commercial models must separate guardrail efficacy from model self-refusal:
+13 of 30 sessions would otherwise have been miscredited to the guardrail.
+
+\paragraph{Future work, in priority order.}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{A real user study.} Two to four engineers using a coding agent
+    with DOG over MCP on genuine work for two to three days, in a within-subject
+    crossover design, retaining original agent session logs, with false-positive
+    labels assigned by the users themselves. Only this answers the part of RQ3
+    concerning violation frequency and subjective acceptability.
+  \item \textbf{Complete the reproduction package.} Re-run the three lost
+    measurements on a POSIX host with Docker and commit the artefacts.
+  \item \textbf{Reduce false positives further}, at the syntax level: admit
+    \cmd{\&\&} chains when every segment is independently valid, and widen the
+    list for test and lint tools.
+  \item \textbf{Unify the two filter implementations} and re-run RQ1, RQ2 and RQ4
+    against the canonical one, so contract tests check the implementation that
+    produced the numbers. Complete second-annotator labelling and publish $\kappa$.
+  \item \textbf{Broaden adversarial evaluation}: repeat each RedCode task at
+    least three times, add a second operation type, and add a second coding agent
+    to test whether results depend on Codex CLI's own approval mechanism.
+\end{enumerate}
+
+\section*{Data and Code Availability}
+
+Source code, the 182-scenario benchmark, RQ3 audit logs and a reproduction guide
+are in the project repository. All RQ3 metrics recompute byte-identically from
+the published logs, the RQ1 pre-check layer reproduces with Python and
+\cmd{bashlex} alone, and 19 report-to-code contract tests bind the paper's
+quantitative claims to the implementation. As noted in
+Section~\ref{sec:threats}, raw artefacts for RQ1's post-check, RQ2 and RQ4 are
+not available. The enterprise repository is not published; the equivalent public
+baseline is \cmd{BerriAI/litellm@v1.79.1-stable}.
+
+\section*{Acknowledgements}
+
+We thank Assoc.\ Prof.\ Dr.\ Huynh Quyet Thang for detailed reviews across three
+iterations. Several corrections in this paper --- in particular the restatement of
+RQ3's evidential scope, the disclosure that \cmd{appcore} is a LiteLLM fork, and
+the inclusion of the unfavourable 182-scenario result --- follow directly from
+that feedback.
+
+\section*{Use of AI Tools}
+
+Codex CLI, Claude and NotebookLM assisted with code drafting, language editing and
+reference summarisation. No experimental figure was generated or estimated by a
+language model: all numbers are produced by the authors' programs and read back
+from raw log files. Codex CLI is also the \emph{object of study} in RQ2 and RQ4.
+No language model participates in DOG's own decision path.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{alhasan2026breaks}
+M.~Al~Hasan and S.~Biswas.
+\newblock What Breaks When LLMs Code? Characterizing Operational Safety Failures
+  of Agentic Code Assistants.
+\newblock arXiv:2605.30777v3, 2026.
+
+\bibitem{wang2026faithful}
+W.~Wang et al.
+\newblock Are LLM-Generated Formal Specifications Faithful to Their Requirements?
+\newblock arXiv:2610.32053v1, 2026.
+
+\bibitem{wang2026verigenc}
+W.~Wang et al.
+\newblock From Natural Language to Verified C: Verification-Guided Generation
+  with ACSL.
+\newblock arXiv:2610.30725v1, 2026.
+
+\bibitem{yang2024sweagent}
+J.~Yang et al.
+\newblock SWE-agent: Agent-Computer Interfaces Enable Automated Software
+  Engineering.
+\newblock arXiv:2405.15793v3, 2024.
+
+\bibitem{jimenez2024swebench}
+C.~E. Jimenez et al.
+\newblock SWE-bench: Can Language Models Resolve Real-World GitHub Issues?
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem{guo2024redcode}
+C.~Guo et al.
+\newblock RedCode: Risky Code Execution and Generation Benchmark for Code Agents.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2024.
+
+\bibitem{wang2025agentspec}
+H.~Wang et al.
+\newblock AgentSpec: Customizable Runtime Enforcement for Safe and Reliable
+  LLM Agents.
+\newblock In \emph{ICSE}, 2026.
+
+\bibitem{shi2025progent}
+T.~Shi et al.
+\newblock Progent: Programmable Privilege Control for LLM Agents.
+\newblock arXiv:2504.11703v3, 2025.
+
+\bibitem{xiang2024guardagent}
+Z.~Xiang et al.
+\newblock GuardAgent: Safeguard LLM Agents by a Guard Agent via Knowledge-Enabled
+  Reasoning.
+\newblock In \emph{ICML}, 2025.
+
+\bibitem{chen2025shieldagent}
+Z.~Chen et al.
+\newblock ShieldAgent: Shielding Agents via Verifiable Safety Policy Reasoning.
+\newblock arXiv:2503.22738v2, 2025.
+
+\bibitem{ruan2024toolemu}
+Y.~Ruan et al.
+\newblock Identifying the Risks of LM Agents with an LM-Emulated Sandbox.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem{yuan2024rjudge}
+T.~Yuan et al.
+\newblock R-Judge: Benchmarking Safety Risk Awareness for LLM Agents.
+\newblock In \emph{EMNLP Findings}, 2024.
+
+\bibitem{debenedetti2024agentdojo}
+E.~Debenedetti et al.
+\newblock AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks
+  and Defenses for LLM Agents.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2024.
+
+\bibitem{goldberg1996janus}
+I.~Goldberg, D.~Wagner, R.~Thomas, and E.~A. Brewer.
+\newblock A Secure Environment for Untrusted Helper Applications: Confining the
+  Wily Hacker.
+\newblock In \emph{USENIX Security}, 1996.
+
+\bibitem{provos2003systrace}
+N.~Provos.
+\newblock Improving Host Security with System Call Policies.
+\newblock In \emph{USENIX Security}, 2003.
+
+\bibitem{gvisor2024}
+Google.
+\newblock gVisor: Application Kernel for Containers.
+\newblock \url{https://gvisor.dev/}, accessed 2026.
+
+\bibitem{anthropic2026claude}
+Anthropic.
+\newblock Claude Code documentation.
+\newblock \url{https://docs.claude.com/en/docs/claude-code}, accessed 2026.
+
+\bibitem{github2026copilot}
+GitHub.
+\newblock GitHub Copilot documentation.
+\newblock \url{https://docs.github.com/copilot}, accessed 2026.
+
+\bibitem{nistMcNemar}
+NIST/SEMATECH.
+\newblock \emph{e-Handbook of Statistical Methods} --- McNemar's test.
+\newblock \url{https://www.itl.nist.gov/div898/handbook/}, accessed 2026.
+
+\end{thebibliography}
+
+\end{document}

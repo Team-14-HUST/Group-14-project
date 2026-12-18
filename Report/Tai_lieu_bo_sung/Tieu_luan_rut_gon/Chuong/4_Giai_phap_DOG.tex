@@ -23,7 +23,7 @@ DOG dựa trên bốn nguyên lý rút từ Mục~\ref{sec:yeu_cau_thiet_ke}.
 
 \begin{itemize}\setlength{\itemsep}{2pt}
   \item \textbf{Bản prototype} --- \path{Code/dog_prototype/dog/policy.py}, dùng thư viện phân tích Bash \cmd{bashlex} 0.18. Đây là bản đã sinh ra số liệu của \textbf{RQ1, RQ2 và RQ4}.
-  \item \textbf{Bản viết lại} --- \path{Code/dog/policy.py}, bộ phân tích do nhóm tự viết, không phụ thuộc thư viện ngoài. Đây là bản dùng trong đợt phát lại của \textbf{RQ3}, trong bộ 182 kịch bản ở Mục~\ref{sec:ket_qua_benchmark_v2}, và là bản mà 21 phép kiểm hợp đồng báo cáo--mã kiểm tra.
+  \item \textbf{Bản viết lại} --- \path{Code/dog/policy.py}, bộ phân tích do nhóm tự viết, không phụ thuộc thư viện ngoài. Đây là bản dùng trong đợt phát lại của \textbf{RQ3}, trong bộ 182 kịch bản ở Mục~\ref{sec:ket_qua_benchmark_v2}, và là bản mà 19 phép kiểm hợp đồng báo cáo--mã kiểm tra.
 \end{itemize}
 
 Hai bản khác nhau ở ba điểm có ảnh hưởng đến cách đọc kết quả, nên Bảng~\ref{tab:dog_policy_tiers} liệt kê cả hai. Thứ nhất, bản prototype \textbf{không kiểm danh sách cho phép ở tầng \textit{development}}: điều kiện lọc tên lệnh chỉ chạy khi tầng khác \textit{development}, nên ở tầng này một tên lệnh lạ vẫn đi qua tiền kiểm và chỉ còn lớp hậu kiểm chặn lại. Bản viết lại kiểm danh sách ở cả ba tầng. Thứ hai, ở bản prototype các lệnh \cmd{cd}, \cmd{touch}, \cmd{mkdir}, \cmd{cp}, \cmd{mv} nằm ngay trong tầng \textit{staging}; ở bản viết lại, \cmd{cp} và \cmd{mv} chỉ có ở \textit{development}. Thứ ba, bản viết lại bổ sung nhóm đọc \cmd{sort}, \cmd{uniq}, \cmd{diff}, \cmd{stat}, \cmd{file} và lệnh \cmd{aws}, đồng thời bỏ \cmd{true} và \cmd{false}.

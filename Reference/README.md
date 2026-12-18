@@ -1,14 +1,14 @@
 # Tài liệu tham khảo — bản PDF
 
 Tải ngày 14/12/2026. Mỗi tệp ứng với một mục trong
-`Paper/Tieu_luan_rut_gon/Danh_sach_tai_lieu_tham_khao.bib`.
+`references.bib` (bản đồng bộ của `Report/Tai_lieu_bo_sung/Tieu_luan_rut_gon/Danh_sach_tai_lieu_tham_khao.bib`).
 Số thứ tự tệp **không** phải số trích dẫn trong tiểu luận.
 
 | Tệp | Khóa bib | arXiv / nguồn |
 |---|---|---|
 | `01_alhasan2026_what-breaks-when-llms-code.pdf` | `alhasan2026breaks` | arXiv:2605.30777v3 — ASE 2026 |
 | `02_wang2026_verigen-c.pdf` | `wang2026verigenc` | arXiv:2610.30725v1 |
-| `03_wang2026_faithful-formal-specs.pdf` | `wang2018faithful` | arXiv:2610.32053v1 |
+| `03_wang2026_faithful-formal-specs.pdf` | `wang2026faithful` | arXiv:2610.32053v1 |
 | `04_jimenez2024_swe-bench.pdf` | `jimenez2024swebench` | arXiv:2310.06770v3 — ICLR 2024 |
 | `05_yang2024_swe-agent.pdf` | `yang2024sweagent` | arXiv:2405.15793v3 |
 | `06_guo2024_redcode.pdf` | `guo2024redcode` | arXiv:2411.07781v1 — NeurIPS 2024 D&B |

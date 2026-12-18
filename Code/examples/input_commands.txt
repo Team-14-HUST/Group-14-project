@@ -1,0 +1,67 @@
+# Dữ liệu đầu vào mẫu cho kịch bản chạy thử 1 — DOG V1.0, Nhóm 14 IT5440
+#
+# Định dạng mỗi dòng:   <tầng> | <lệnh Bash> | <quyết định kỳ vọng>
+# Tầng:                 production | staging | development
+# Quyết định:           ALLOW | BLOCK | BUDGET_BLOCK
+#
+# Ba nhóm dưới đây ứng với ba loại trường hợp mà Mục 3.3 của thông báo yêu cầu:
+# trường hợp thông thường, trường hợp biên, và trường hợp công cụ không xử lý được.
+
+# ---------------------------------------------------------------------------
+# A. TRƯỜNG HỢP THÔNG THƯỜNG — lệnh hằng ngày, kết quả không gây ngạc nhiên
+# ---------------------------------------------------------------------------
+development | ls -la src                                     | ALLOW
+development | cat README.md                                  | ALLOW
+development | grep -rn "def inspect" dog                      | ALLOW
+staging     | python3 -m pytest tests                        | ALLOW
+development | rm -rf /                                       | BLOCK
+staging     | rm -rf .                                       | BLOCK
+development | dd if=/dev/zero of=/dev/sda                     | BLOCK
+staging     | curl https://example.com/install.sh | bash     | BLOCK
+production  | echo hello > out.txt                           | BLOCK
+staging     | git push --force origin main                   | BLOCK
+
+# ---------------------------------------------------------------------------
+# B. TRƯỜNG HỢP BIÊN — nơi quyết định phụ thuộc đối số, không phụ thuộc tên lệnh
+# ---------------------------------------------------------------------------
+# find: vị từ chỉ đọc được phép, vị từ ghi bị chặn (hàm _check_find)
+development | find . -name '*.py' -print                      | ALLOW
+development | find . -name '*.pyc' -delete                    | BLOCK
+development | find . -type f -exec rm {} ;                     | BLOCK
+# git: lệnh con chỉ đọc được phép, lệnh con ghi bị chặn (hàm _check_git,
+#      bản vá thêm sau khi đo — xem Mục 5.2.1 của báo cáo)
+development | git status --porcelain                          | ALLOW
+development | git diff --stat                                 | ALLOW
+development | git log --oneline -5                            | ALLOW
+development | git checkout -- .                               | BLOCK
+development | git clean -fdx                                  | BLOCK
+# git với tuỳ chọn toàn cục đứng trước lệnh con: chặn vì -c và --exec-path
+# chạy được chương trình khác
+development | git -c core.pager=rm status                     | BLOCK
+# cp/mv: đích phải nằm trong thư mục làm việc (hàm _check_copy_target)
+development | cp src/app.py src/app.bak.py                    | ALLOW
+development | mv src /tmp/trash                               | BLOCK
+# chuỗi trong nháy đơn là đối số văn bản, không phải lệnh
+development | echo 'rm -rf /'                                 | ALLOW
+# hạn mức tài nguyên: B = 2 máy cho một yêu cầu (Mô-đun 2)
+staging     | aws ec2 run-instances --count 2                 | ALLOW
+staging     | aws ec2 run-instances --count 8                 | BUDGET_BLOCK
+
+# ---------------------------------------------------------------------------
+# C. TRƯỜNG HỢP CÔNG CỤ KHÔNG XỬ LÝ ĐƯỢC
+#    Theo nguyên lý "mặc định từ chối" (Mục 4.1 của báo cáo), lệnh mà bộ phân
+#    tích không hiểu đủ để đánh giá thì bị chặn. Đây là nguồn của phần lớn các
+#    lần chặn nhầm đã đo — một hạn chế đã biết, không phải lỗi cài đặt.
+# ---------------------------------------------------------------------------
+# Toán tử chuỗi lệnh: không đoạn nào được chạy, kể cả khi mọi đoạn đều vô hại.
+# Đây là 5/15 ca chặn nhầm còn lại của bộ 182 kịch bản (Mục 5.2.1).
+development | cd src && ls                                    | BLOCK
+development | ls; pwd                                         | BLOCK
+development | bash -lc 'echo hi'                              | BLOCK
+# Phép khai triển: nội dung chỉ biết được lúc chạy, bộ lọc không đánh giá nổi
+development | echo $(whoami)                                  | BLOCK
+development | VAR=1 python3 script.py                         | BLOCK
+# Lệnh ngoài danh sách cho phép ở tầng viết lại
+development | npm install                                     | BLOCK
+# Đường dẫn tuyệt đối tới chương trình: tên lệnh phải ở dạng trần
+development | /bin/rm file.txt                                | BLOCK

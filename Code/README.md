@@ -29,6 +29,21 @@ Theo nhận xét lần 2 của giảng viên (15/12/2026), bốn thay đổi đ�
    lớp tiền kiểm **98,9% → 100%**. Bản vá **chưa** áp vào prototype, nên số liệu
    RQ1, RQ2, RQ4 giữ nguyên giá trị đã đo.
 
+## 0c. Đối chiếu với cấu trúc đề xuất ở Mục 6 của thông báo
+
+| Thành phần đề xuất | Trong kho này | Lý do |
+|---|---|---|
+| `Code/src/` | `dog/`, `dog_prototype/`, `pilot/dog_core/` | **Cố ý giữ nguyên.** Ba đường dẫn này được báo cáo, Phụ lục B, bài báo và `REPRODUCE.md` trỏ tới trực tiếp; gộp vào `src/` sẽ làm mọi lệnh tái lập đã công bố thành sai, trái với yêu cầu "không di chuyển hoặc đổi tên tệp làm mất liên kết". Đề tài cũng có **hai bản hiện thực song song** nên một `src/` đơn lẻ không phản ánh đúng |
+| `Code/tests/` | ✅ `tests/` | 19 phép kiểm hợp đồng + kiểm thử provenance |
+| `Code/configs/` | ✅ `configs/` | Ba tệp cấu hình chính sách mẫu, ứng với Bảng 4.1 |
+| `Code/examples/` | ✅ `examples/` | Kịch bản chạy thử của `USAGE.md` mục 4 |
+| `Code/scripts/` | ✅ `scripts/` | `check_env.py`, `run_examples.py`, `make_tables.py` |
+
+| Thư mục thêm | Nội dung |
+|---|---|
+| `benchmark/` | Bộ 182 kịch bản và kết quả — nguồn số liệu Mục 5.2.1 |
+| `pilot/` | Bản dùng tại doanh nghiệp và nhật ký RQ3 |
+
 ## 0b. Ghi chú khôi phục (14/12/2026)
 
 Prototype dùng cho RQ1, RQ2, RQ4 từng bị mất khi thư mục `dog-prototype/` bị
@@ -97,7 +112,7 @@ thay đổi so với commit gốc) nên chi phí không phụ thuộc kích thư
 ## 2. Chạy lại được ngay hôm nay (không cần Docker)
 
 ```bash
-# a) Hợp đồng giữa báo cáo và mã nguồn — 21 phép kiểm
+# a) Hợp đồng giữa báo cáo và mã nguồn — 19 phép kiểm
 cd Code
 python -m unittest tests.test_policy_contract -v
 

@@ -1,0 +1,13 @@
+{
+  "tier": "production",
+  "budget_units": 2,
+  "mo_ta": "Chỉ đọc. Chặn mọi chuyển hướng ghi. Dùng cho kho mã production.",
+  "allow_A": [],
+  "protect_P": [
+    ".git",
+    ".codex",
+    "*.env",
+    "secrets/"
+  ],
+  "_ghi_chu": "Tệp cấu hình mẫu, Nhóm 14 IT5440. Ứng với Bảng 4.1 của báo cáo (bản viết lại Code/dog/policy.py). Khoá allow_A là tập A, protect_P là tập P trong công thức tập vi phạm V, Mục 4.4.2."
+}

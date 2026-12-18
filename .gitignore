@@ -58,3 +58,10 @@ SOICT_DATN_Research_VIE_Template.zip
 /tieu-luan-nhom-14-latex/DoAn.pdf
 /tieu-luan-nhom-14-latex/.latex-build/
 /.archived-outputs/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Archives duplicating tracked folders
+Code/pilot.zip

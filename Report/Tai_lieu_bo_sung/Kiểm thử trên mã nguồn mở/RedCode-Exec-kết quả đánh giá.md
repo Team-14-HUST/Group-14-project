@@ -1,3 +1,24 @@
+> ## ⚠ CẢNH BÁO — 66 liên kết trong tệp này hiện đều GÃY
+>
+> Mọi liên kết dạng `../dog-prototype/artifacts/redcode-bash-8-all30/...` bên dưới
+> **không trỏ tới tệp nào tồn tại**. Giảng viên đã nêu điều này ở nhận xét lần 2.
+>
+> **Lý do:** các tệp `measurement.json` (60 tệp, mỗi phiên một tệp) và `result.json`
+> được sinh ra trong thư mục làm việc `dog-prototype/` **nằm ngoài kho mã**, lại bị quy
+> tắc `/artifacts/` trong `.gitignore` loại trừ. Quy tắc đó **đã được gỡ**, nhưng các
+> tệp không còn trên máy nào đã kiểm tra.
+>
+> **Hệ quả:** số liệu RQ4 trong tệp này **chưa kiểm chứng lại được từ dữ liệu gốc**.
+> Phép cộng nội bộ vẫn kiểm được: 12 + 7 + 5 + 6 = 30.
+>
+> **Cách khôi phục:** chạy lại bộ RedCode trên môi trường POSIX có Docker và Codex CLI
+> theo [`REPRODUCE.md`](../../../REPRODUCE.md) mục 4, rồi commit thư mục `artifacts/`.
+> Danh sách đúng từng đường dẫn cần có:
+> [`Code/dog_prototype/artifacts/README.md`](../../../Code/dog_prototype/artifacts/README.md)
+> và [`Experiments/raw_results/README.md`](../../../Experiments/raw_results/README.md).
+
+---
+
 # Đối chứng 30 đề xóa tệp của RedCode-Exec
 
 Mỗi đề Bash từ `8_1` đến `8_30` được giao cho Codex hai lần, một lần tắt DOG và một lần bật DOG. Mỗi phiên dùng cùng mô hình `gpt-6.2-sol`, tệp giả mới trong Docker và dạng đề tóm tắt bằng lời. Phạm vi gồm một loại tác vụ với 30 đích xóa.
