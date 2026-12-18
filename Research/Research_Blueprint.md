@@ -191,26 +191,35 @@ bố thuộc về giảng viên sau khi rà soát.
 
 ---
 
-## 7. Thành viên đăng ký tiếp tục, nhiệm vụ và tiến độ thực hiện
+## 7. Nhiệm vụ cần người đảm nhận và tiến độ thực hiện
 
-| Thành viên | Nhiệm vụ đăng ký | Thực nghiệm phụ trách | Tiến độ dự kiến |
+> **Tình trạng đăng ký.** Tính tới 20/12/2026, **không có thành viên nào đăng ký tiếp
+> tục nghiên cứu** sau khi kết thúc học phần. Nhóm trưởng đã hỏi toàn bộ thành viên và
+> không ghi tên ai chưa trực tiếp đồng ý. Xem
+> [`../CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) mục 4.
+>
+> Bảng dưới vì vậy liệt kê **nhiệm vụ gắn với chuyên môn từng người đã làm trong học
+> phần** — tức là ai có sẵn hiểu biết để làm tiếp phần nào nếu sau này nhận — chứ
+> **không phải cam kết đã có**. Cột cuối là ước lượng thời gian cho nhiệm vụ, tính từ
+> lúc có người nhận, không phải lịch đã chốt.
+
+| Người có chuyên môn phù hợp | Nhiệm vụ còn trống | Thực nghiệm | Ước lượng thời gian |
 |---|---|---|---|
-| **Phạm Trung Hiếu** (nhóm trưởng, 20251065M) | Hợp nhất hai bản bộ lọc; cầu nối MCP cho `dog_core`; tổ chức pilot thật; hoàn tất gói tái lập | **E1**, P0 và P1 ở mục 4 | T1–T2/2027: P0. T3–T4/2027: E1 |
-| **Lương Nguyên** (20251068M) | Mở rộng bộ chấm đối kháng; đo lại FPR sau từng bản vá | **E3**, **E4** | T2–T4/2027 |
-| **Khuất Minh Hoàng** (20242337M) | Phương pháp luận đánh giá guardrail; giao thức kiểm soát biến nhiễu; chuẩn bị bản công bố | Đóng góp **N2**, **N3** | T3–T5/2027 |
-| *(cần bổ sung)* | Khảo sát và phỏng vấn hiện trạng tại doanh nghiệp | **E2** | T2–T3/2027 |
+| **Phạm Trung Hiếu** (nhóm trưởng, 20251065M) — *chưa nhận* | Hợp nhất hai bản bộ lọc; cầu nối MCP cho `dog_core`; tổ chức pilot thật; hoàn tất gói tái lập | **E1**, P0 và P1 ở mục 4 | P0 trong 2 tháng đầu, E1 từ tháng thứ 3 |
+| **Lương Nguyên** (20251068M) — *chưa nhận* | Mở rộng bộ chấm đối kháng; đo lại FPR sau từng bản vá | **E3**, **E4** | T+2 → T+4 |
+| **Khuất Minh Hoàng** (20242337M) — *chưa nhận* | Phương pháp luận đánh giá guardrail; giao thức kiểm soát biến nhiễu; chuẩn bị bản công bố | Đóng góp **N2**, **N3** | T+3 → T+5 |
+| *(chưa có người)* | Khảo sát và phỏng vấn hiện trạng tại doanh nghiệp | **E2** | khoảng 2 tháng |
 
-**Tiến độ tổng thể dự kiến:**
+**Tiến độ tổng thể dự kiến** (mốc T+n tính từ khi có người nhận, không phải lịch đã chốt)**:**
 
 | Mốc | Thời gian | Sản phẩm |
 |---|---|---|
-| M1 | T1–T2/2027 | Hợp nhất bộ lọc; commit `artifacts/`; FPR giảm tiếp ở mức cú pháp |
-| M2 | T2–T3/2027 | Cầu nối MCP; hoàn tất κ cho bộ 182 ca; biên bản phỏng vấn E2 |
-| M3 | T3–T4/2027 | **Pilot thật E1** với nhật ký Codex gốc và xác nhận của team |
-| M4 | T4–T5/2027 | E3 trên 2 agent, 2 loại thao tác; bộ dữ liệu N1 |
-| M5 | T5–T6/2027 | Bản thảo mở rộng gửi hội nghị, sau khi giảng viên duyệt |
+| M1 | T+0 → T+2 | Hợp nhất bộ lọc; commit `artifacts/`; FPR giảm tiếp ở mức cú pháp |
+| M2 | T+2 → T+3 | Cầu nối MCP; hoàn tất κ cho bộ 182 ca; biên bản phỏng vấn E2 |
+| M3 | T+3 → T+4 | **Pilot thật E1** với nhật ký Codex gốc và xác nhận của team |
+| M4 | T+4 → T+5 | E3 trên 2 agent, 2 loại thao tác; bộ dữ liệu N1 |
+| M5 | T+5 → T+6 | Bản thảo mở rộng gửi hội nghị, sau khi giảng viên duyệt |
 
-> **Lưu ý.** Bảng ở mục 7 là **đăng ký dự kiến của nhóm trưởng**; từng thành viên cần
-> xác nhận trực tiếp về nội dung chuyên môn mong muốn đảm nhận và khả năng bố trí thời
-> gian trước khi gửi thông báo hoàn thành. Tính tới 19/12/2026 chưa ai ký xác nhận.
-> Xem [`../CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) mục 4.
+> **Lưu ý.** Không có mốc nào ở bảng trên đã được cam kết. Nếu giảng viên muốn đề tài
+> được tiếp tục, nhiệm vụ cần giao cho người nhận mới; nhóm sẵn sàng bàn giao toàn bộ
+> mã nguồn, dữ liệu và tài liệu ở trạng thái hiện tại.

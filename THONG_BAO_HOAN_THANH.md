@@ -28,7 +28,7 @@
 | **Tình trạng xác nhận của doanh nghiệp** | ❌ **Chưa có văn bản xác nhận.** Nhóm trưởng báo cáo tình trạng, nội dung đã thực hiện và minh chứng hiện có tại `Industrial_Evaluation/Confirmation/TINH_TRANG_XAC_NHAN.md`, theo Mục 5.2 của thông báo |
 | **Những nội dung chưa hoàn thành (nếu có)** | Xem bảng ngay dưới |
 | **Đề xuất hướng tiếp tục nghiên cứu** | `Research/Research_Blueprint.md` — đủ 7 nội dung. Ưu tiên số một: đợt thử với người dùng thật (E1) |
-| **Thành viên đăng ký tiếp tục nghiên cứu** | 🔲 Phạm Trung Hiếu · 🔲 Lương Nguyên · 🔲 Khuất Minh Hoàng — *cần từng người xác nhận trực tiếp trước khi gửi;* xem `CONTRIBUTIONS.md` mục 4 |
+| **Thành viên đăng ký tiếp tục nghiên cứu** | **Không có.** Nhóm trưởng đã hỏi toàn bộ thành viên, không ai đăng ký tiếp tục sau khi kết thúc học phần. Nhóm không ghi tên thành viên chưa trực tiếp đồng ý. Xem `CONTRIBUTIONS.md` mục 4 |
 
 ---
 
@@ -82,4 +82,3 @@ Theo bảy việc ở trang 9 của thông báo:
 - [ ] **6.** Bảo đảm giảng viên có **quyền truy cập đầy đủ** vào repository
 - [ ] **7.** Gửi thông báo hoàn thành theo mẫu này
 - [ ] **+** Xuất **PDF slide bảo vệ** vào `Presentation/Final/`
-- [ ] **+** Từng thành viên **xác nhận** đăng ký tiếp tục nghiên cứu

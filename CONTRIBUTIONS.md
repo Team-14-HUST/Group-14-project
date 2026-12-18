@@ -58,15 +58,13 @@ có trong danh sách tác giả.
 
 ## 4. Thành viên đăng ký tiếp tục nghiên cứu
 
-Theo đề nghị ở trang 11 của thông báo, các thành viên dưới đây đăng ký tiếp tục
-sau khi kết thúc học phần. Nội dung chi tiết ở
-[`Research/Research_Blueprint.md`](Research/Research_Blueprint.md) mục 7.
+**Không có thành viên nào đăng ký tiếp tục nghiên cứu sau khi kết thúc học phần.**
 
-| Thành viên | Nội dung chuyên môn mong muốn đảm nhận | Khả năng bố trí thời gian |
-|---|---|---|
-| Phạm Trung Hiếu | Hợp nhất hai bản bộ lọc; đợt pilot thật với agent và người dùng; hoàn tất gói tái lập | *(nhóm trưởng xác nhận trước khi nộp)* |
-| Lương Nguyên | Mở rộng bộ chấm đối kháng (lặp RedCode ≥ 3 lần, thêm loại thao tác, agent thứ hai) | *(chờ xác nhận)* |
-| Khuất Minh Hoàng | Phương pháp luận đánh giá guardrail, chuẩn bị bản công bố | *(chờ xác nhận)* |
+Nhóm trưởng đã hỏi toàn bộ thành viên và ghi nhận kết quả này tính tới 20/12/2026.
+Việc đăng ký là tự nguyện; nhóm không ghi tên ai chưa trực tiếp đồng ý.
 
-> **Lưu ý cho nhóm trưởng:** ba dòng trên cần được từng thành viên xác nhận trực tiếp
-> trước khi gửi thông báo hoàn thành. Chưa ai ký xác nhận tính tới 19/12/2026.
+Điều này **không làm mất giá trị** của đề xuất nghiên cứu tiếp theo:
+[`Research/Research_Blueprint.md`](Research/Research_Blueprint.md) mô tả đầy đủ bốn
+thực nghiệm cần làm tiếp (E1–E4), ba đóng góp dự kiến (N1–N3) và tiến độ từng mốc, ở
+dạng **nhiệm vụ cần người đảm nhận** — để giảng viên hoặc nhóm khác tiếp nhận được
+nếu muốn triển khai.

@@ -16,7 +16,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | 4 | Phương án hoàn thiện công cụ và mở rộng triển khai | §4 |
 | 5 | Thực nghiệm, phương pháp đối chứng và dữ liệu cần bổ sung | §5 |
 | 6 | Hội nghị hoặc tạp chí dự kiến và lý do lựa chọn | §6 |
-| 7 | Thành viên đăng ký tiếp tục, nhiệm vụ và tiến độ | §7 |
+| 7 | Thành viên đăng ký tiếp tục, nhiệm vụ và tiến độ | §7 — *không có thành viên đăng ký; nêu dưới dạng nhiệm vụ còn trống* |
 
 ## Việc cần làm trước nhất
 
