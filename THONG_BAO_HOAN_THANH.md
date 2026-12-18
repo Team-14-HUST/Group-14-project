@@ -17,7 +17,7 @@
 | **Tên công cụ và phiên bản** | DOG V1.0 |
 | **Nhóm trưởng** | Phạm Trung Hiếu — 20251065M — 🔲 *(email, số điện thoại)* |
 | **GitHub Repository** | 🔲 `https://github.com/<chủ-kho>/Group-14-project` *(điền đúng URL; kho đang ở chế độ riêng tư)* |
-| **Git tag và Commit SHA** | 🔲 Lần 3: `IT5440-R3-20261220` — SHA `________`<br>🔲 Bản cuối: `IT5440-FINAL-20261223` — SHA `________` |
+| **Git tag và Commit SHA** | Lần 3: `IT5440-R3-20261220`<br>Bản cuối: 🔲 `IT5440-FINAL-20261223`<br>*Lấy SHA bằng:* `git rev-list -n 1 IT5440-R3-20261220` |
 | **Đường dẫn bài báo PDF** | `Paper/Manuscript.pdf` (12 trang) |
 | **Đường dẫn mã nguồn LaTeX** | `Paper/LaTeX/` (`main.tex`, `references.bib`) |
 | **Đường dẫn mã nguồn công cụ** | `Code/` — bản đồ mô-đun ở `Code/README.md` |
