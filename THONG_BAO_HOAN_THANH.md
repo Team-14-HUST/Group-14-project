@@ -49,7 +49,6 @@ Nhóm liệt kê đầy đủ, không bỏ sót mục nào. Giải trình chi ti
 | 8 | **Mô hình nền và mức suy luận của các phiên RQ2** | Nhật ký phiên không còn giữ các trường này | `REVIEW_RESPONSE.md` Phần B |
 | 9 | **Tệp xuất kết quả truy vấn theo từng cơ sở dữ liệu** (nhật ký tìm tài liệu) | Chưa xuất khi tìm | `Reference/Literature_Review/SEARCH_LOG.md` mục 5 |
 | 10 | **Hai tài liệu `[2]`, `[3]` có tiêu đề không khớp trang được dẫn** | Chưa sửa | `Reference/README.md` |
-| 11 | **Bản PDF của slide bảo vệ** | 🔲 **Cần xuất trước khi nộp** — xem `Presentation/README.md` | — |
 
 ---
 
@@ -81,4 +80,4 @@ Theo bảy việc ở trang 9 của thông báo:
 - [ ] **5.** Tạo Git tag theo lịch, kiểm tra commit SHA, **giữ nguyên cả hai phiên bản**
 - [ ] **6.** Bảo đảm giảng viên có **quyền truy cập đầy đủ** vào repository
 - [ ] **7.** Gửi thông báo hoàn thành theo mẫu này
-- [ ] **+** Xuất **PDF slide bảo vệ** vào `Presentation/Final/`
+- [x] **+** Xuất **PDF slide bảo vệ** → `Presentation/Final/Slide_bao_cao_cuoi_ky_Nhom14.pdf` (36 trang)

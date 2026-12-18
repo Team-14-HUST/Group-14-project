@@ -99,6 +99,27 @@ Nhóm ghi lại cả những lỗi **không** do giảng viên nêu, để bản
 
 ---
 
+
+### C.4 — Slide bảo vệ còn ghi sai số phép kiểm hợp đồng
+
+**Nhóm tự phát hiện ngày 20/12/2026** khi xuất bản PDF của slide bảo vệ.
+
+Lần sửa 21 → 19 phép kiểm ở mục C.3 đã áp dụng cho báo cáo và `Code/README.md`,
+nhưng **bỏ sót chính slide bảo vệ**. Ba chỗ còn sai:
+
+| Vị trí | Trước | Sau |
+|---|---|---|
+| Slide 3 — bảng tiếp thu nhận xét, tiêu chí 3 | 21 phép kiểm báo cáo–mã | 19 phép kiểm báo cáo–mã |
+| Slide 31 — Mức 1 khả năng tái lập | 21 phép kiểm báo cáo–mã | 19 phép kiểm báo cáo–mã |
+| Ghi chú slide 31 | 16 phép kiểm nối báo cáo với mã | 19 phép kiểm nối báo cáo với mã |
+
+Số đúng kiểm lại được bằng:
+`cd Code && grep -c "def test_" tests/test_policy_contract.py` → `19`, và
+`python -m unittest tests.test_policy_contract` → `Ran 19 tests ... OK`.
+
+**Trạng thái: đã xử lý.** Đã sửa `.pptx` và xuất lại
+[`Presentation/Final/Slide_bao_cao_cuoi_ky_Nhom14.pdf`](Presentation/Final/Slide_bao_cao_cuoi_ky_Nhom14.pdf).
+
 ## Tóm tắt trạng thái
 
 | Trạng thái | Số mục | Ghi chú |
