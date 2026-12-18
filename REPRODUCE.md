@@ -26,7 +26,7 @@ chính trong báo cáo và bài báo. Cài đặt: [`INSTALL.md`](INSTALL.md).
 ## 2. Nội dung 1 — Ví dụ nhỏ để kiểm tra môi trường
 
 ```bash
-git clone https://github.com/doanduccuong/Group-14-project.git
+git clone https://github.com/Team-14-HUST/Group-14-project.git
 cd Group-14-project
 git checkout IT5440-FINAL-20261223
 

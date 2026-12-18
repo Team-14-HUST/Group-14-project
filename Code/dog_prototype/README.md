@@ -35,7 +35,7 @@ python -m dog codex-demo
 Với Python 3.11 trở lên, cài DOG trực tiếp từ kho Nhóm 14. Kho GitHub này ở chế độ riêng tư, nên tài khoản GitHub dùng để cài cần có quyền đọc. Phần `#subdirectory=dog-prototype` chỉ cho pip vị trí gói DOG trong kho:
 
 ~~~bash
-python -m pip install "git+https://github.com/doanduccuong/Group-14-project.git#subdirectory=dog-prototype"
+python -m pip install "git+https://github.com/Team-14-HUST/Group-14-project.git#subdirectory=dog-prototype"
 ~~~
 
 Nếu đã clone kho Nhóm 14, bạn cũng có thể chạy `python -m pip install -e ./dog-prototype` từ thư mục gốc. Sau khi cài gói, bật DOG trong repo muốn dùng:

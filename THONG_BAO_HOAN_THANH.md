@@ -17,7 +17,7 @@
 | **Tên bài báo tiếng Anh** | *Destructive Operations Guardrail: Two-Phase Runtime Enforcement with State-Based Evidence and Rollback for Coding Agents* |
 | **Tên công cụ và phiên bản** | DOG V1.0 |
 | **Nhóm trưởng** | Phạm Trung Hiếu — MSHV 20251065M — hieupham2k2uet@gmail.com — 0868 370 050 |
-| **GitHub Repository** | `https://github.com/doanduccuong/Group-14-project` |
+| **GitHub Repository** | `https://github.com/Team-14-HUST/Group-14-project`<br>*(địa chỉ cũ `github.com/doanduccuong/Group-14-project` vẫn chuyển hướng tới đây)* |
 | **Git tag và Commit SHA** | Lần 3: `IT5440-R3-20261220`<br>Bản cuối: 🔲 `IT5440-FINAL-20261223`<br>*Lấy SHA bằng:* `git rev-list -n 1 IT5440-R3-20261220` |
 | **Đường dẫn bài báo PDF** | `Paper/Manuscript.pdf` (12 trang) |
 | **Đường dẫn mã nguồn LaTeX** | `Paper/LaTeX/` (`main.tex`, `references.bib`) |

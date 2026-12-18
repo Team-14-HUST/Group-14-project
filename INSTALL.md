@@ -84,7 +84,7 @@ Thư viện chuẩn được dùng: `argparse`, `csv`, `dataclasses`, `hashlib`,
 ### 4.1 Tải mã nguồn từ GitHub
 
 ```bash
-git clone https://github.com/doanduccuong/Group-14-project.git
+git clone https://github.com/Team-14-HUST/Group-14-project.git
 cd Group-14-project
 ```
 
