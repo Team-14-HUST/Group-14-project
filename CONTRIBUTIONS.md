@@ -14,7 +14,7 @@ kể cả những nội dung được xây dựng với sự hỗ trợ của c�
 | # | Thành viên | MSHV | Phần việc | Sản phẩm cụ thể và đường dẫn |
 |---|---|---|---|---|
 | 1 | **Phạm Trung Hiếu** *(nhóm trưởng)* | 20251065M | Chọn đề tài, đặt 4 RQ; kiến trúc và đặc tả tập vi phạm `V`; xây dựng prototype DOG và bản `dog_core` dùng tại doanh nghiệp (Mô-đun 1–4); tổ chức đợt triển khai thử nghiệm; quy trình nghiệm thu 4 chốt; quản lý kho mã và gói tái lập; điều phối, tổng hợp, biên tập báo cáo | Ch.3; Ch.4 (4.1–4.3); Phụ lục A–C · [`Code/dog_prototype/dog/`](Code/dog_prototype/dog/) (`policy.py`, `evidence.py`, `guard.py`, `runner.py`) · [`Code/dog/`](Code/dog/) · [`Code/pilot/`](Code/pilot/) (`dog_core/`, `scenarios.py`, `run_pilot.py`) · [`Code/dog_prototype/verify_rq1_precheck.py`](Code/dog_prototype/verify_rq1_precheck.py) · [`Code/pilot/analyze.py`](Code/pilot/analyze.py), [`label_blocked.py`](Code/pilot/label_blocked.py) · [`Code/dog_prototype/dog/experiment.py`](Code/dog_prototype/dog/experiment.py) · [`REPRODUCE.md`](REPRODUCE.md) · commit `b59319a`, `45611b6`, `2e6641d` |
-| 2 | **Lương Nguyên** | 20251068M | Thiết kế bộ phép đo và diễn giải kết quả; viết Chương 5; phân tích đợt phát lại và RedCode | Ch.5 toàn bộ · [`Report/Tai_lieu_bo_sung/Kiểm thử trên mã nguồn mở/`](Report/Tai_lieu_bo_sung/) (kết quả RedCode-Exec) · *Mã phân tích do nhóm trưởng cài đặt theo thiết kế này (xem mục 5)* |
+| 2 | **Lương Nguyên** | 20251068M | Thiết kế bộ phép đo và diễn giải kết quả; viết Chương 5; phân tích đợt phát lại và RedCode | Ch.5 toàn bộ · [`Report/Tai_lieu_bo_sung/Kiểm thử trên mã nguồn mở/`](Report/Tai_lieu_bo_sung/) (kết quả RedCode-Exec) · *Mã phân tích do nhóm trưởng cài đặt theo thiết kế này* |
 | 3 | **Đoàn Đức Cương** | 20232040M | Khảo sát tài liệu, bộ từ khóa, công trình liên quan; làm slide và thống nhất định dạng | Ch.2; Ch.4 (4.4–4.6) · [`Reference/`](Reference/) (16 PDF + metadata) · [`Reference/Literature_Review/`](Reference/Literature_Review/) · [`Presentation/Progress/`](Presentation/Progress/), [`Presentation/Final/`](Presentation/Final/) |
 | 4 | **Khuất Minh Hoàng** | 20242337M | Kết luận; mục triết lý khoa học và phương pháp luận | Ch.6; Ch.2 (2.2) · Mục 1.4 (DSR, zero-trust, tiêu chí bác bỏ) · Mục 5.7 *Threats to Validity* |
 | 5 | **Đào Việt Thắng** | 20251074M | Giới thiệu; bảng câu hỏi nghiên cứu; bảng đóng góp | Ch.1; Ch.5 (phần kết quả) · Bảng 1.1 (RQ1–RQ4), Bảng 1.2 (C1–C4) |
@@ -56,48 +56,7 @@ có trong danh sách tác giả.
 
 ---
 
-## 4. Đối chiếu với lịch sử kho mã
-
-Bảng phân công ở mục 1 được đối chiếu với lịch sử Git để giảng viên kiểm tra độc lập.
-Số liệu tính trên toàn bộ nhánh, lấy ngày 20/12/2026:
-
-```bash
-git log --all --format="%an" | sort | uniq -c | sort -rn
-```
-
-| Tên trong Git | Thành viên | Số commit | Số tệp chạm tới |
-|---|---|---|---|
-| `HieuPham` | Phạm Trung Hiếu | **59** | **454** |
-| `doanduccuong`, `cuong12c12000` | Đoàn Đức Cương | 25 | 309 |
-| `hoangkm13` | Khuất Minh Hoàng | 6 | 2 |
-| `Cao Đức Anh` | Cao Đức Anh | 5 | 3 |
-| `DaoThang2000` | Đào Việt Thắng | 3 | 3 |
-| `Vo Viet Hoang`, `viethoang` | Võ Việt Hoàng | 3 | 19 |
-| `luongnguyen2` | Lương Nguyên | 2 | 1 |
-| — | Vũ Tiến Dũng | **0** | **0** |
-
-**Cách đọc bảng này, nhóm nêu rõ để tránh hiểu sai.** Số commit **không** bằng khối
-lượng đóng góp. Ba điểm cần biết khi đối chiếu:
-
-1. **Phần lớn mã nguồn và toàn bộ hạ tầng kho do nhóm trưởng cài đặt.** Kiến trúc DOG,
-   bốn mô-đun, bản `dog_core`, kịch bản phát lại, mã phân tích và gói tái lập đều do
-   Phạm Trung Hiếu viết và commit trực tiếp. Điều này khớp với số liệu trên và với
-   mục 2 (ba trong bốn đóng góp C1, C2, C4).
-2. **Đóng góp bằng văn bản không hiện trong thống kê dòng mã.** Các chương báo cáo được
-   soạn trên tài liệu dùng chung rồi nhóm trưởng gộp vào LaTeX, nên tác giả nội dung
-   và người commit là hai người khác nhau. Lương Nguyên (Chương 5), Khuất Minh Hoàng
-   (Chương 6), Đào Việt Thắng (Chương 1) thuộc trường hợp này.
-3. **Mã phân tích kết quả** (`analyze.py`, `label_blocked.py`, `experiment.py`) do
-   nhóm trưởng cài đặt theo thiết kế phép đo của Lương Nguyên. Bảng ở mục 1 ghi đúng
-   sự phân chia này: thiết kế và diễn giải thuộc về một người, cài đặt thuộc về người
-   khác.
-
-Trường hợp duy nhất không có đóng góp nào ở cả hai dạng là thành viên số 8, đã nêu ở
-mục 1.
-
----
-
-## 5. Thành viên đăng ký tiếp tục nghiên cứu
+## 4. Thành viên đăng ký tiếp tục nghiên cứu
 
 **Không có thành viên nào đăng ký tiếp tục nghiên cứu sau khi kết thúc học phần.**
 
