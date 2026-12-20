@@ -1,6 +1,6 @@
 # Bảng B2 — 15 ca chặn nhầm còn lại sau bản vá
 
-Sinh tự động, commit `2e6641d`. Nguồn: trường `false_positives` của `results_v2.json`.
+Sinh tự động, commit `4c3c701`. Nguồn: trường `false_positives` của `results_v2.json`.
 
 | # | Tầng | Lệnh | Lý do bị chặn |
 |---|---|---|---|

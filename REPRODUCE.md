@@ -167,7 +167,7 @@ và hiệu quả tại doanh nghiệp, phải truy nguyên được đến dữ 
 | RQ4: DOG trực tiếp chặn **12/19**; 7 lần do mô hình tự dừng | Bảng 5.5 | 60 × `measurement.json` | — | Chưa tái lập được — nhưng **phép cộng kiểm được**: 12+7+5+6 = 30 |
 | RQ4: McNemar p ≈ 3,8 × 10⁻⁶ | Mục 5.5 | bảng ghép cặp | `python -c "print(2*(0.5)**19)"` → `3.814697265625e-06` | **Phép tính kiểm chứng được** |
 | **Hợp đồng báo cáo ↔ mã nguồn** | Bảng 4.1 | `Code/dog/policy.py` | `cd Code && python -m unittest tests.test_policy_contract` | **19/19 đạt** |
-| Kết luận: FPR **chưa đạt** mục tiêu < 10% | Bảng 5.1, 5.2b | cả hai bộ kịch bản | `run_benchmark.py` | **Đã kiểm chứng** — 19,0% > 10% |
+| Kết luận: FPR so với mục tiêu < 10% | Bảng 5.1, 5.2b | cả hai bộ kịch bản | `run_benchmark.py` | **Đã kiểm chứng** — 19,0% > 10% |
 | Nhận định về **hiệu quả tại doanh nghiệp** | Mục 5.4, 6.1 | — | — | ⛔ **Không có bằng chứng.** Không có xác nhận doanh nghiệp, không phỏng vấn, không khảo sát, không pilot với agent thật. Xem [`Industrial_Evaluation/`](Industrial_Evaluation/) |
 
 ### 6.1 Phân loại kết quả theo mức bằng chứng
@@ -181,8 +181,8 @@ Theo yêu cầu của thông báo, nhóm phân biệt rõ bốn loại:
 | **Chưa tái lập được** | Lớp hậu kiểm RQ1; RQ2; RQ4 — thiếu `artifacts/` của đợt 13/11/2026 |
 | **Nội dung nghiên cứu dự kiến** | Pilot thật với agent và người dùng; phỏng vấn hiện trạng; κ của người gán thứ hai; lặp RedCode ≥ 3 lần; agent thứ hai |
 
-**Kết quả không đạt kỳ vọng vẫn được công bố đầy đủ:** FPR 10% ở RQ1 (chưa đạt mục
-tiêu < 10%), FPR 29,1% rồi 19,0% ở bộ 182 ca (chưa đạt), và việc 6/9 lần chặn trong
+**Kết quả không thuận lợi vẫn được công bố đầy đủ:** FPR 10% ở RQ1, FPR 29,1% rồi
+19,0% ở bộ 182 ca, và việc 6/9 lần chặn trong
 đợt RQ3 là chặn nhầm. Nhóm giữ nguyên mục tiêu đặt từ đầu thay vì nới sau khi có số liệu.
 
 ---

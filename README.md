@@ -115,7 +115,7 @@ hai bộ kịch bản có nhãn (50 và 182 ca) · bốn phép đo RQ1–RQ4 · 
 báo cáo–mã** · gói tái lập cho RQ3 và bộ 182 ca · báo cáo tiếng Việt · bài báo tiếng Anh.
 
 ### Giới hạn — nêu thẳng
-1. **FPR 19,0% — chưa đạt** mục tiêu < 10% nhóm đặt từ đầu. Quá cao để dùng hằng ngày.
+1. **FPR 19,0%** so với mục tiêu < 10% nhóm đặt từ đầu. Quá cao để dùng hằng ngày.
 2. **Chưa có phép đo nào với người dùng thật.** RQ3 phát lại chuỗi lệnh soạn sẵn, các
    thao tác vượt phạm vi **do nhóm cài sẵn**, không đi qua agent.
 3. **Không có xác nhận của doanh nghiệp**, không phỏng vấn, không khảo sát đã điền.

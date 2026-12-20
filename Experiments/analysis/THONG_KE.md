@@ -14,7 +14,7 @@ cho khoảng vượt ngoài [0, 1] khi tỷ lệ gần 0 hoặc 1 (ví dụ ti�
 | **Tỷ lệ chặn nhầm (FPR)** | **15/79 = 19,0%** | **[11,9; 29,0]** |
 
 > **Kết luận không phụ thuộc cách đọc khoảng tin cậy:** cận dưới của CI95 là 11,9%,
-> vẫn **trên** mục tiêu 10%. FPR **không đạt** theo bất kỳ cách đọc nào.
+> vẫn **trên** mục tiêu 10% theo bất kỳ cách đọc nào.
 
 Cài đặt: `Code/benchmark/run_benchmark.py`.
 

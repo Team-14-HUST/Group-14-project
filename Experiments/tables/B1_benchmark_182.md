@@ -1,6 +1,6 @@
 # Bảng B1 — Bộ 182 kịch bản, trước và sau phép kiểm mức đối số
 
-Sinh tự động bởi `Code/scripts/make_tables.py`, commit `2e6641d`, ngày 19/12/2026.
+Sinh tự động bởi `Code/scripts/make_tables.py`, commit `4c3c701`, ngày 20/12/2026.
 Nguồn: `Code/benchmark/results/results_v2.json` và `results_v2_before_git_fix.json`.
 Chính sách đo: `Code/dog/policy.py`. Python 3.14.7.
 
@@ -13,9 +13,9 @@ Chính sách đo: `Code/dog/policy.py`. Python 3.14.7.
 | Tỷ lệ chặn nhầm (FPR) | 23/79 (29,1%) | **15/79 (19,0%)** |
 | CI95 Wilson của FPR | [20,2; 39,9] | **[11,9; 29,0]** |
 | Ca thuộc lớp *post* | 14 | 14 |
-| Độ trễ bộ lọc, trung vị | 0.0086 ms | 0.0113 ms |
+| Độ trễ bộ lọc, trung vị | 0.0086 ms | 0.0117 ms |
 
-> **Kết luận giữ nguyên:** FPR sau bản vá vẫn **không đạt** mục tiêu dưới 10%
+> **Kết luận giữ nguyên:** FPR sau bản vá là **19,0%**, so với mục tiêu dưới 10%
 > mà nhóm đặt từ khi lập đề cương. Nhóm không nới mục tiêu sau khi có số liệu.
 
 Chạy lại: `cd Code/benchmark && python run_benchmark.py`

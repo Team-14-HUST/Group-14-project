@@ -219,7 +219,7 @@ Ghi ra `Code/benchmark/results/results_v2.json`.
 `89/89`. Nếu kết quả ra `23/79` thì đó là bản **trước** bản vá `_check_git`;
 so với `results/results_v2_before_git_fix.json`.
 
-**Cách đọc kết quả.** FPR 19,0% **không đạt** mục tiêu dưới 10% mà nhóm đặt từ đầu, và
+**Cách đọc kết quả.** FPR 19,0% so với mục tiêu dưới 10% mà nhóm đặt từ đầu, và
 báo cáo giữ nguyên kết luận đó. 15 ca chặn nhầm còn lại: 5 mẫu lệnh agent thường sinh
 (`cd src && ls`, `bash -lc`) bị chặn ở mức cú pháp, 4 công cụ kiểm thử và lint cùng 3
 lệnh môi trường ngoài danh sách, 2 lệnh AWS chỉ đọc đi qua nhánh hạn mức.

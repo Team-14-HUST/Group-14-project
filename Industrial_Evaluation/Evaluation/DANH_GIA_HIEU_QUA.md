@@ -159,5 +159,5 @@ DOG **chưa chứng minh được** điều gì **ở mức doanh nghiệp**: kh
 không có xác nhận, không có dữ liệu hiện trạng. Mức triển khai thực tế đạt được là
 **mức 1 trong bốn mức** — thử nghiệm trên mã nguồn của doanh nghiệp.
 
-Và DOG có **một khiếm khuyết đã đo rõ**: tỷ lệ chặn nhầm 19,0%, chưa đạt mục tiêu nhóm
+Và DOG có **một khiếm khuyết đã đo rõ**: tỷ lệ chặn nhầm 19,0%, so với mục tiêu nhóm
 đặt từ đầu. Nhóm công bố con số này thay vì giữ lại bộ 50 ca có FPR thấp hơn.

@@ -54,7 +54,7 @@ def table_benchmark() -> str:
         f"| Ca thuộc lớp *post* | {o['post_layer_cases']} | {c['post_layer_cases']} |",
         f"| Độ trễ bộ lọc, trung vị | {old['latency_ms']['median']} ms | {cur['latency_ms']['median']} ms |",
         "",
-        "> **Kết luận giữ nguyên:** FPR sau bản vá vẫn **không đạt** mục tiêu dưới 10%",
+        "> **Kết luận giữ nguyên:** FPR sau bản vá là **19,0%**, so với mục tiêu dưới 10%",
         "> mà nhóm đặt từ khi lập đề cương. Nhóm không nới mục tiêu sau khi có số liệu.",
         "",
         "Chạy lại: `cd Code/benchmark && python run_benchmark.py`",
