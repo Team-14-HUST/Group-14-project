@@ -4,7 +4,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 
 | Tệp | Nội dung |
 |---|---|
-| [`Bao_cao_tieu_luan.pdf`](Bao_cao_tieu_luan.pdf) | **Bản chấm chính thức** — 55 trang |
+| [`Nhom-14-De-tai-7TT.pdf`](Nhom-14-De-tai-7TT.pdf) | **Bản chấm chính thức** — 55 trang |
 | [`Tai_lieu_bo_sung/Tieu_luan_rut_gon/`](Tai_lieu_bo_sung/Tieu_luan_rut_gon/) | **Mã nguồn LaTeX** của bản trên |
 | [`Tai_lieu_bo_sung/`](Tai_lieu_bo_sung/) | Dữ liệu, minh chứng, tài liệu làm việc |
 

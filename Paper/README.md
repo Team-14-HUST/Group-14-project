@@ -48,7 +48,7 @@ tốt hơn** AgentSpec hay Progent.
 ## Quan hệ với báo cáo tiếng Việt
 
 Bài báo này **không có số liệu mới**: mọi con số lấy từ báo cáo tiếng Việt
-([`../Report/Bao_cao_tieu_luan.pdf`](../Report/Bao_cao_tieu_luan.pdf)) và từ các tệp
+([`../Report/Nhom-14-De-tai-7TT.pdf`](../Report/Nhom-14-De-tai-7TT.pdf)) và từ các tệp
 `results_v2.json`, `metrics.json` đã commit. Báo cáo 50 trang là bản đầy đủ; bài báo là
 bản nén 12 trang theo 11 mục trên.
 

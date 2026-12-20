@@ -10,7 +10,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 
 | Nội dung | Đường dẫn |
 |---|---|
-| Đường dẫn báo cáo tiểu luận | [`Report/Bao_cao_tieu_luan.pdf`](Report/Bao_cao_tieu_luan.pdf) |
+| Đường dẫn báo cáo tiểu luận | [`Report/Nhom-14-De-tai-7TT.pdf`](Report/Nhom-14-De-tai-7TT.pdf) |
 | Đường dẫn slide bảo vệ | [`Presentation/Final/`](Presentation/Final/) |
 | Đường dẫn bảng giải trình và đề xuất nghiên cứu | tệp này; [`Research/Research_Blueprint.md`](Research/Research_Blueprint.md) |
 
@@ -51,7 +51,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 | Nhận xét | Nội dung đã xử lý | Minh chứng hoặc commit | Trạng thái |
 |---|---|---|---|
 | Lặp RedCode 3 lần mỗi đề, thêm loại thao tác, thêm agent thứ hai | **Chưa làm.** Chuyển thành Mục 6.4, mục 6 của hướng phát triển; cần Docker + Codex CLI | [Mục 6.4](Report/Tai_lieu_bo_sung/Tieu_luan_rut_gon/Chuong/6_Ket_luan.tex) | Chưa xử lý |
-| Bản 68 trang dễ gây nhầm khi nộp | Đã đổi tên thư mục thành `_Luu_tru_ban_cu_68_trang/` và thêm `DOC_TRUOC_KHI_DUNG.md` cảnh báo; bản chấm chính thức là `Report/Bao_cao_tieu_luan.pdf` | [`Report/Tai_lieu_bo_sung/_Luu_tru_ban_cu_68_trang/DOC_TRUOC_KHI_DUNG.md`](Report/Tai_lieu_bo_sung/_Luu_tru_ban_cu_68_trang/DOC_TRUOC_KHI_DUNG.md) | Đã xử lý |
+| Bản 68 trang dễ gây nhầm khi nộp | Đã đổi tên thư mục thành `_Luu_tru_ban_cu_68_trang/` và thêm `DOC_TRUOC_KHI_DUNG.md` cảnh báo; bản chấm chính thức là `Report/Nhom-14-De-tai-7TT.pdf` | [`Report/Tai_lieu_bo_sung/_Luu_tru_ban_cu_68_trang/DOC_TRUOC_KHI_DUNG.md`](Report/Tai_lieu_bo_sung/_Luu_tru_ban_cu_68_trang/DOC_TRUOC_KHI_DUNG.md) | Đã xử lý |
 | Hai tài liệu [2], [3] có tiêu đề không khớp trang được dẫn; khoá BibTeX `wang2018faithful` cho bài 2026 | **Chưa xử lý.** Nhóm xác nhận lỗi và ghi vào danh sách việc còn lại | [`Reference/README.md`](Reference/README.md), mục "Việc còn lại" | Chưa xử lý |
 
 ---

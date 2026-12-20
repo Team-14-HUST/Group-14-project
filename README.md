@@ -85,7 +85,7 @@ Xem [`Industrial_Evaluation/`](Industrial_Evaluation/).
 |---|---|
 | **Bài báo tiếng Anh (PDF, 12 trang)** | [`Paper/Manuscript.pdf`](Paper/Manuscript.pdf) |
 | **Mã nguồn LaTeX của bài báo** | [`Paper/LaTeX/`](Paper/LaTeX/) |
-| **Báo cáo tiểu luận tiếng Việt (PDF)** | [`Report/Bao_cao_tieu_luan.pdf`](Report/Bao_cao_tieu_luan.pdf) |
+| **Báo cáo tiểu luận tiếng Việt (PDF)** | [`Report/Nhom-14-De-tai-7TT.pdf`](Report/Nhom-14-De-tai-7TT.pdf) |
 | **Mã nguồn LaTeX của báo cáo** | [`Report/Tai_lieu_bo_sung/Tieu_luan_rut_gon/`](Report/Tai_lieu_bo_sung/Tieu_luan_rut_gon/) |
 | **Mã nguồn công cụ** | [`Code/`](Code/) — xem [`Code/README.md`](Code/README.md) |
 | **Dữ liệu thực nghiệm** | [`Code/pilot/artifacts/`](Code/pilot/artifacts/), [`Code/benchmark/`](Code/benchmark/) |
@@ -162,7 +162,7 @@ Kho này theo **đúng** cấu trúc đề xuất, trừ **một chỗ cố ý g
 | `Code/src/` | **`Code/dog/`, `Code/dog_prototype/`, `Code/pilot/dog_core/`** | **Cố ý không gộp vào `src/`.** Thông báo yêu cầu *"không di chuyển hoặc đổi tên tệp làm mất liên kết, phá vỡ cấu hình hoặc ảnh hưởng đến khả năng chạy lại thực nghiệm"*. Ba đường dẫn này được **báo cáo, Phụ lục B, bài báo và `REPRODUCE.md` trỏ tới trực tiếp**; gộp lại sẽ làm mọi lệnh tái lập đã công bố thành sai. Đề tài có **hai bản hiện thực song song** (Mục 4.2.1 của báo cáo) nên một thư mục `src/` đơn lẻ cũng không phản ánh đúng |
 | `Code/tests/`, `configs/`, `examples/`, `scripts/` | đủ | `examples/` chứa kịch bản chạy thử của `USAGE.md`; `scripts/` chứa `check_env.py`, `run_examples.py`, `make_tables.py` |
 | `Experiments/{datasets, protocols, raw_results, analysis, tables, figures}` | đủ | **Dữ liệu không bị sao chép lại**: mỗi thư mục có `README.md` trỏ tới vị trí thật trong `Code/`, để không tạo hai bản lệch nhau |
-| `Report/Bao_cao_tieu_luan.docx` | **không có bản `.docx`** | Báo cáo soạn bằng **LaTeX**. Nhóm nộp `Bao_cao_tieu_luan.pdf` kèm **toàn bộ mã nguồn LaTeX** biên dịch lại được, thay cho `.docx` |
+| `Report/Bao_cao_tieu_luan.docx` | **không có bản `.docx`** | Báo cáo soạn bằng **LaTeX**. Nhóm nộp `Nhom-14-De-tai-7TT.pdf` kèm **toàn bộ mã nguồn LaTeX** biên dịch lại được, thay cho `.docx` |
 | `Presentation/{Progress, Final}` | Đủ | Slide các buổi và slide bảo vệ, kèm bản PDF |
 
 Mọi thành phần còn lại đúng tên và đúng vị trí như thông báo nêu.
