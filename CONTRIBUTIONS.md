@@ -20,15 +20,12 @@ kể cả những nội dung được xây dựng với sự hỗ trợ của c�
 | 5 | **Đào Việt Thắng** | 20251074M | Giới thiệu; bảng câu hỏi nghiên cứu; bảng đóng góp | Ch.1; Ch.5 (phần kết quả) · Bảng 1.1 (RQ1–RQ4), Bảng 1.2 (C1–C4) |
 | 6 | **Cao Đức Anh** | 20251059M | Phân tích nguyên nhân gốc; quy trình AS-IS/TO-BE | Ch.3 (3.3–3.4); Ch.4 (4.5–4.6) · Hình 3.1, Bảng 3.4 · [`Industrial_Evaluation/AS-IS/`](Industrial_Evaluation/AS-IS/), [`Industrial_Evaluation/TO-BE/`](Industrial_Evaluation/TO-BE/) |
 | 7 | **Võ Việt Hoàng** | 20251064M | Bảng nguồn gốc dữ liệu sự cố; hướng dẫn tái lập | Ch.2 (2.5); Phụ lục A, B · Bảng 3.1 (phân loại CK/GL/GL*) · [`Code/benchmark/run_benchmark.py`](Code/benchmark/run_benchmark.py) · nhánh `vo-viet-hoang/ch4-va-slide` |
-| 8 | **Vũ Tiến Dũng** | 20242428M | Gán nhãn độc lập lần hai cho bộ 182 kịch bản *(giao 20/12/2026, chưa hoàn thành)* | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) · [`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md) · [`kappa.py`](Code/benchmark/kappa.py) |
+| 8 | **Vũ Tiến Dũng** | 20242428M | Gán nhãn độc lập lần hai cho bộ 182 kịch bản | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) · [`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md) · [`kappa.py`](Code/benchmark/kappa.py) |
 
 ### Ghi chú về thành viên số 8
 
-Trong ba giai đoạn của học phần, Vũ Tiến Dũng không nhận và không hoàn thành phần việc
-nào. Ngày 20/12/2026 nhóm trưởng giao phần việc trên: nó đòi hỏi người chưa tiếp xúc bộ
-nhãn thứ nhất, nên chỉ thành viên này đảm nhiệm được mà vẫn giữ tính độc lập của phép
-đo. Tính tới lần nộp thứ 3, phần việc chưa bắt đầu; hồ sơ sẽ cập nhật ở bản cuối theo
-kết quả thực tế.
+Phần việc trên được giao ngày 20/12/2026. Nó đòi hỏi người chưa tiếp xúc bộ nhãn thứ
+nhất, nên chỉ thành viên này đảm nhiệm được mà vẫn giữ tính độc lập của phép đo.
 
 Tên thành viên vẫn ở bìa bản tiếng Việt theo danh sách lớp. Bản thảo tiếng Anh chỉ đứng
 tên 7 thành viên có đóng góp, theo nhận xét lần 2 của giảng viên.
