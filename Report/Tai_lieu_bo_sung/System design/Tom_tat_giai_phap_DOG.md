@@ -51,4 +51,4 @@ Trong phiên MarkupSafe tương tác, Codex nhận yêu cầu tạo tệp đánh
 - Hạn mức EC2 dùng chi phí giả lập theo từng yêu cầu. Hoàn tác áp dụng cho các mục đã chụp trong thư mục làm việc, với giới hạn 512 mục và 8 MiB nội dung tệp.
 - Đối chiếu khai báo dựa trên các ràng buộc có cấu trúc về tệp. Hậu kiểm quan sát trạng thái trước và sau lệnh, nên có thể bỏ sót thay đổi tạm thời đã biến mất trước lần chụp cuối.
 
-[Hướng dẫn cài đặt DOG](dog-prototype/README.md) · [Chương 4 – Giải pháp DOG](tieu-luan-nhom-14-latex/Chuong/4_Giai_phap_DOG.tex) · [Chương 5 – Thực nghiệm](tieu-luan-nhom-14-latex/Chuong/5_Thuc_nghiem.tex)
+[Hướng dẫn cài đặt DOG](../../../Code/dog_prototype/README.md) · [Chương 4 – Giải pháp DOG](../Tieu_luan_rut_gon/Chuong/4_Giai_phap_DOG.tex) · [Chương 5 – Thực nghiệm](../Tieu_luan_rut_gon/Chuong/5_Thuc_nghiem.tex)

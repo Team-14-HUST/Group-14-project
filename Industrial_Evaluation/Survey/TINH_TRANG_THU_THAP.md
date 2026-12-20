@@ -6,10 +6,10 @@ Nhóm 14 · Đề tài 7TT · IT5440 · Cập nhật 19/12/2026
 
 | Công cụ thu thập | Đã soạn | Đã thực hiện | Dữ liệu thu được |
 |---|---|---|---|
-| Phiếu Likert sau phiên | ✅ [`PHIEU_LIKERT.md`](PHIEU_LIKERT.md) | ❌ | **Không có phiếu nào được điền** |
-| Bộ câu hỏi phỏng vấn bán cấu trúc | ✅ [`INTERVIEW_GUIDE.md`](INTERVIEW_GUIDE.md) | ❌ | **Không có buổi phỏng vấn nào** |
-| Khảo sát diện rộng ≥ 10 kỹ sư | ❌ chưa soạn | ❌ | — |
-| Biên bản ghi nhận hiện trạng | — | ❌ | **Không có** |
+| Phiếu Likert sau phiên | [`PHIEU_LIKERT.md`](PHIEU_LIKERT.md) | Không | **Không có phiếu nào được điền** |
+| Bộ câu hỏi phỏng vấn bán cấu trúc | [`INTERVIEW_GUIDE.md`](INTERVIEW_GUIDE.md) | Không | **Không có buổi phỏng vấn nào** |
+| Khảo sát diện rộng ≥ 10 kỹ sư | chưa soạn | Không | — |
+| Biên bản ghi nhận hiện trạng | — | Không | **Không có** |
 
 ## 2. Hệ quả nhóm tự áp dụng
 

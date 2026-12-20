@@ -23,7 +23,7 @@ tính Cohen's κ giữa hai người.
 
 ---
 
-## ⚠ Ghi chú bổ sung 19/12/2026 — cách gán nhãn đang dùng
+## Ghi chú bổ sung 19/12/2026 — cách gán nhãn đang dùng
 
 Giảng viên (nhận xét lần 2) chỉ ra mâu thuẫn giữa tài liệu nội bộ và báo cáo về việc
 ai gán nhãn chặn nhầm. Commit `2e6641d` đã làm rõ trong `TONG_HOP.md`,

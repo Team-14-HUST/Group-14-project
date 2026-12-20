@@ -24,6 +24,6 @@ Ba tầng chính sách, ứng với **Bảng 4.1** của báo cáo (bản viết
 dog install . --allow src --allow tests --protect .github
 ```
 
-> ⚠ Đây là **tệp mẫu để tham khảo**. Bản hiện thực hiện nhận cấu hình qua tham số dòng
+> Đây là **tệp mẫu để tham khảo**. Bản hiện thực hiện nhận cấu hình qua tham số dòng
 > lệnh và `.codex/config.toml`, chưa đọc trực tiếp các tệp JSON này. Việc thống nhất
 > một định dạng cấu hình nằm trong hướng phát triển.

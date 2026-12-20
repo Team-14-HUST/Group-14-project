@@ -87,7 +87,7 @@ Trân trọng cảm ơn sự phối hợp của Quý đơn vị.
 | Đại diện Nhóm 14 | Xác nhận của đơn vị phối hợp |
 |---|---|
 | | *(ký, ghi rõ họ tên, chức vụ, đóng dấu nếu có)* |
-| **Phạm Trung Hiếu** — Nhóm trưởng | |
+| **Phạm Trung Hiếu** — Nhóm trưởng | *(ký, ghi rõ họ tên)* |
 | Ngày …… tháng …… năm 2026 | Ngày …… tháng …… năm 2026 |
 
 > Ưu tiên văn bản có chữ ký, dấu xác nhận hoặc chữ ký điện tử phù hợp quy định của đơn vị.

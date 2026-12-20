@@ -10,7 +10,7 @@ Nhóm 14 · Đề tài 7TT · IT5440 · Cập nhật 19/12/2026
 | **Biên dịch** | `cd LaTeX && latexmk -pdf main.tex` — chỉ cần `article` chuẩn, **biên dịch được trên Overleaf** |
 | **Tác giả** | **7 thành viên có đóng góp.** Theo nhận xét lần 2 của giảng viên, thành viên không đóng góp **không** đứng tên bản này |
 
-> ⚠ **Nhóm chưa gửi bài tới arXiv, hội nghị hay tạp chí nào**, và sẽ không gửi trước khi
+> **Nhóm chưa gửi bài tới arXiv, hội nghị hay tạp chí nào**, và sẽ không gửi trước khi
 > giảng viên rà soát và thống nhất nội dung khoa học, danh sách tác giả, phạm vi sử dụng
 > dữ liệu doanh nghiệp và phương án công bố — theo đúng Mục 2 của thông báo.
 

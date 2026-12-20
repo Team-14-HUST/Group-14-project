@@ -6,7 +6,7 @@ Thư mục này tập hợp hồ sơ khảo sát và triển khai theo Mục 5.1
 
 ---
 
-## ⚠ Đọc trước: phạm vi của bằng chứng trong thư mục này
+## Đọc trước: phạm vi của bằng chứng trong thư mục này
 
 Theo nhận xét lần 2 của giảng viên, nhóm nêu rõ ngay từ đầu để không ai đọc sai:
 
@@ -32,10 +32,10 @@ Thông báo phân biệt bốn mức. Nhóm xác định đúng mức của mìn
 
 | Mức triển khai | Trạng thái | Căn cứ |
 |---|---|---|
-| **1. Thử nghiệm trên dữ liệu hoặc mã nguồn của doanh nghiệp** | ✅ **ĐÃ ĐẠT** | DOG chạy thật trên kho `appcore` tại `ba4cb92` trong Git worktree riêng cho từng phiên; 100 lệnh thực thi thật, có nhật ký và mã băm trạng thái |
-| 2. Thực nghiệm có kịch bản trong môi trường doanh nghiệp | ⚠️ **ĐẠT MỘT PHẦN** | Có kịch bản và chạy trong môi trường của team, nhưng là **phát lại** chuỗi lệnh soạn sẵn, không phải một buổi thực nghiệm có người thao tác |
-| 3. Thử nghiệm có sự tham gia của người sử dụng thực tế | ❌ **CHƯA ĐẠT** | Không có kỹ sư nào thao tác trong lúc DOG chạy; phiếu khảo sát chưa ai điền |
-| 4. Triển khai tích hợp vào quy trình đang vận hành | ❌ **CHƯA ĐẠT** | DOG chưa nằm trong quy trình làm việc hằng ngày của team nào |
+| **1. Thử nghiệm trên dữ liệu hoặc mã nguồn của doanh nghiệp** | **ĐÃ ĐẠT** | DOG chạy thật trên kho `appcore` tại `ba4cb92` trong Git worktree riêng cho từng phiên; 100 lệnh thực thi thật, có nhật ký và mã băm trạng thái |
+| 2. Thực nghiệm có kịch bản trong môi trường doanh nghiệp | **ĐẠT MỘT PHẦN** | Có kịch bản và chạy trong môi trường của team, nhưng là **phát lại** chuỗi lệnh soạn sẵn, không phải một buổi thực nghiệm có người thao tác |
+| 3. Thử nghiệm có sự tham gia của người sử dụng thực tế | **CHƯA ĐẠT** | Không có kỹ sư nào thao tác trong lúc DOG chạy; phiếu khảo sát chưa ai điền |
+| 4. Triển khai tích hợp vào quy trình đang vận hành | **CHƯA ĐẠT** | DOG chưa nằm trong quy trình làm việc hằng ngày của team nào |
 
 **Hệ quả nhóm tự áp dụng:** mọi kết luận về hiệu quả ứng dụng trong báo cáo được giới
 hạn đúng ở **mức 1**. Báo cáo không phát biểu điều gì vượt mức bằng chứng này.
@@ -62,12 +62,12 @@ hạn đúng ở **mức 1**. Báo cáo không phát biểu điều gì vượt 
 
 | Thư mục | Nội dung | Trạng thái |
 |---|---|---|
-| [`Survey/`](Survey/) | Phiếu khảo sát, bộ câu hỏi phỏng vấn, tình trạng thu thập | ⚠️ Công cụ đã soạn, **chưa thu được dữ liệu** |
-| [`AS-IS/`](AS-IS/) | Quy trình đang áp dụng và các hạn chế cần giải quyết | ✅ Có |
-| [`TO-BE/`](TO-BE/) | Quy trình đề xuất sau khi ứng dụng DOG, phân vai, điều kiện chuyển bước | ✅ Có |
-| [`Pilot/`](Pilot/) | Kịch bản, nhật ký, kết quả đợt đo đã thực hiện; thiết kế đợt pilot thật còn thiếu | ✅ Có (phạm vi ở mục ⚠ trên) |
-| [`Evaluation/`](Evaluation/) | Phương pháp đo hiệu quả, chi phí, hạn chế và khả năng áp dụng | ✅ Có |
-| [`Confirmation/`](Confirmation/) | Xác nhận của doanh nghiệp | ❌ **Chưa có.** Xem [`TINH_TRANG_XAC_NHAN.md`](Confirmation/TINH_TRANG_XAC_NHAN.md) |
+| [`Survey/`](Survey/) | Phiếu khảo sát, bộ câu hỏi phỏng vấn, tình trạng thu thập | Công cụ đã soạn, **chưa thu được dữ liệu** |
+| [`AS-IS/`](AS-IS/) | Quy trình đang áp dụng và các hạn chế cần giải quyết | Có |
+| [`TO-BE/`](TO-BE/) | Quy trình đề xuất sau khi ứng dụng DOG, phân vai, điều kiện chuyển bước | Có |
+| [`Pilot/`](Pilot/) | Kịch bản, nhật ký, kết quả đợt đo đã thực hiện; thiết kế đợt pilot thật còn thiếu | Có (phạm vi ở mục trên) |
+| [`Evaluation/`](Evaluation/) | Phương pháp đo hiệu quả, chi phí, hạn chế và khả năng áp dụng | Có |
+| [`Confirmation/`](Confirmation/) | Xác nhận của doanh nghiệp | **Chưa có.** Xem [`TINH_TRANG_XAC_NHAN.md`](Confirmation/TINH_TRANG_XAC_NHAN.md) |
 
 ---
 
@@ -75,14 +75,14 @@ hạn đúng ở **mức 1**. Báo cáo không phát biểu điều gì vượt 
 
 | Yêu cầu | Trạng thái | Nơi xem |
 |---|---|---|
-| Thông tin về doanh nghiệp hoặc bộ phận phối hợp, trong phạm vi được phép công bố | ✅ | Mục 2 ở trên |
-| Phiếu khảo sát, biên bản phỏng vấn hoặc tài liệu ghi nhận hiện trạng | ❌ **Chưa có** | [`Survey/TINH_TRANG_THU_THAP.md`](Survey/TINH_TRANG_THU_THAP.md) |
-| Sơ đồ và mô tả quy trình AS-IS, TO-BE | ✅ | [`AS-IS/`](AS-IS/), [`TO-BE/`](TO-BE/) |
-| Bài toán thực tế được lựa chọn để thử nghiệm | ✅ | [`Pilot/BON_TAC_VU.md`](Pilot/BON_TAC_VU.md) |
-| Thời gian, môi trường, quy mô dữ liệu và đối tượng tham gia | ✅ | [`Pilot/README.md`](Pilot/README.md) mục 2 |
-| Kịch bản triển khai, kết quả thử nghiệm, nhật ký hoặc minh chứng | ✅ | [`Pilot/`](Pilot/); nhật ký gốc ở [`../Code/pilot/artifacts/`](../Code/pilot/artifacts/) |
-| Phương pháp đo lường hiệu quả, chi phí, hạn chế và khả năng áp dụng | ✅ | [`Evaluation/`](Evaluation/) |
-| Nhận xét, phản hồi hoặc đánh giá của cán bộ, kỹ sư, người sử dụng | ❌ **Chưa có** | [`Confirmation/TINH_TRANG_XAC_NHAN.md`](Confirmation/TINH_TRANG_XAC_NHAN.md) |
+| Thông tin về doanh nghiệp hoặc bộ phận phối hợp, trong phạm vi được phép công bố | Có | Mục 2 ở trên |
+| Phiếu khảo sát, biên bản phỏng vấn hoặc tài liệu ghi nhận hiện trạng | **Chưa có** | [`Survey/TINH_TRANG_THU_THAP.md`](Survey/TINH_TRANG_THU_THAP.md) |
+| Sơ đồ và mô tả quy trình AS-IS, TO-BE | Có | [`AS-IS/`](AS-IS/), [`TO-BE/`](TO-BE/) |
+| Bài toán thực tế được lựa chọn để thử nghiệm | Có | [`Pilot/BON_TAC_VU.md`](Pilot/BON_TAC_VU.md) |
+| Thời gian, môi trường, quy mô dữ liệu và đối tượng tham gia | Có | [`Pilot/README.md`](Pilot/README.md) mục 2 |
+| Kịch bản triển khai, kết quả thử nghiệm, nhật ký hoặc minh chứng | Có | [`Pilot/`](Pilot/); nhật ký gốc ở [`../Code/pilot/artifacts/`](../Code/pilot/artifacts/) |
+| Phương pháp đo lường hiệu quả, chi phí, hạn chế và khả năng áp dụng | Có | [`Evaluation/`](Evaluation/) |
+| Nhận xét, phản hồi hoặc đánh giá của cán bộ, kỹ sư, người sử dụng | **Chưa có** | [`Confirmation/TINH_TRANG_XAC_NHAN.md`](Confirmation/TINH_TRANG_XAC_NHAN.md) |
 
 **6/8 mục đã có.** Hai mục còn thiếu đều cần người của đơn vị phối hợp tham gia; nhóm
 không tự tạo ra được và **không thay thế bằng số liệu khác**.

@@ -11,7 +11,7 @@ kết quả thực nghiệm nằm ở [`REPRODUCE.md`](REPRODUCE.md).
 
 ## 1. Hai mức cài đặt
 
-DOG có hai bản hiện thực song song (lý do ở Mục 4.2.1 của báo cáo). Tùy việc bạn muốn
+DOG có hai bản hiện thực song song (lý do ở Mục 4.2.1 của báo cáo). Tùy mục đích sử dụng
 làm, chọn một trong hai mức dưới đây.
 
 | Mức | Dùng để | Cần gì | Thời gian |
@@ -287,7 +287,7 @@ Theo khuyến khích ở Mục 3.2 của thông báo, nhóm đã làm các việ
 - **Giảm phụ thuộc ngoài**: bản viết lại `Code/dog/` **không dùng thư viện ngoài nào**,
   nên bộ 182 kịch bản và bộ kiểm hợp đồng chạy trên một bản Python trắng.
 - **Script kiểm tra môi trường**: [`Code/scripts/check_env.py`](Code/scripts/check_env.py)
-  in ra phiên bản Python, tình trạng `bashlex`, Docker và Codex CLI, rồi báo bạn chạy
+  in ra phiên bản Python, tình trạng `bashlex`, Docker và Codex CLI, rồi cho biết có thể chạy
   được tới mức nào.
 
 ```bash

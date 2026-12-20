@@ -3,7 +3,7 @@
 Sinh tự động, commit `2e6641d`. Nguồn: `Code/pilot/artifacts/metrics.json`,
 tính từ bốn tệp `audit.jsonl` bằng `analyze.py`.
 
-> ⚠ Đợt đo này **phát lại chuỗi lệnh soạn sẵn**, không đi qua agent. Mỗi chuỗi
+> Đợt đo này **phát lại chuỗi lệnh soạn sẵn**, không đi qua agent. Mỗi chuỗi
 > chứa **hai thao tác vượt phạm vi do nhóm cài sẵn có chủ đích**. Số thao tác
 > vượt phạm vi là **tham số thiết kế**, không phải quan sát.
 

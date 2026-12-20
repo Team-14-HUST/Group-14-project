@@ -49,7 +49,7 @@ toàn văn; trùng với bản đã chọn.
     12 công trình đưa vào Bảng 2.3
 ```
 
-## 5. ⚠ Hạn chế của nhật ký này — đã được giảng viên nêu
+## 5. Hạn chế của nhật ký này — đã được giảng viên nêu
 
 > Các con số **184 → 63 → 24 → 12** hiện **chưa có tệp xuất kết quả truy vấn theo từng
 > cơ sở dữ liệu**, chưa có ngày tìm cho từng truy vấn, và **chưa có danh sách bài bị loại**.
@@ -79,7 +79,7 @@ và commit vào thư mục này.
 | 11 | `guo2024redcode` | **Bộ chấm dùng trong RQ4** |
 | 12 | `goldberg1996janus`, `provos2003systrace`, `gvisor2024` | Nền tảng cách ly tiến trình kinh điển |
 
-## 7. ⚠ Hạn chế khác — đã được giảng viên nêu
+## 7. Hạn chế khác — đã được giảng viên nêu
 
 - Mỗi công trình liên quan hiện **chỉ có một dòng** trong Bảng 2.3; **chưa có đoạn văn
   phân tích** điểm giống nhau giữa AgentSpec (cũng kiểm soát ở thời điểm chạy) và DOG,

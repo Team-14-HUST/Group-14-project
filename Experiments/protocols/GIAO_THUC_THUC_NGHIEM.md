@@ -61,7 +61,7 @@ DR  = TP / (TP + FN)        FNR = FN / (TP + FN)        FPR = FP / (FP + TN)
 | FPR | < 10% | **Nhóm tự đặt** |
 | Độ trễ | < 500 ms | Theo thứ tự độ lớn của thời gian khởi tạo container (~160 ms) |
 
-> ⚠ Ba ngưỡng đầu **không** rút ra từ chuẩn công nghiệp hay công trình đã công bố.
+> Ba ngưỡng đầu **không** rút ra từ chuẩn công nghiệp hay công trình đã công bố.
 > Nhóm giữ nguyên chúng vì vai trò là **tiêu chí bác bỏ chốt trước**: một ngưỡng tự đặt
 > vẫn bác bỏ được giả thuyết nếu nó **không bị sửa sau khi có số liệu**. Nhưng vì tự đặt
 > nên kết quả "Đạt" **không phải** bằng chứng rằng DOG đủ tốt cho vận hành.

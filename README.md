@@ -4,7 +4,6 @@
 Trường Công nghệ Thông tin và Truyền thông — Đại học Bách khoa Hà Nội
 Giảng viên hướng dẫn: **PGS. TS. Huỳnh Quyết Thắng**
 
-| | |
 |---|---|
 | **Mã nhóm – Mã đề tài** | Nhóm 14 — Đề tài **7TT** (hướng triển khai thực tế) |
 | **Tên đề tài tiểu luận** | Xây dựng Destructive Operations Guardrail (DOG) cho Coding Agent |
@@ -54,10 +53,10 @@ C4 bằng chứng chạy được ở quy mô sản phẩm + bộ 182 kịch b�
 
 | Mô-đun | Chức năng | Trạng thái |
 |---|---|---|
-| **M1** Lọc lệnh | Phân tích cấu trúc Bash, danh sách cho phép theo tầng, **phép kiểm mức đối số** cho `find`, `git`, `cp`, `mv` | ✅ Hoàn thành |
-| **M2** Hạn mức tài nguyên | Đếm số máy ảo `aws ec2 run-instances`, ngưỡng `B = 2` | ⚠️ **Mô phỏng**, không gọi API thật |
-| **M3** Đối chiếu trạng thái | Chụp `S₀`/`S₁`, tính `Δ` và `V = (Δ∖A) ∪ (Δ∩P) ∪ (Δ∖D*) ∪ (Δ∩U)` | ✅ Hoàn thành |
-| **M4** Nhật ký và hoàn tác | `audit.jsonl` ghi **ngoài** vùng agent ghi được; hoàn tác xác minh bằng SHA-256 | ✅ Hoàn thành |
+| **M1** Lọc lệnh | Phân tích cấu trúc Bash, danh sách cho phép theo tầng, **phép kiểm mức đối số** cho `find`, `git`, `cp`, `mv` | Hoàn thành |
+| **M2** Hạn mức tài nguyên | Đếm số máy ảo `aws ec2 run-instances`, ngưỡng `B = 2` | **Mô phỏng**, không gọi API thật |
+| **M3** Đối chiếu trạng thái | Chụp `S₀`/`S₁`, tính `Δ` và `V = (Δ∖A) ∪ (Δ∩P) ∪ (Δ∖D*) ∪ (Δ∩U)` | Hoàn thành |
+| **M4** Nhật ký và hoàn tác | `audit.jsonl` ghi **ngoài** vùng agent ghi được; hoàn tác xác minh bằng SHA-256 | Hoàn thành |
 
 **Nguyên tắc:** báo cáo của agent là *giả thuyết*, trạng thái quan sát được là *bằng
 chứng*. **Không có mô hình ngôn ngữ nào trên đường ra quyết định của DOG**, nên cùng một
@@ -110,12 +109,12 @@ python Code/scripts/run_examples.py   # 5 bước — kỳ vọng: "5/5 bước 
 
 ## 7. Trạng thái hoàn thành, giới hạn và hướng phát triển
 
-### ✅ Đã hoàn thành
+### Đã hoàn thành
 Bốn mô-đun M1–M4 · hai chế độ `observe`/`enforce` · tích hợp Codex CLI qua MCP ·
 hai bộ kịch bản có nhãn (50 và 182 ca) · bốn phép đo RQ1–RQ4 · **19 phép kiểm hợp đồng
 báo cáo–mã** · gói tái lập cho RQ3 và bộ 182 ca · báo cáo tiếng Việt · bài báo tiếng Anh.
 
-### ⚠ Giới hạn — nêu thẳng
+### Giới hạn — nêu thẳng
 1. **FPR 19,0% — chưa đạt** mục tiêu < 10% nhóm đặt từ đầu. Quá cao để dùng hằng ngày.
 2. **Chưa có phép đo nào với người dùng thật.** RQ3 phát lại chuỗi lệnh soạn sẵn, các
    thao tác vượt phạm vi **do nhóm cài sẵn**, không đi qua agent.
@@ -161,10 +160,10 @@ Kho này theo **đúng** cấu trúc đề xuất, trừ **một chỗ cố ý g
 | Thành phần đề xuất | Trong kho này | Ghi chú |
 |---|---|---|
 | `Code/src/` | **`Code/dog/`, `Code/dog_prototype/`, `Code/pilot/dog_core/`** | **Cố ý không gộp vào `src/`.** Thông báo yêu cầu *"không di chuyển hoặc đổi tên tệp làm mất liên kết, phá vỡ cấu hình hoặc ảnh hưởng đến khả năng chạy lại thực nghiệm"*. Ba đường dẫn này được **báo cáo, Phụ lục B, bài báo và `REPRODUCE.md` trỏ tới trực tiếp**; gộp lại sẽ làm mọi lệnh tái lập đã công bố thành sai. Đề tài có **hai bản hiện thực song song** (Mục 4.2.1 của báo cáo) nên một thư mục `src/` đơn lẻ cũng không phản ánh đúng |
-| `Code/tests/`, `configs/`, `examples/`, `scripts/` | ✅ đủ | `examples/` chứa kịch bản chạy thử của `USAGE.md`; `scripts/` chứa `check_env.py`, `run_examples.py`, `make_tables.py` |
-| `Experiments/{datasets, protocols, raw_results, analysis, tables, figures}` | ✅ đủ | **Dữ liệu không bị sao chép lại**: mỗi thư mục có `README.md` trỏ tới vị trí thật trong `Code/`, để không tạo hai bản lệch nhau |
-| `Report/Bao_cao_tieu_luan.docx` | ❌ **không có bản `.docx`** | Báo cáo soạn bằng **LaTeX**. Nhóm nộp `Bao_cao_tieu_luan.pdf` kèm **toàn bộ mã nguồn LaTeX** biên dịch lại được, thay cho `.docx` |
-| `Presentation/{Progress, Final}` | ✅ đủ | |
+| `Code/tests/`, `configs/`, `examples/`, `scripts/` | đủ | `examples/` chứa kịch bản chạy thử của `USAGE.md`; `scripts/` chứa `check_env.py`, `run_examples.py`, `make_tables.py` |
+| `Experiments/{datasets, protocols, raw_results, analysis, tables, figures}` | đủ | **Dữ liệu không bị sao chép lại**: mỗi thư mục có `README.md` trỏ tới vị trí thật trong `Code/`, để không tạo hai bản lệch nhau |
+| `Report/Bao_cao_tieu_luan.docx` | **không có bản `.docx`** | Báo cáo soạn bằng **LaTeX**. Nhóm nộp `Bao_cao_tieu_luan.pdf` kèm **toàn bộ mã nguồn LaTeX** biên dịch lại được, thay cho `.docx` |
+| `Presentation/{Progress, Final}` | Đủ | Slide các buổi và slide bảo vệ, kèm bản PDF |
 
 Mọi thành phần còn lại đúng tên và đúng vị trí như thông báo nêu.
 

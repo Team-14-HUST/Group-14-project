@@ -124,7 +124,7 @@ Số đúng kiểm lại được bằng:
 
 | Trạng thái | Số mục | Ghi chú |
 |---|---|---|
-| Đã xử lý | 31 | |
+| Đã xử lý | 31 | Nêu ở các mục A.1--A.3, B và C |
 | Xử lý một phần | 2 | Mô hình nền của RQ2; nhật ký truy vấn tài liệu |
 | **Chưa xử lý** | **7** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người thứ hai gán nhãn (1), người của doanh nghiệp (3) |
 

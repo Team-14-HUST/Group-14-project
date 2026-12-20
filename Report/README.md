@@ -39,7 +39,7 @@ Cần TeX Live đầy đủ hoặc MiKTeX, có `latexmk`, pdfLaTeX và BibTeX.
 | Phụ lục B | Mốc commit, lệnh tái lập, điều kiện môi trường |
 | Phụ lục C | Phân công công việc, khai báo công cụ AI |
 
-## ⚠ Thư mục lưu trữ bản cũ
+## Thư mục lưu trữ bản cũ
 
 [`Tai_lieu_bo_sung/_Luu_tru_ban_cu_68_trang/`](Tai_lieu_bo_sung/_Luu_tru_ban_cu_68_trang/)
 chứa **bản 68 trang cũ, nội dung đã lỗi thời** (chưa có RQ3 doanh nghiệp, còn câu

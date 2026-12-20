@@ -17,7 +17,7 @@ trong kho mã, để tránh hai bản dữ liệu lệch nhau.
 | Hướng dẫn tái lập | [`../../REPRODUCE.md`](../../REPRODUCE.md) |
 | 19 phép kiểm hợp đồng báo cáo–mã | [`../../Code/tests/test_policy_contract.py`](../../Code/tests/test_policy_contract.py) |
 
-## ⚠ Dữ liệu gốc không có
+## Dữ liệu gốc không có
 
 Nhật ký gốc của **RQ1 (lớp hậu kiểm), RQ2 và RQ4** không còn — xem §7 *Threats to
 Validity* của bài báo và [`../../Experiments/raw_results/README.md`](../../Experiments/raw_results/README.md).

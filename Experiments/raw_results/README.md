@@ -2,7 +2,7 @@
 
 Nhóm 14 · Đề tài 7TT · IT5440
 
-## ✅ Đã có trong kho mã
+## Đã có trong kho mã
 
 | Dữ liệu | Vị trí | Nội dung |
 |---|---|---|
@@ -13,7 +13,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | Kết quả bộ 182 ca | [`../../Code/benchmark/results/results_v2.json`](../../Code/benchmark/results/results_v2.json) | 182 ca, TP/FN/FP/TN, CI95, danh sách FP và FN |
 | Bộ 182 ca **trước bản vá** | `../../Code/benchmark/results/results_v2_before_git_fix.json` | Giữ lại để đối chiếu trước/sau |
 
-## ❌ **CHƯA CÓ** — ba phép đo ngày 13/11/2026
+## **CHƯA CÓ** — ba phép đo ngày 13/11/2026
 
 | Đường dẫn cần có | Phép đo | Nội dung |
 |---|---|---|

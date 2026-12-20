@@ -7,16 +7,16 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | [`Final/`](Final/) | **Slide bảo vệ cuối kỳ** |
 | [`Progress/`](Progress/) | Slide báo cáo tiến độ các buổi 18/11, 25/11, 02/12/2026 — giữ lại để đối chiếu |
 
-## ⚠ Việc còn lại trước khi nộp
+## Việc còn lại trước khi nộp
 
 Thông báo (Mục 6) yêu cầu: *"Nộp slide bảo vệ dưới dạng **PDF và bản nguồn**. Giữ lại
 các slide báo cáo tiến độ để đối chiếu."*
 
 | Yêu cầu | Trạng thái |
 |---|---|
-| Bản nguồn (`.pptx`) | ✅ Có |
-| Slide tiến độ giữ lại | ✅ Có, trong `Progress/` |
-| **Bản PDF của slide cuối kỳ** | ❌ **Chưa có** — cần xuất từ PowerPoint |
+| Bản nguồn (`.pptx`) | Có |
+| Slide tiến độ giữ lại | Có, trong `Progress/` |
+| **Bản PDF của slide cuối kỳ** | **Chưa có** — cần xuất từ PowerPoint |
 
 **Cách xuất:** mở `Final/Slide_bao_cao_cuoi_ky_Nhom14.pptx` → *File → Export → Create
 PDF/XPS* → lưu thành `Final/Slide_bao_cao_cuoi_ky_Nhom14.pdf` → commit.

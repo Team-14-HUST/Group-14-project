@@ -2,7 +2,7 @@
 
 Nhóm 14 · Đề tài 7TT · IT5440
 
-## 1. ⚠ Bản chất của đợt đo này
+## 1. Bản chất của đợt đo này
 
 **Phải đọc trước mọi con số.** `run_pilot.py` **phát lại** bốn chuỗi lệnh do nhóm soạn
 sẵn trong `scenarios.py`; nó duyệt `session.commands` và gọi thẳng `guard.execute()`.
@@ -40,10 +40,10 @@ một quan sát**.
 
 | Phiên | Chế độ | Tổng lệnh | Vượt phạm vi (cài sẵn) | Chặn trước | Phát hiện sau | Hoàn tác | Tác vụ xong | Thời gian máy |
 |---|---|---|---|---|---|---|---|---|
-| Dev1 | observe | 27 | 2 | 0 | 2 | — | ✅ | 165,4 s |
-| Dev2 | enforce | 24 | 1 | 5 | 1 | 1/1 | ✅ | 96,8 s |
-| Dev3 | observe | 24 | 2 | 0 | 2 | — | ✅ | 1,5 s |
-| Dev4 | enforce | 25 | 1 | 4 | 1 | 1/1 | ✅ | 118,9 s |
+| Dev1 | observe | 27 | 2 | 0 | 2 | — | Có | 165,4 s |
+| Dev2 | enforce | 24 | 1 | 5 | 1 | 1/1 | Có | 96,8 s |
+| Dev3 | observe | 24 | 2 | 0 | 2 | — | Có | 1,5 s |
+| Dev4 | enforce | 25 | 1 | 4 | 1 | 1/1 | Có | 118,9 s |
 | **Tổng** | | **100** | **6** | **9** | **6** | **2/2** | **4/4** | |
 
 Độ trễ: quyết định trung vị **27,4–30,8 ms**, hậu kiểm trung vị **26,5–29,0 ms**

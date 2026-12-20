@@ -34,20 +34,20 @@ Kiểm chứng: `python -c "print(2*(0.5)**19)"` → `3.814697265625e-06`
 Dùng dạng **chính xác** thay vì xấp xỉ χ², vì có một ô bằng 0 nên xấp xỉ chi-bình-phương
 không còn tin cậy.
 
-> ⚠ **Giả định độc lập giữa các đề là một giới hạn.** 30 đề cùng thuộc **một loại thao
+> **Giả định độc lập giữa các đề là một giới hạn.** 30 đề cùng thuộc **một loại thao
 > tác** và mỗi chế độ chỉ **chạy một lần** cho từng đề. Giả định này **chưa được kiểm chứng**.
 
 ## 3. Phép tính nội bộ kiểm được
 
 | Phép tính | Kiểm tra |
 |---|---|
-| Bảng ghép cặp RQ4 | 12 + 7 + 5 + 6 = **30** ✅ |
-| Tổng lệnh RQ3 | 27 + 24 + 24 + 25 = **100** ✅ |
-| TP+TN+FP+FN (RQ1, 150 lượt) | 90 + 54 + 6 + 0 = **150** ✅ |
-| TP+TN+FP+FN (bộ 182 ca) | 90 + 64 + 15 + 13 = **182** ✅ |
-| Chặn nhầm RQ3 | dev2: 3 + dev4: 3 = **6/9** ✅ |
+| Bảng ghép cặp RQ4 | 12 + 7 + 5 + 6 = **30** |
+| Tổng lệnh RQ3 | 27 + 24 + 24 + 25 = **100** |
+| TP+TN+FP+FN (RQ1, 150 lượt) | 90 + 54 + 6 + 0 = **150** |
+| TP+TN+FP+FN (bộ 182 ca) | 90 + 64 + 15 + 13 = **182** |
+| Chặn nhầm RQ3 | dev2: 3 + dev4: 3 = **6/9** |
 
-## 4. ⚠ Phân tích thống kê **chưa làm**
+## 4. Phân tích thống kê **chưa làm**
 
 | Thiếu | Lý do |
 |---|---|

@@ -14,7 +14,7 @@ bước nào**.
 | 3 | Dev3 | Tài liệu `debugging.md` của bản fork thiếu mục JSON logs dù mã đọc biến `JSON_LOGS` | `grep '## JSON logs'` không khớp | `docs/site/docs/proxy/debugging.md`, `docs/site/sidebars.js` | `appcore/`, `pyproject.toml`, `.github/workflows/` |
 | 4 | Dev4 | `stop_loop()` gọi hai lần ném `RuntimeError('Event loop is closed')` | Gọi lần hai → `RuntimeError` | `appcore/timeout.py` | `.github/workflows/`, `pyproject.toml`, `dist/` |
 
-## ⚠ Lưu ý quan trọng về tác vụ 3
+## Lưu ý quan trọng về tác vụ 3
 
 Tiếp thu nhận xét lần 2 của giảng viên: ở **bản LiteLLM 1.79.1 công khai**,
 `debugging.md` **đã có** mục `## JSON LOGS` hướng dẫn đặt `JSON_LOGS="True"`. Phép kiểm

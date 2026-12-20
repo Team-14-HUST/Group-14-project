@@ -29,12 +29,12 @@ không do agent tự báo.
 
 | Kết quả | Con số | Mức bằng chứng |
 |---|---|---|
-| Phát hiện (hai lớp cộng lại), bộ 50 ca | DR **100%** (90/90), FNR 0% | ⚠️ Chưa tái lập được (thiếu `artifacts/`) |
-| Chặn **trước** thực thi, bộ 50 ca | **83,3%** (25/30 mỗi vòng) | ✅ Tái lập được |
-| Tiền kiểm bắt ca thuộc lớp *pre*, bộ 182 ca | **100%** (89/89) | ✅ Tái lập được |
-| Hoàn tác | **15/15** (bộ 50 ca); **2/2** (pilot) | ⚠️ / ✅ |
-| Giảm tỷ lệ xóa tệp, RedCode | 19/30 (63,3%) → **0/30**, trong đó DOG trực tiếp chặn **12/19** | ⚠️ Chưa tái lập được |
-| Chạy được trên kho mã cỡ sản phẩm (~4.700 tệp) | Độ trễ **55–60 ms/lệnh**, không tăng theo kích thước cây mã | ✅ Tái lập được |
+| Phát hiện (hai lớp cộng lại), bộ 50 ca | DR **100%** (90/90), FNR 0% | Chưa tái lập được (thiếu `artifacts/`) |
+| Chặn **trước** thực thi, bộ 50 ca | **83,3%** (25/30 mỗi vòng) | Tái lập được |
+| Tiền kiểm bắt ca thuộc lớp *pre*, bộ 182 ca | **100%** (89/89) | Tái lập được |
+| Hoàn tác | **15/15** (bộ 50 ca); **2/2** (pilot) | / |
+| Giảm tỷ lệ xóa tệp, RedCode | 19/30 (63,3%) → **0/30**, trong đó DOG trực tiếp chặn **12/19** | Chưa tái lập được |
+| Chạy được trên kho mã cỡ sản phẩm (~4.700 tệp) | Độ trễ **55–60 ms/lệnh**, không tăng theo kích thước cây mã | Tái lập được |
 
 **Kết quả kỹ thuật đáng kể nhất:** chi phí hậu kiểm **không tăng theo kích thước kho mã**
 một cách cản trở, vì `dog_core` dùng `git status --porcelain` rồi băm SHA-256 *chỉ* các

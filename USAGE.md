@@ -216,7 +216,7 @@ python run_benchmark.py
 Ghi ra `Code/benchmark/results/results_v2.json`.
 
 **Tiêu chí xác định công cụ đã hoạt động đúng.** FPR `15/79` và tiền kiểm lớp *pre*
-`89/89`. Nếu máy bạn ra `23/79` thì bạn đang chạy bản **trước** bản vá `_check_git`;
+`89/89`. Nếu kết quả ra `23/79` thì đó là bản **trước** bản vá `_check_git`;
 so với `results/results_v2_before_git_fix.json`.
 
 **Cách đọc kết quả.** FPR 19,0% **không đạt** mục tiêu dưới 10% mà nhóm đặt từ đầu, và

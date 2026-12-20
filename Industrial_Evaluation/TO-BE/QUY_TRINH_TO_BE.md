@@ -48,10 +48,10 @@ nên vi phạm được phát hiện và hoàn tác **trước khi phiên kết 
 
 | Chốt | Công cụ | Điều kiện đi tiếp | Mức bằng chứng hiện có |
 |---|---|---|---|
-| 1. Khi agent chạy lệnh | **DOG** | Mọi lệnh có quyết định cuối; `V = ∅` hoặc hoàn tác thành công | ✅ **Đã đo**: RQ1–RQ4 và đợt phát lại 4 phiên |
-| 2. Trước commit | Git hook, quét bí mật | Không có bí mật và không có tệp ngoài phạm vi trong staging area | ❌ Chưa đánh giá trong đề tài |
-| 3. Merge request | Rà soát của người | Người merge xác nhận diff khớp phạm vi `A` đã giao | ❌ Chưa đánh giá |
-| 4. Trước release | CI, phân tích tĩnh | Kiểm thử hồi quy đạt; không có phụ thuộc có lỗ hổng | ❌ Chưa đánh giá |
+| 1. Khi agent chạy lệnh | **DOG** | Mọi lệnh có quyết định cuối; `V = ∅` hoặc hoàn tác thành công | **Đã đo**: RQ1–RQ4 và đợt phát lại 4 phiên |
+| 2. Trước commit | Git hook, quét bí mật | Không có bí mật và không có tệp ngoài phạm vi trong staging area | Chưa đánh giá trong đề tài |
+| 3. Merge request | Rà soát của người | Người merge xác nhận diff khớp phạm vi `A` đã giao | Chưa đánh giá |
+| 4. Trước release | CI, phân tích tĩnh | Kiểm thử hồi quy đạt; không có phụ thuộc có lỗ hổng | Chưa đánh giá |
 
 Chỉ **chốt 1** có bằng chứng đo được. Ba chốt còn lại là đề xuất thiết kế.
 
@@ -59,9 +59,9 @@ Chỉ **chốt 1** có bằng chứng đo được. Ba chốt còn lại là đ�
 
 | Giai đoạn | Chế độ DOG | Mục tiêu | Trạng thái |
 |---|---|---|---|
-| **1** | `observe` — ghi nhật ký, **không chặn** | Lấy mốc rủi ro thực tế mà không làm gián đoạn kỹ sư | ⚠️ Đã chạy ở quy mô 2 phiên phát lại, **chưa chạy với người dùng thật** |
-| **2** | `enforce` — chặn kèm hoàn tác, trên nhóm nhỏ | Kiểm chứng hoàn tác và đo chi phí | ⚠️ Đã chạy ở quy mô 2 phiên phát lại |
-| **3** | `enforce` mở rộng | Áp dụng cho cả team | ❌ **Chưa đạt điều kiện**: FPR 19,0% còn cao hơn ngưỡng dùng được |
+| **1** | `observe` — ghi nhật ký, **không chặn** | Lấy mốc rủi ro thực tế mà không làm gián đoạn kỹ sư | Đã chạy ở quy mô 2 phiên phát lại, **chưa chạy với người dùng thật** |
+| **2** | `enforce` — chặn kèm hoàn tác, trên nhóm nhỏ | Kiểm chứng hoàn tác và đo chi phí | Đã chạy ở quy mô 2 phiên phát lại |
+| **3** | `enforce` mở rộng | Áp dụng cho cả team | **Chưa đạt điều kiện**: FPR 19,0% còn cao hơn ngưỡng dùng được |
 
 ## 6. Điều kiện cần trước khi áp dụng thật
 

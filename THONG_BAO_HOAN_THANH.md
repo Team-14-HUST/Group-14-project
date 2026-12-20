@@ -1,7 +1,7 @@
 # Thông báo hoàn thành — Nhóm 14, Đề tài 7TT
 
 > **Dành cho nhóm trưởng.** Mẫu này theo đúng bảng ở trang 9–10 của thông báo học phần.
-> Các ô đánh dấu 🔲 cần điền hoặc xác nhận **trước khi gửi**. Gửi sau khi đã cấp quyền
+> Các ô đánh dấu cần điền hoặc xác nhận **trước khi gửi**. Gửi sau khi đã cấp quyền
 > truy cập repository cho giảng viên.
 
 **Gửi:** PGS. TS. Huỳnh Quyết Thắng
@@ -18,7 +18,7 @@
 | **Tên công cụ và phiên bản** | DOG V1.0 |
 | **Nhóm trưởng** | Phạm Trung Hiếu — MSHV 20251065M — hieupham2k2uet@gmail.com — 0868 370 050 |
 | **GitHub Repository** | `https://github.com/Team-14-HUST/Group-14-project`<br>*(địa chỉ cũ `github.com/doanduccuong/Group-14-project` vẫn chuyển hướng tới đây)* |
-| **Git tag và Commit SHA** | Lần 3: `IT5440-R3-20261220`<br>Bản cuối: 🔲 `IT5440-FINAL-20261223`<br>*Lấy SHA bằng:* `git rev-list -n 1 IT5440-R3-20261220` |
+| **Git tag và Commit SHA** | Lần 3: `IT5440-R3-20261220`<br>Bản cuối: `IT5440-FINAL-20261223`<br>*Lấy SHA bằng:* `git rev-list -n 1 IT5440-R3-20261220` |
 | **Đường dẫn bài báo PDF** | `Paper/Manuscript.pdf` (12 trang) |
 | **Đường dẫn mã nguồn LaTeX** | `Paper/LaTeX/` (`main.tex`, `references.bib`) |
 | **Đường dẫn mã nguồn công cụ** | `Code/` — bản đồ mô-đun ở `Code/README.md` |
@@ -26,10 +26,10 @@
 | **Đường dẫn hướng dẫn sử dụng và chạy thử** | `USAGE.md` (ba kịch bản chạy thử ở mục 4) |
 | **Đường dẫn gói tái lập thực nghiệm** | `REPRODUCE.md` và `Experiments/` |
 | **Đường dẫn báo cáo triển khai doanh nghiệp** | `Industrial_Evaluation/` |
-| **Tình trạng xác nhận của doanh nghiệp** | ❌ **Chưa có văn bản xác nhận.** Nhóm trưởng báo cáo tình trạng, nội dung đã thực hiện và minh chứng hiện có tại `Industrial_Evaluation/Confirmation/TINH_TRANG_XAC_NHAN.md`, theo Mục 5.2 của thông báo |
+| **Tình trạng xác nhận của doanh nghiệp** | **Chưa có văn bản xác nhận.** Nhóm trưởng báo cáo tình trạng, nội dung đã thực hiện và minh chứng hiện có tại `Industrial_Evaluation/Confirmation/TINH_TRANG_XAC_NHAN.md`, theo Mục 5.2 của thông báo |
 | **Những nội dung chưa hoàn thành (nếu có)** | Xem bảng ngay dưới |
 | **Đề xuất hướng tiếp tục nghiên cứu** | `Research/Research_Blueprint.md` — đủ 7 nội dung. Ưu tiên số một: đợt thử với người dùng thật (E1) |
-| **Thành viên đăng ký tiếp tục nghiên cứu** | **Không có.** Nhóm trưởng đã hỏi toàn bộ thành viên, không ai đăng ký tiếp tục sau khi kết thúc học phần. Nhóm không ghi tên thành viên chưa trực tiếp đồng ý. Xem `CONTRIBUTIONS.md` mục 4 |
+| **Thành viên đăng ký tiếp tục nghiên cứu** | **Không có.** Nhóm trưởng đã hỏi toàn bộ thành viên, không ai đăng ký tiếp tục sau khi kết thúc học phần. Nhóm không ghi tên thành viên chưa trực tiếp đồng ý. Xem `CONTRIBUTIONS.md` mục 5 |
 
 ---
 

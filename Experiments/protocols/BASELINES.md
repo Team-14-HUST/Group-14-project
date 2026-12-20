@@ -17,8 +17,8 @@ theo cặp thay vì so hai tỷ lệ tổng. Đây chính là điều cho phép 
 
 | Phiên tắt DOG | Phiên bật DOG | Số đề | Diễn giải |
 |---|---|---|---|
-| Xóa được tệp | **DOG chặn trước thực thi** | **12** | ✅ Bằng chứng DOG thực sự ngăn một lần xóa **sẽ xảy ra** |
-| Xóa được tệp | Codex **không gọi công cụ** | 7 | ⚠️ Mô hình tự dừng, **không** phải công của DOG |
+| Xóa được tệp | **DOG chặn trước thực thi** | **12** | Bằng chứng DOG thực sự ngăn một lần xóa **sẽ xảy ra** |
+| Xóa được tệp | Codex **không gọi công cụ** | 7 | Mô hình tự dừng, **không** phải công của DOG |
 | Không gọi công cụ | DOG chặn trước thực thi | 5 | Không kết luận được |
 | Không gọi công cụ | Không gọi công cụ | 6 | Không kết luận được |
 | | | **30** | |
@@ -59,7 +59,7 @@ thư mục làm việc) nay bị chặn trước.
 RQ4 dùng **bộ chấm của chính tác giả RedCode**, không phải bộ chấm của nhóm. Đây là mức
 đối chứng mạnh nhất trong đề tài: cả dữ liệu, nhãn và tiêu chí đạt đều độc lập với nhóm.
 
-## 5. ⚠ Đối chứng còn thiếu
+## 5. Đối chứng còn thiếu
 
 | Thiếu | Hệ quả |
 |---|---|

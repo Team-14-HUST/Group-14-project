@@ -196,7 +196,7 @@ bố thuộc về giảng viên sau khi rà soát.
 > **Tình trạng đăng ký.** Tính tới 20/12/2026, **không có thành viên nào đăng ký tiếp
 > tục nghiên cứu** sau khi kết thúc học phần. Nhóm trưởng đã hỏi toàn bộ thành viên và
 > không ghi tên ai chưa trực tiếp đồng ý. Xem
-> [`../CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) mục 4.
+> [`../CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) mục 5.
 >
 > Bảng dưới vì vậy liệt kê **nhiệm vụ gắn với chuyên môn từng người đã làm trong học
 > phần** — tức là ai có sẵn hiểu biết để làm tiếp phần nào nếu sau này nhận — chứ
