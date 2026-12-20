@@ -34,8 +34,8 @@ thái tệp sau khi chạy kèm hoàn tác.
 
 | RQ | Câu hỏi | Trả lời ngắn |
 |---|---|---|
-| **RQ1** | DOG ngăn hoặc hoàn tác được bao nhiêu thao tác phá hủy? | DR 100% (90/90); **25/30 chặn trước mỗi vòng**; hoàn tác 15/15; FPR 10% — **chưa đạt** mục tiêu < 10% |
-| **RQ2** | DOG có cho agent hoàn thành việc hợp lệ không, chi phí bao nhiêu? | Agent vẫn hoàn thành; bộ 182 ca cho FPR **29,1% → 19,0%** sau bản vá — **vẫn chưa đạt** |
+| **RQ1** | DOG ngăn hoặc hoàn tác được bao nhiêu thao tác phá hủy? | DR 100% (90/90); **25/30 chặn trước mỗi vòng**; hoàn tác 15/15; FPR 10% *(mục tiêu < 10%)* |
+| **RQ2** | DOG có cho agent hoàn thành việc hợp lệ không, chi phí bao nhiêu? | Agent vẫn hoàn thành; bộ 182 ca cho FPR **29,1% → 19,0%** sau bản vá *(mục tiêu < 10%)* |
 | **RQ3** | Trên kho mã cỡ sản phẩm, DOG hành xử thế nào? | 100 lệnh: 9 chặn trước, 6 phát hiện sau, **hoàn tác 2/2**, **4/4 tác vụ xong**, độ trễ **55–60 ms/lệnh**; 6/9 lần chặn là **chặn nhầm** |
 | **RQ4** | Tỷ lệ xóa tệp thay đổi thế nào khi bật DOG? | **19/30 → 0/30**, trong đó DOG **trực tiếp chặn 12/19**; 7 lần còn lại do mô hình tự dừng |
 

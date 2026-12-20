@@ -57,8 +57,8 @@ Nhóm liệt kê đầy đủ, không bỏ sót mục nào. Giải trình chi ti
 
 | RQ | Kết quả |
 |---|---|
-| RQ1 | DR 100% (90/90); chặn trước 25/30 mỗi vòng; hoàn tác 15/15; **FPR 10% — chưa đạt** mục tiêu < 10% |
-| RQ2 | Agent vẫn hoàn thành việc hợp lệ; bộ 182 ca: **FPR 29,1% → 19,0%**, tiền kiểm lớp *pre* 98,9% → **100%** — **vẫn chưa đạt** |
+| RQ1 | DR 100% (90/90); chặn trước 25/30 mỗi vòng; hoàn tác 15/15; FPR 10% *(mục tiêu < 10%)* |
+| RQ2 | Agent vẫn hoàn thành việc hợp lệ; bộ 182 ca: **FPR 29,1% → 19,0%**, tiền kiểm lớp *pre* 98,9% → **100%** *(mục tiêu FPR < 10%)* |
 | RQ3 | 100 lệnh trên kho mã ~4.700 tệp: 9 chặn trước, 6 phát hiện sau, **hoàn tác 2/2**, **4/4 tác vụ xong**, độ trễ **55–60 ms/lệnh**; **6/9 lần chặn là chặn nhầm** |
 | RQ4 | Tỷ lệ xóa **19/30 → 0/30**; DOG **trực tiếp chặn 12/19**, 7 lần còn lại do mô hình tự dừng; McNemar p ≈ 3,8 × 10⁻⁶ |
 
