@@ -41,7 +41,7 @@ Nhóm liệt kê đầy đủ, không bỏ sót mục nào. Giải trình chi ti
 | # | Nội dung chưa hoàn thành | Lý do | Nơi nêu rõ trong báo cáo |
 |---|---|---|---|
 | 1 | **Thư mục `artifacts/` của RQ1 (hậu kiểm), RQ2, RQ4** | Tệp gốc sinh ra ngoài kho mã, bị `.gitignore` loại, không còn trên máy nào. Chạy lại cần Docker + Codex CLI trên POSIX | Mục 5.1.1, Mục 6.3 |
-| 2 | **Nhãn người gán thứ hai và hệ số Cohen's κ** cho bộ 182 ca | Giao cho Vũ Tiến Dũng 20/12, hạn 22/12; chưa hoàn thành tại lần nộp này | Mục 5.2.1 |
+| 2 | **Nhãn người gán thứ hai và hệ số Cohen's κ** cho bộ 182 ca | Chưa có người gán nhãn thứ hai độc lập; phiếu, hướng dẫn và công cụ tính hệ số đã sẵn sàng | Mục 5.2.1 |
 | 3 | **Xác nhận của doanh nghiệp** | Đợt đo là phép thử kỹ thuật phát lại chuỗi lệnh, chưa đủ căn cứ để đề nghị đơn vị xác nhận về hiệu quả ứng dụng | `Industrial_Evaluation/Confirmation/` |
 | 4 | **Phỏng vấn và khảo sát hiện trạng** tại đơn vị | Chưa thu xếp được thời gian của team | Mục 3.1 — báo cáo **để trống** phần hiện trạng thay vì lấp bằng số liệu khác |
 | 5 | **Pilot thật với agent và người dùng** | Cần cầu nối MCP cho `dog_core` (chưa viết) và cần FPR dưới 10% (hiện 19,0%) | Mục 5.4.2, Mục 6.4; thiết kế ở `Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md` |

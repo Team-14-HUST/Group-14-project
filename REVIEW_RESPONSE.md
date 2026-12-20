@@ -33,7 +33,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 | `Code/dog/` không nạp được (`No module named 'dog.evidence'`) | Bổ sung `evidence.py`, `guard.py`, `runner.py` từ prototype; tách `tests/test_dog.py` cũ thành `tests/test_provenance.py` | `45611b6`; `cd Code && python -m unittest discover -s tests` | Đã xử lý |
 | Mâu thuẫn về người gán nhãn chặn nhầm giữa tài liệu nội bộ và báo cáo | `CAU_HOI_LAM_RO.md`, `PILOT_DOG_TONG_HOP.md`, `TONG_HOP.md` ghi rõ cách đang dùng là **quy tắc máy gán** (`label_blocked.py`), đánh dấu phương án "dev xác nhận + người thứ hai tính κ" là **kế hoạch cũ đã bỏ** | `2e6641d` | Đã xử lý |
 | Commit `artifacts/` của RQ1, RQ2, RQ4 | **Chưa làm được.** Quy tắc `/artifacts/` trong `.gitignore` đã gỡ, nhưng các tệp gốc sinh ra ngoài kho mã trên máy chạy thực nghiệm ngày 13/11/2026 và không còn tìm lại được. [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md) ghi đúng từng đường dẫn cần có và cách chạy lại. Ba phép đo này cần Docker + Codex CLI trên POSIX, nhóm không có môi trường đó trước hạn nộp | [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md); [`REPRODUCE.md` Mức 2](REPRODUCE.md) | **Chưa xử lý** |
-| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | **Đã thực hiện.** Phiếu, hướng dẫn và `kappa.py` đã sẵn sàng; giao cho Vũ Tiến Dũng ngày 20/12, hạn 22/12 — thành viên duy nhất chưa tiếp xúc bộ nhãn thứ nhất nên giữ được tính độc lập. Đã sửa một lỗi khiến `kappa.py` hỏng khi đọc CSV do Excel lưu. Báo cáo **ghi rõ hạn chế tại Mục 5.2.1** thay vì giấu | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống) | **Đã thực hiện** |
+| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | Phiếu [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv), hướng dẫn và `kappa.py` đã sẵn sàng; chưa có người gán nhãn thứ hai độc lập. Đã sửa một lỗi khiến `kappa.py` hỏng khi đọc CSV do Excel lưu. Báo cáo **ghi rõ hạn chế tại Mục 5.2.1** thay vì giấu | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống) | **Chưa xử lý** |
 
 ### A.2 Nhóm P1 — nâng chất lượng
 
@@ -41,7 +41,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 |---|---|---|---|
 | Giảm chặn nhầm: cho `git status`, `git diff`, `git log` qua bằng phép kiểm mức đối số | Đã làm đúng khuôn mẫu `_check_find`: `_check_git` cho qua 25 lệnh con chỉ đọc, chặn mọi lệnh con ghi, mọi tuỳ chọn toàn cục đứng trước lệnh con (`git -c`, `--exec-path`) và các cờ ghi tệp. Thêm `_check_copy_target`. Bảng trước/sau ở Mục 5.2.1 | `45611b6`; [`Code/dog/policy.py`](Code/dog/policy.py); `Code/benchmark/results/results_v2_before_git_fix.json` vs `results_v2.json` | Đã xử lý |
 | Bản thảo arXiv tiếng Anh 10–12 trang | Đã viết: [`Paper/LaTeX/main.tex`](Paper/LaTeX/main.tex) đủ 11 thành phần thầy yêu cầu, biên dịch ra [`Paper/Manuscript.pdf`](Paper/Manuscript.pdf) | tệp này | Đã xử lý |
-| Bản arXiv không được đứng tên thành viên không đóng góp | Bản tiếng Anh chỉ đứng tên **7 thành viên có đóng góp**; Vũ Tiến Dũng không có trong danh sách tác giả. Bản tiếng Việt giữ đủ 8 tên theo khuôn khổ môn học, kèm ghi chú ở Phụ lục C | [`Paper/LaTeX/main.tex`](Paper/LaTeX/main.tex), khối `\author`; [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) | Đã xử lý |
+| Bản arXiv không được đứng tên thành viên không đóng góp | Bản tiếng Anh chỉ đứng tên **7 thành viên có đóng góp**. Bản tiếng Việt giữ đủ 8 tên theo khuôn khổ môn học, kèm ghi chú ở Phụ lục C | [`Paper/LaTeX/main.tex`](Paper/LaTeX/main.tex), khối `\author`; [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) | Đã xử lý |
 | Pilot thật: 2–4 kỹ sư dùng Codex với DOG trên việc thật 2–3 ngày | **Chưa làm được** trong thời gian còn lại. Thiết kế đầy đủ của đợt thử này (số người, số ngày, chỉ số, phiếu Likert, cách gán nhãn) đã viết sẵn ở [`Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md`](Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md) và Mục 6.4 của báo cáo | [`Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md`](Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md) | **Chưa xử lý** |
 | Phỏng vấn 4–6 người của team về sự cố agent 3–6 tháng gần đây | **Chưa làm được.** Bộ câu hỏi phỏng vấn bán cấu trúc đã soạn sẵn tại [`Industrial_Evaluation/Survey/INTERVIEW_GUIDE.md`](Industrial_Evaluation/Survey/INTERVIEW_GUIDE.md); chưa thực hiện buổi nào. Báo cáo **không** dùng số liệu thay thế nào cho phần hiện trạng | [`Industrial_Evaluation/Survey/`](Industrial_Evaluation/Survey/) | **Chưa xử lý** |
 | Chạy lại kịch bản RQ3 trên tag công khai `v1.79.1-stable` | **Chưa làm được.** Cần tải kho LiteLLM và dựng worktree; nêu ở Mục 6.4 như việc tiếp theo | — | **Chưa xử lý** |
@@ -126,9 +126,8 @@ Số đúng kiểm lại được bằng:
 |---|---|---|
 | Đã xử lý | 31 | Nêu ở các mục A.1--A.3, B và C |
 | Xử lý một phần | 2 | Mô hình nền của RQ2; nhật ký truy vấn tài liệu |
-| Đã thực hiện | 1 | Nhãn người gán thứ hai và hệ số κ — giao ngày 20/12, hạn 22/12 |
-| **Chưa xử lý** | **6** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người của doanh nghiệp (3) |
+| **Chưa xử lý** | **7** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người gán nhãn thứ hai (1), người của doanh nghiệp (3) |
 
-Sáu mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
+Bảy mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
 mỗi mục đều có một câu trong báo cáo nêu rõ giới hạn tương ứng (Mục 5.2.1, Mục 5.4.2,
 Mục 5.7 *Các mối đe dọa đến tính giá trị*, và Mục 6.3 *Hạn chế*).

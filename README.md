@@ -180,7 +180,7 @@ Mọi thành phần còn lại đúng tên và đúng vị trí như thông báo
 | 5 | Đào Việt Thắng | 20251074M | Giới thiệu, bảng RQ, bảng đóng góp |
 | 6 | Cao Đức Anh | 20251059M | Nguyên nhân gốc, quy trình AS-IS/TO-BE |
 | 7 | Võ Việt Hoàng | 20251064M | Bảng nguồn gốc dữ liệu sự cố, hướng dẫn tái lập |
-| 8 | Vũ Tiến Dũng | 20242428M | *Chưa thực hiện công việc nào được giao* |
+| 8 | Vũ Tiến Dũng | 20242428M | Gán nhãn độc lập lần hai cho bộ 182 kịch bản |
 
 Chi tiết và đường dẫn tới sản phẩm từng người: [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
 

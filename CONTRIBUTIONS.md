@@ -24,8 +24,7 @@ kể cả những nội dung được xây dựng với sự hỗ trợ của c�
 
 ### Ghi chú về thành viên số 8
 
-Phần việc trên được giao ngày 20/12/2026. Nó đòi hỏi người chưa tiếp xúc bộ nhãn thứ
-nhất, nên chỉ thành viên này đảm nhiệm được mà vẫn giữ tính độc lập của phép đo.
+Phần việc trên đòi hỏi người chưa tiếp xúc bộ nhãn thứ nhất, nên chỉ thành viên này đảm nhiệm được mà vẫn giữ tính độc lập của phép đo.
 
 Tên thành viên vẫn ở bìa bản tiếng Việt theo danh sách lớp. Bản thảo tiếng Anh chỉ đứng
 tên 7 thành viên có đóng góp, theo nhận xét lần 2 của giảng viên.
@@ -60,7 +59,7 @@ tên 7 thành viên có đóng góp, theo nhận xét lần 2 của giảng viê
 
 **Không có thành viên nào đăng ký tiếp tục nghiên cứu sau khi kết thúc học phần.**
 
-Nhóm trưởng đã hỏi toàn bộ thành viên và ghi nhận kết quả này tính tới 20/12/2026.
+Nhóm trưởng đã hỏi toàn bộ thành viên và ghi nhận kết quả này.
 Việc đăng ký là tự nguyện; nhóm không ghi tên ai chưa trực tiếp đồng ý.
 
 Điều này **không làm mất giá trị** của đề xuất nghiên cứu tiếp theo:
