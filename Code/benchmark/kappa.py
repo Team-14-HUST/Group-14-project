@@ -47,7 +47,8 @@ def main() -> None:
         print(f"Đã tạo {path_b.name} với {len(scenarios)} dòng.")
         return
 
-    with path_b.open(encoding="utf-8") as handle:
+    # utf-8-sig doc duoc ca tep do Excel luu kem BOM, lan tep khong co BOM
+    with path_b.open(encoding="utf-8-sig") as handle:
         b = {row["id"]: row["label_b"].strip().lower() for row in csv.DictReader(handle)}
     bad = [s["id"] for s in scenarios if b.get(s["id"]) not in LABELS]
     if bad:

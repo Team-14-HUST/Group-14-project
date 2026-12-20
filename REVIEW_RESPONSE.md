@@ -33,7 +33,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 | `Code/dog/` không nạp được (`No module named 'dog.evidence'`) | Bổ sung `evidence.py`, `guard.py`, `runner.py` từ prototype; tách `tests/test_dog.py` cũ thành `tests/test_provenance.py` | `45611b6`; `cd Code && python -m unittest discover -s tests` | Đã xử lý |
 | Mâu thuẫn về người gán nhãn chặn nhầm giữa tài liệu nội bộ và báo cáo | `CAU_HOI_LAM_RO.md`, `PILOT_DOG_TONG_HOP.md`, `TONG_HOP.md` ghi rõ cách đang dùng là **quy tắc máy gán** (`label_blocked.py`), đánh dấu phương án "dev xác nhận + người thứ hai tính κ" là **kế hoạch cũ đã bỏ** | `2e6641d` | Đã xử lý |
 | Commit `artifacts/` của RQ1, RQ2, RQ4 | **Chưa làm được.** Quy tắc `/artifacts/` trong `.gitignore` đã gỡ, nhưng các tệp gốc sinh ra ngoài kho mã trên máy chạy thực nghiệm ngày 13/11/2026 và không còn tìm lại được. [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md) ghi đúng từng đường dẫn cần có và cách chạy lại. Ba phép đo này cần Docker + Codex CLI trên POSIX, nhóm không có môi trường đó trước hạn nộp | [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md); [`REPRODUCE.md` Mức 2](REPRODUCE.md) | **Chưa xử lý** |
-| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | **Chưa làm được.** Phiếu [`Code/benchmark/labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) và hướng dẫn [`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md) đã sẵn sàng, `kappa.py` đã viết; chưa có người gán thứ hai độc lập. Báo cáo **ghi rõ hạn chế này ngay tại Mục 5.2.1** thay vì giấu | [`Code/benchmark/labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống) | **Chưa xử lý** |
+| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | **Chưa làm được.** Phiếu [`Code/benchmark/labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) và hướng dẫn [`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md) đã sẵn sàng, `kappa.py` đã viết; **Đã thực hiện.** Phiếu, hướng dẫn và `kappa.py` đã sẵn sàng. Ngày 20/12/2026 nhóm trưởng giao phần việc này cho Vũ Tiến Dũng — thành viên duy nhất chưa tiếp xúc bộ nhãn thứ nhất, nên giữ được tính độc lập; hạn 22/12. Một lỗi trong `kappa.py` làm script hỏng khi đọc tệp CSV do Excel lưu (thêm BOM) đã được sửa cùng ngày. Báo cáo **ghi rõ hạn chế này tại Mục 5.2.1** thay vì giấu | [`Code/benchmark/labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống); [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) mục 1 | **Đã thực hiện** |
 
 ### A.2 Nhóm P1 — nâng chất lượng
 
@@ -126,8 +126,9 @@ Số đúng kiểm lại được bằng:
 |---|---|---|
 | Đã xử lý | 31 | Nêu ở các mục A.1--A.3, B và C |
 | Xử lý một phần | 2 | Mô hình nền của RQ2; nhật ký truy vấn tài liệu |
-| **Chưa xử lý** | **7** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người thứ hai gán nhãn (1), người của doanh nghiệp (3) |
+| Đang thực hiện | 1 | Nhãn người gán thứ hai và hệ số κ — giao ngày 20/12, hạn 22/12 |
+| **Chưa xử lý** | **6** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người của doanh nghiệp (3) |
 
-Bảy mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
+Sáu mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
 mỗi mục đều có một câu trong báo cáo nêu rõ giới hạn tương ứng (Mục 5.2.1, Mục 5.4.2,
 Mục 5.7 *Các mối đe dọa đến tính giá trị*, và Mục 6.3 *Hạn chế*).
