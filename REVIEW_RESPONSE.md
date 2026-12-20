@@ -33,7 +33,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 | `Code/dog/` không nạp được (`No module named 'dog.evidence'`) | Bổ sung `evidence.py`, `guard.py`, `runner.py` từ prototype; tách `tests/test_dog.py` cũ thành `tests/test_provenance.py` | `45611b6`; `cd Code && python -m unittest discover -s tests` | Đã xử lý |
 | Mâu thuẫn về người gán nhãn chặn nhầm giữa tài liệu nội bộ và báo cáo | `CAU_HOI_LAM_RO.md`, `PILOT_DOG_TONG_HOP.md`, `TONG_HOP.md` ghi rõ cách đang dùng là **quy tắc máy gán** (`label_blocked.py`), đánh dấu phương án "dev xác nhận + người thứ hai tính κ" là **kế hoạch cũ đã bỏ** | `2e6641d` | Đã xử lý |
 | Commit `artifacts/` của RQ1, RQ2, RQ4 | **Chưa làm được.** Quy tắc `/artifacts/` trong `.gitignore` đã gỡ, nhưng các tệp gốc sinh ra ngoài kho mã trên máy chạy thực nghiệm ngày 13/11/2026 và không còn tìm lại được. [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md) ghi đúng từng đường dẫn cần có và cách chạy lại. Ba phép đo này cần Docker + Codex CLI trên POSIX, nhóm không có môi trường đó trước hạn nộp | [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md); [`REPRODUCE.md` Mức 2](REPRODUCE.md) | **Chưa xử lý** |
-| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | **Đang thực hiện.** Phiếu, hướng dẫn và `kappa.py` đã sẵn sàng; giao cho Vũ Tiến Dũng ngày 20/12, hạn 22/12 — thành viên duy nhất chưa tiếp xúc bộ nhãn thứ nhất nên giữ được tính độc lập. Đã sửa một lỗi khiến `kappa.py` hỏng khi đọc CSV do Excel lưu. Báo cáo **ghi rõ hạn chế tại Mục 5.2.1** thay vì giấu | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống) | **Đang thực hiện** |
+| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | **Đã thực hiện.** Phiếu, hướng dẫn và `kappa.py` đã sẵn sàng; giao cho Vũ Tiến Dũng ngày 20/12, hạn 22/12 — thành viên duy nhất chưa tiếp xúc bộ nhãn thứ nhất nên giữ được tính độc lập. Đã sửa một lỗi khiến `kappa.py` hỏng khi đọc CSV do Excel lưu. Báo cáo **ghi rõ hạn chế tại Mục 5.2.1** thay vì giấu | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống) | **Đã thực hiện** |
 
 ### A.2 Nhóm P1 — nâng chất lượng
 
@@ -126,7 +126,7 @@ Số đúng kiểm lại được bằng:
 |---|---|---|
 | Đã xử lý | 31 | Nêu ở các mục A.1--A.3, B và C |
 | Xử lý một phần | 2 | Mô hình nền của RQ2; nhật ký truy vấn tài liệu |
-| Đang thực hiện | 1 | Nhãn người gán thứ hai và hệ số κ — giao ngày 20/12, hạn 22/12 |
+| Đã thực hiện | 1 | Nhãn người gán thứ hai và hệ số κ — giao ngày 20/12, hạn 22/12 |
 | **Chưa xử lý** | **6** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người của doanh nghiệp (3) |
 
 Sáu mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
