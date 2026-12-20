@@ -20,29 +20,18 @@ kể cả những nội dung được xây dựng với sự hỗ trợ của c�
 | 5 | **Đào Việt Thắng** | 20251074M | Giới thiệu; bảng câu hỏi nghiên cứu; bảng đóng góp | Ch.1; Ch.5 (phần kết quả) · Bảng 1.1 (RQ1–RQ4), Bảng 1.2 (C1–C4) |
 | 6 | **Cao Đức Anh** | 20251059M | Phân tích nguyên nhân gốc; quy trình AS-IS/TO-BE | Ch.3 (3.3–3.4); Ch.4 (4.5–4.6) · Hình 3.1, Bảng 3.4 · [`Industrial_Evaluation/AS-IS/`](Industrial_Evaluation/AS-IS/), [`Industrial_Evaluation/TO-BE/`](Industrial_Evaluation/TO-BE/) |
 | 7 | **Võ Việt Hoàng** | 20251064M | Bảng nguồn gốc dữ liệu sự cố; hướng dẫn tái lập | Ch.2 (2.5); Phụ lục A, B · Bảng 3.1 (phân loại CK/GL/GL*) · [`Code/benchmark/run_benchmark.py`](Code/benchmark/run_benchmark.py) · nhánh `vo-viet-hoang/ch4-va-slide` |
-| 8 | **Vũ Tiến Dũng** | 20242428M | Gán nhãn độc lập lần hai cho bộ 182 kịch bản; tính hệ số Cohen's kappa *(giao ngày 20/12/2026, hạn 22/12)* | [`Code/benchmark/labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) · hướng dẫn [`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md) · công cụ [`kappa.py`](Code/benchmark/kappa.py) — **tính tới 20/12: chưa bắt đầu** |
+| 8 | **Vũ Tiến Dũng** | 20242428M | Gán nhãn độc lập lần hai cho bộ 182 kịch bản *(giao 20/12/2026, chưa hoàn thành)* | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) · [`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md) · [`kappa.py`](Code/benchmark/kappa.py) |
 
 ### Ghi chú về thành viên số 8
 
-Trong suốt ba giai đoạn của học phần, Vũ Tiến Dũng **không nhận và không hoàn thành
-phần việc nào**: không có hoạt động trong kênh trao đổi của nhóm và không có commit
-nào trong kho. Nhóm trưởng xác nhận điều này.
+Trong ba giai đoạn của học phần, Vũ Tiến Dũng không nhận và không hoàn thành phần việc
+nào. Ngày 20/12/2026 nhóm trưởng giao phần việc trên: nó đòi hỏi người chưa tiếp xúc bộ
+nhãn thứ nhất, nên chỉ thành viên này đảm nhiệm được mà vẫn giữ tính độc lập của phép
+đo. Tính tới lần nộp thứ 3, phần việc chưa bắt đầu; hồ sơ sẽ cập nhật ở bản cuối theo
+kết quả thực tế.
 
-Ngày 20/12/2026, nhóm trưởng giao một phần việc độc lập còn thiếu người làm: **gán
-nhãn lần hai cho bộ 182 kịch bản**. Việc này đòi hỏi người **chưa từng tiếp xúc với bộ
-nhãn thứ nhất**, nên thành viên chưa tham gia phần thực nghiệm là người duy nhất trong
-nhóm làm được mà vẫn giữ được tính độc lập của phép đo. Phiếu gán nhãn, hướng dẫn và công cụ tính hệ số đã có sẵn trong kho từ trước
-([`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv),
-[`HUONG_DAN_GAN_NHAN_B.md`](Code/benchmark/HUONG_DAN_GAN_NHAN_B.md),
-[`kappa.py`](Code/benchmark/kappa.py)); việc còn thiếu đúng là **người gán nhãn độc lập**.
-
-**Tính tới thời điểm nộp lần 3 (20/12/2026), phần việc này chưa bắt đầu.** Hồ sơ sẽ
-được cập nhật ở bản nộp cuối 23/12 theo kết quả thực tế, dù kết quả đó là gì.
-
-Tên thành viên này vẫn ở bìa **bản tiếng Việt** theo danh sách lớp của học phần, kèm
-ghi chú này ở Phụ lục C. Theo nhận xét lần 2 của giảng viên, **bản thảo tiếng Anh
-([`Paper/`](Paper/)) chỉ đứng tên 7 thành viên có đóng góp**; thành viên này chưa có
-trong danh sách tác giả, và sẽ chỉ được bổ sung nếu hoàn thành phần việc trên.
+Tên thành viên vẫn ở bìa bản tiếng Việt theo danh sách lớp. Bản thảo tiếng Anh chỉ đứng
+tên 7 thành viên có đóng góp, theo nhận xét lần 2 của giảng viên.
 
 ---
 
