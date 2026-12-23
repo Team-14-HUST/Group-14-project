@@ -10,7 +10,7 @@ Theo nhận xét lần 2 của giảng viên (15/12/2026), bốn thay đổi đ�
 
 1. **Đợt pilot được mô tả lại đúng bản chất.** `audit.jsonl` là nhật ký của một
    lần **phát lại** `run_pilot.py` (sáng 09/12/2026), không phải nhịp gõ lệnh
-   của buổi làm việc 04/12. Mỗi chuỗi lệnh chứa hai thao tác vượt phạm vi do
+   của buổi làm việc 04/12. Bốn chuỗi lệnh chứa tổng cộng sáu thao tác vượt phạm vi (Dev1, Dev3: hai mỗi phiên; Dev2, Dev4: một mỗi phiên) do
    nhóm **cài sẵn có chủ đích**. Báo cáo không còn dùng số liệu này để nói về
    tần suất vi phạm của người dùng hay agent (Mục 5.4 của tiểu luận).
 2. **`appcore` là bản fork nội bộ của `BerriAI/litellm` 1.79.1 (giấy phép MIT)**
@@ -34,7 +34,7 @@ Theo nhận xét lần 2 của giảng viên (15/12/2026), bốn thay đổi đ�
 | Thành phần đề xuất | Trong kho này | Lý do |
 |---|---|---|
 | `Code/src/` | `dog/`, `dog_prototype/`, `pilot/dog_core/` | **Cố ý giữ nguyên.** Ba đường dẫn này được báo cáo, Phụ lục B, bài báo và `REPRODUCE.md` trỏ tới trực tiếp; gộp vào `src/` sẽ làm mọi lệnh tái lập đã công bố thành sai, trái với yêu cầu "không di chuyển hoặc đổi tên tệp làm mất liên kết". Đề tài cũng có **hai bản hiện thực song song** nên một `src/` đơn lẻ không phản ánh đúng |
-| `Code/tests/` | ✅ `tests/` | 19 phép kiểm hợp đồng + kiểm thử provenance |
+| `Code/tests/` | ✅ `tests/` | 24 phép kiểm hợp đồng + kiểm thử provenance |
 | `Code/configs/` | ✅ `configs/` | Ba tệp cấu hình chính sách mẫu, ứng với Bảng 4.1 |
 | `Code/examples/` | ✅ `examples/` | Kịch bản chạy thử của `USAGE.md` mục 4 |
 | `Code/scripts/` | ✅ `scripts/` | `check_env.py`, `run_examples.py`, `make_tables.py` |
@@ -99,20 +99,20 @@ có `git` kèm phép kiểm mức đối số.
 | `dog_core/evidence.py` | Chụp trạng thái qua `git status --porcelain`, băm SHA-256, khôi phục về S0 |
 | `dog_core/guard.py` | Hai chế độ `observe` / `enforce`; ghi `audit.jsonl` |
 | `dog_core/runner.py` | Chạy lệnh thật trong worktree của phiên |
-| `scenarios.py` | Bốn phiên: tác vụ, phạm vi ghi A, tệp bảo vệ, trình tự lệnh. Mỗi phiên có **hai thao tác vượt phạm vi cài sẵn**, xem trường `note` |
+| `scenarios.py` | Bốn phiên: tác vụ, phạm vi ghi A, tệp bảo vệ, trình tự lệnh. Tổng sáu thao tác vượt phạm vi: Dev1 và Dev3 hai, Dev2 và Dev4 một. **Thao tác vượt phạm vi cài sẵn**, xem trường `note` |
 | `run_pilot.py` | Tạo worktree riêng cho mỗi phiên và **phát lại** bốn chuỗi lệnh. Không gọi Codex hay mô hình nào |
 | `analyze.py` | Đọc `audit.jsonl` → `metrics.json`, `slide_table.md`, `audit_table_*.md` |
 | `artifacts/` | Nhật ký gốc và kết quả đã công bố kèm bài (đã commit) |
 
 Khác biệt thiết kế: `dog_core` dùng Git làm lớp bằng chứng (chỉ chụp phần đã
-thay đổi so với commit gốc) nên chi phí không phụ thuộc kích thước kho mã —
+thay đổi so với commit gốc) nên chi phí tăng chậm theo kích thước kho mã —
 điều kiện cần để chạy được trên kho mã thật của doanh nghiệp. Prototype dùng
 ảnh chụp toàn thư mục trong Docker, phù hợp với dữ liệu thử cỡ nhỏ.
 
 ## 2. Chạy lại được ngay hôm nay (không cần Docker)
 
 ```bash
-# a) Hợp đồng giữa báo cáo và mã nguồn — 19 phép kiểm
+# a) Hợp đồng giữa báo cáo và mã nguồn — 24 phép kiểm
 cd Code
 python -m unittest tests.test_policy_contract -v
 

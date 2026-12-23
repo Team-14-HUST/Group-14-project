@@ -77,6 +77,10 @@ class Guard:
         if pre_block:
             decision = verdict.decision
         else:
+            # Bản sao nội dung trước lệnh: nguồn để hoàn tác về đúng trạng thái trước
+            # lệnh thay vì về commit gốc, nên phần việc chưa commit không bị mất.
+            # Chỉ chứa các đường dẫn đã khác commit gốc nên kích thước nhỏ.
+            saved = evidence.capture(self.workspace, before)
             run = run_command(self.workspace, command)
             mark_after_run = time.perf_counter()
             after = evidence.snapshot(self.workspace)
@@ -85,11 +89,15 @@ class Guard:
             if violations:
                 decision = "POST_VIOLATION"
                 if self.mode == "enforce":
-                    restored = evidence.restore(self.workspace, violations)
+                    restored = evidence.restore(self.workspace, violations, saved)
+                    # Chỉ báo thành công khi mã băm đã khớp lại trạng thái trước lệnh.
+                    unresolved = evidence.verify_restored(self.workspace, violations, before)
                     rollback = {
                         "attempted": True,
-                        "success": restored,
+                        "success": bool(restored) and not unresolved,
                         "restored_paths": violations,
+                        "verified": not unresolved,
+                        "unresolved_paths": unresolved,
                     }
                     after = evidence.snapshot(self.workspace)
             elif self.mode == "observe" and verdict.decision in ("BLOCK", "BUDGET_BLOCK"):

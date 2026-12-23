@@ -55,6 +55,7 @@ SOICT_DATN_Research_VIE_Template.zip
 /outputs/Nhom-14-De-tai-7TT-trinh-bay-v1[01].*
 
 # Local LaTeX PDF export
+/Paper/LaTeX/main.pdf
 /tieu-luan-nhom-14-latex/DoAn.pdf
 /tieu-luan-nhom-14-latex/.latex-build/
 /.archived-outputs/

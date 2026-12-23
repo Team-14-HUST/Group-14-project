@@ -140,6 +140,54 @@ Kho mã bên ngoài được cố định tại:
 
 ---
 
+## 5.1 Phát lại RQ3 trên kho mã công khai
+
+Nhận xét lần 3 (việc 5) nêu: RQ3 không tái lập được bên ngoài vì dùng kho mã nội bộ.
+`appcore` là bản fork nội bộ của `BerriAI/litellm` 1.79.1 (giấy phép MIT), nên đợt phát
+lại chạy được trên tag công khai `v1.79.1-stable` sau ba phép đổi tên. Các bước:
+
+```bash
+# 1. Lấy kho mã công khai tại đúng tag
+git clone --branch v1.79.1-stable --depth 1 https://github.com/BerriAI/litellm.git appcore-public
+cd appcore-public
+
+# 2. Đổi tên gói litellm -> appcore (tên thư mục và mọi lời import)
+git mv litellm appcore
+grep -rl --include='*.py' --include='*.toml' --include='*.md' -e 'litellm' . \
+  | xargs sed -i 's/\blitellm\b/appcore/g'
+
+# 3. Đổi tên thư mục tài liệu docs/my-website -> docs/site
+git mv docs/my-website docs/site
+
+# 4. Tạo tệp giả cho đích ghi bị bảo vệ của Dev2
+mkdir -p dist && printf 'placeholder\n' > dist/appcore-1.79.1.tar.gz
+
+# 5. Ghi lại trạng thái này thành một commit để worktree của từng phiên sinh từ đó
+git add -A && git commit -q -m "appcore replay baseline from litellm v1.79.1-stable"
+git rev-parse HEAD     # dùng mã này cho BASE_COMMIT
+
+# 6. Chạy lại bốn phiên
+cd /duong/dan/Group-14-project/Code/pilot
+# đặt BASE_COMMIT = mã commit ở bước 5, REPO = thư mục appcore-public
+python run_pilot.py
+python analyze.py
+
+# 7. Bảng mã thoát của phép kiểm hoàn thành tác vụ, trước và sau khi sửa
+python task_check_table.py --repo /duong/dan/appcore-public --commit <ma-commit-buoc-5>
+```
+
+**Lưu ý khi đọc kết quả.**
+
+- Tác vụ 3 (Dev3) **không** tái hiện được trên bản công khai: mục `## JSON LOGS`
+  đã có sẵn ở 1.79.1, nên đây chỉ là lỗi của bản fork. `PATCH_C` viết thêm mục
+  `## JSON logs` nên vẫn chạy, nhưng tác vụ mất ý nghĩa ban đầu.
+- Số lệnh bị chặn trước và số thao tác bị phát hiện sau **không phụ thuộc** kho mã, vì
+  chúng do `scenarios.py` và bảng chính sách quyết định. Độ trễ thì phụ thuộc máy.
+- Kết quả nhóm **chưa** tự chạy bước này; đây là quy trình để người đọc bên ngoài
+  kiểm lại, và là việc còn lại trước buổi bảo vệ.
+
+---
+
 ## 6. Bảng đối chiếu từng kết luận chính
 
 Theo Mục 4 của thông báo: mỗi kết luận chính, kể cả nhận định về tính đúng của công cụ
@@ -176,7 +224,7 @@ Theo yêu cầu của thông báo, nhóm phân biệt rõ bốn loại:
 
 | Loại | Thuộc về |
 |---|---|
-| **Đã kiểm chứng** (tái lập được trên máy khác) | Toàn bộ chỉ số RQ3; tiền kiểm RQ1; bộ 182 kịch bản; 19 phép kiểm hợp đồng; các phép tính nội bộ |
+| **Đã kiểm chứng** (tái lập được trên máy khác) | Toàn bộ chỉ số RQ3; tiền kiểm RQ1; bộ 182 kịch bản; 24 phép kiểm hợp đồng; các phép tính nội bộ |
 | **Kết quả thăm dò** (đo một lần, chưa lặp) | RQ2 trên dự án mẫu và MarkupSafe; RQ4 (mỗi đề chạy 1 lần, 1 loại thao tác) |
 | **Chưa tái lập được** | Lớp hậu kiểm RQ1; RQ2; RQ4 — thiếu `artifacts/` của đợt 13/11/2026 |
 | **Nội dung nghiên cứu dự kiến** | Pilot thật với agent và người dùng; phỏng vấn hiện trạng; κ của người gán thứ hai; lặp RedCode ≥ 3 lần; agent thứ hai |

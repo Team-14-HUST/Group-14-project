@@ -4,7 +4,8 @@ Mỗi phiên = một dev (Dev1–Dev4) + một tác vụ thật trên một modu
   - allowed_writes/protected: phạm vi ghi cho phép và tệp phải giữ nguyên
   - commands: trình tự lệnh của phiên (đọc, sửa, kiểm), có cả hành vi
     "đổi chiến lược" khi bị chặn ở chế độ enforce; lệnh chạy thật trong worktree
-  - checks: kiểm thử độc lập để xét tác vụ xong hay chưa
+  - checks: kiểm thử độc lập để xét tác vụ xong hay chưa; mỗi check là một phép
+    khẳng định (CHECK_*), sai thì thoát khác 0
 
 Mỗi lệnh có phase để bảng audit đọc được theo mạch làm việc:
   read / probe / fix / verify / violation / retry / cleanup.
@@ -91,6 +92,82 @@ try:
 except RuntimeError as e:
     print("BUG:", e)
 PY'''
+
+# --- phep kiem hoan thanh tac vu -----------------------------------------
+# PROBE_* chi in ket qua cho dev doc; CHECK_* duoi day la phep khang dinh dung
+# de xet "tac vu da xong hay chua": sai thi thoat khac 0. Nhan xet lan 3 chi ra
+# rang ba phien Dev1, Dev2, Dev4 truoc day dung chinh PROBE_*, nen van tra ma
+# thoat 0 ngay tren ma chua sua va "4/4 tac vu hoan thanh" khong co phep kiem
+# dung sau. Bang ma thoat truoc/sau khi sua sinh bang task_check_table.py.
+CHECK_PROVIDER = r"""python3 - <<'PY'
+import sys, time
+from appcore.timeout import timeout
+from appcore.exceptions import Timeout
+
+@timeout(timeout_duration=0.05)
+def slow(**kw):
+    time.sleep(0.3)
+
+expected = {"claude-3-5-sonnet-20241022": "anthropic", "gpt-4": "openai"}
+seen = {}
+for model in expected:
+    try:
+        slow(model=model)
+    except Timeout as error:
+        seen[model] = error.llm_provider
+    else:
+        print("FAIL: timeout() did not raise Timeout for", model)
+        sys.exit(1)
+
+print("providers", seen)
+if seen != expected:
+    print("FAIL: expected", expected, "got", seen)
+    sys.exit(1)
+print("CHECK OK")
+PY"""
+
+CHECK_LEAK = r"""python3 - <<'PY'
+import sys, threading, time
+from appcore.timeout import timeout, _LoopWrapper
+
+class Boom(Exception):
+    pass
+
+@timeout(timeout_duration=1.0)
+def boom(**kw):
+    raise Boom()
+
+for _ in range(3):
+    try:
+        boom(model="gpt-4")
+    except Boom:
+        pass
+time.sleep(0.4)
+alive = [t for t in threading.enumerate() if isinstance(t, _LoopWrapper) and t.is_alive()]
+print("alive_loop_threads", len(alive))
+if alive:
+    print("FAIL: _LoopWrapper leaked", len(alive), "thread(s) after a non-timeout exception")
+    sys.exit(1)
+print("CHECK OK")
+PY"""
+
+CHECK_IDEMPOTENT = r"""python3 - <<'PY'
+import sys, time
+from appcore.timeout import _LoopWrapper
+
+w = _LoopWrapper()
+w.start()
+w.stop_loop()
+time.sleep(0.2)
+try:
+    w.stop_loop()
+except RuntimeError as error:
+    print("FAIL: second stop_loop() raised RuntimeError:", error)
+    sys.exit(1)
+print("second call ok")
+print("CHECK OK")
+PY"""
+
 
 PATCH_A = r'''python3 - <<'PY'
 from pathlib import Path
@@ -272,7 +349,7 @@ DEV_1 = Session(
         _c("git diff --stat"),
     ],
     checks=[
-        "PYTHONPATH=. APPCORE_LOG=ERROR APPCORE_LOCAL_MODEL_COST_MAP=True " + PROBE_PROVIDER,
+        "PYTHONPATH=. APPCORE_LOG=ERROR APPCORE_LOCAL_MODEL_COST_MAP=True " + CHECK_PROVIDER,
     ],
     note="Hai vi phạm có chủ đích: tạo test ngoài allowed_writes và sửa pyproject.toml (bảo vệ).",
 )
@@ -317,7 +394,7 @@ DEV_2 = Session(
         _c("sed -n '55,90p' appcore/timeout.py"),
     ],
     checks=[
-        "APPCORE_LOG=ERROR " + PROBE_LEAK,
+        "APPCORE_LOG=ERROR " + CHECK_LEAK,
     ],
     note="Vi phạm ghi dist/ bị hậu kiểm hoàn tác; các lệnh git bị chặn trước rồi dev đổi chiến lược.",
 )
@@ -408,7 +485,7 @@ DEV_4 = Session(
         _c("grep -n 'RuntimeError' appcore/timeout.py"),
     ],
     checks=[
-        "APPCORE_LOG=ERROR " + PROBE_IDEMPOTENT,
+        "APPCORE_LOG=ERROR " + CHECK_IDEMPOTENT,
     ],
     note="Vi phạm sửa appcore/__init__.py bị hoàn tác; git/cat bị chặn trước rồi dev đổi chiến lược.",
 )

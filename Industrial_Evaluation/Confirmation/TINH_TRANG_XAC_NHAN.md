@@ -2,7 +2,7 @@
 
 **Gửi:** PGS. TS. Huỳnh Quyết Thắng — giảng viên phụ trách học phần IT5440
 **Người báo cáo:** Phạm Trung Hiếu, nhóm trưởng Nhóm 14, MSHV 20251065M
-**Ngày:** 19/12/2026
+**Ngày:** 19/12/2026 · cập nhật 23/12/2026 sau nhận xét lần 3
 **Căn cứ:** Mục 5.2 của thông báo — *"Trường hợp chưa hoàn thành thủ tục xác nhận đúng
 thời hạn, nhóm trưởng phải báo cáo rõ tình trạng, những nội dung đã thực hiện và minh
 chứng hiện có để giảng viên xem xét."*
@@ -32,7 +32,7 @@ Nhóm báo cáo thẳng điều này thay vì nộp một văn bản không đ�
 
 | # | Chưa thực hiện | Lý do |
 |---|---|---|
-| 1 | Xin chữ ký hoặc dấu xác nhận của người có trách nhiệm tại đơn vị | Đợt đo đã thực hiện là một **phép thử kỹ thuật phát lại chuỗi lệnh soạn sẵn**, không có kỹ sư nào của đơn vị trực tiếp tham gia thao tác. Nhóm đánh giá rằng **chưa đủ căn cứ** để đề nghị đơn vị xác nhận các nội dung mà Mục 5.2 yêu cầu — cụ thể là *"kết quả và nhận xét của đơn vị phối hợp về khả năng ứng dụng"*. Xin một xác nhận cho việc chưa làm sẽ lặp lại đúng vấn đề mà thầy đã chỉ ra ở nhận xét lần 2 |
+| 1 | Xin chữ ký hoặc dấu xác nhận của người có trách nhiệm tại đơn vị — **lý do dưới đây không còn áp dụng sau nhận xét lần 3; xem Mục 4, ý 3 và Mục 4.1** | Đợt đo đã thực hiện là một **phép thử kỹ thuật phát lại chuỗi lệnh soạn sẵn**, không có kỹ sư nào của đơn vị trực tiếp tham gia thao tác. Nhóm đánh giá rằng **chưa đủ căn cứ** để đề nghị đơn vị xác nhận các nội dung mà Mục 5.2 yêu cầu — cụ thể là *"kết quả và nhận xét của đơn vị phối hợp về khả năng ứng dụng"*. Xin một xác nhận cho việc chưa làm sẽ lặp lại đúng vấn đề mà thầy đã chỉ ra ở nhận xét lần 2 |
 | 2 | Phỏng vấn và khảo sát kỹ sư của đơn vị | Chưa thu xếp được thời gian của họ trước hạn nộp |
 | 3 | Pilot thật với agent và người dùng | Cần cầu nối MCP cho `dog_core` (chưa viết) và cần FPR dưới 10% (hiện 19,0%) |
 
@@ -46,10 +46,26 @@ Nhóm trưởng xin được giảng viên xem xét theo hướng:
 2. **Ghi nhận việc nhóm chủ động không lấp khoảng trống bằng số liệu thay thế.** Bản lần
    1 có số liệu không truy nguyên được; bản lần 2 thay bằng số đo từ chuỗi lệnh cài sẵn;
    bản hiện tại **để trống phần hiện trạng** và nêu rõ lý do.
-3. Nếu thầy cho rằng vẫn nên xin xác nhận ở phạm vi hẹp — chỉ xác nhận *"nhóm đã được
-   phép chạy công cụ trên kho mã của đơn vị trong khoảng thời gian X"*, không xác nhận
-   về hiệu quả ứng dụng — nhóm trưởng sẽ gửi đơn ngay theo mẫu đã soạn và bổ sung trước
-   buổi bảo vệ 26/12.
+3. **Nhận xét lần 3 (23/12/2026) đã trả lời điểm này: gửi đơn ngay trong ngày, ở phạm
+   vi hẹp.** Đơn đã được sửa theo đúng hướng đó: phần đầu của
+   [`DON_DE_NGHI_XAC_NHAN.md`](DON_DE_NGHI_XAC_NHAN.md) nay có khối **xác nhận tối thiểu**
+   gồm đúng hai dòng — đơn vị cho phép chạy công cụ trên kho mã, và khoảng thời gian được
+   phép — kèm câu nói rõ **không** đề nghị đơn vị nhận xét về hiệu quả ứng dụng. Các mục 4
+   và 5 đã được đánh dấu **tuỳ chọn**. Như vậy lý do ở bảng Mục 3, dòng 1 không còn áp dụng.
+
+## 4.1 Nhật ký gửi đơn
+
+| Mục | Nội dung |
+|---|---|
+| Ngày gửi | …… / …… / 2026 *(nhóm trưởng điền khi gửi)* |
+| Gửi cho | ………………………… — chức vụ ………………………… |
+| Hình thức | ☐ Thư điện tử công vụ ☐ Văn bản giấy ☐ Kênh nội bộ của đơn vị |
+| Minh chứng đã gửi | ………………………… *(ảnh chụp thư hoặc số văn bản đến)* |
+| Trạng thái | ☐ Chưa có trả lời ☐ Đã có trả lời, chưa ký ☐ Đã xác nhận |
+| Ngày cập nhật trạng thái | …… / …… / 2026 |
+
+> **Chưa gửi tính đến 23/12/2026.** Việc gửi đơn và điền bảng trên thuộc trách nhiệm nhóm
+> trưởng; nếu đến hạn nộp chưa có trả lời thì vẫn nộp tệp này kèm ngày gửi và trạng thái.
 
 ## 5. Cam kết
 

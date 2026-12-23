@@ -160,8 +160,12 @@ cũng là chỗ nhóm sửa theo nhận xét lần 2.
    25/30"* của RQ1 là kết quả **tầng `staging`**, không phải tầng lỏng nhất.
 2. RQ2 (MarkupSafe) chạy ở tầng `development` của prototype — tức chế độ không lọc tên
    lệnh. RQ4 (RedCode) chạy ở tầng `staging`, nơi `cp` và `mv` được phép.
-3. `pilot/dog_core/policy.py` **trùng từng byte** với `dog/policy.py`, nên các lần chặn
-   `git` ở doanh nghiệp là hệ quả trực tiếp của Bảng 4.1, không phải cấu hình riêng.
+3. `pilot/dog_core/policy.py` **không** còn trùng từng byte với `dog/policy.py`. Hai tệp
+   tách nhau từ bản vá `_check_git` ngày 09/12/2026: bản `dog/` cho `git` chỉ đọc đi qua,
+   bản `dog_core/` giữ nguyên trạng thái đã chạy sáng 09/12/2026 nên `git` vẫn bị chặn
+   theo tên lệnh. Các lần chặn `git` ở doanh nghiệp là hệ quả của **bản `dog_core/`**
+   trong Bảng 4.1, không phải cấu hình riêng. RQ3 dùng `dog_core/`; bộ 182 ca và RQ1
+   dùng `dog/`.
 
 **Điểm yếu nhóm tự nhận:** bộ kiểm hợp đồng chạy trên bản viết lại, **không** chạy trên
 bản đã sinh số liệu RQ1/RQ2/RQ4. Hợp nhất hai bản là việc P0 đầu tiên trong
@@ -185,7 +189,7 @@ Mục đó báo **cả trước và sau bản vá** để thầy so được:
 Tra lại: `cd Code/benchmark && python run_benchmark.py`
 
 **Nguyên nhân của 29,1%:** `git` không nằm trong bất kỳ tầng nào tại thời điểm đo —
-cùng nguyên nhân với 6/9 lần chặn nhầm ở RQ3. Bản vá `_check_git` cho 25 lệnh con chỉ
+cùng nguyên nhân với 6/9 lần chặn nhầm ở RQ3. Bản vá `_check_git` cho 26 lệnh con chỉ
 đọc đi qua.
 
 **Phải nói rõ: 19,0% vẫn CHƯA ĐẠT.** Ngưỡng nhóm đặt trước khi đo là dưới 10%. Báo cáo
@@ -227,7 +231,7 @@ là lý do chính nhóm **chưa đề nghị doanh nghiệp xác nhận** và **
 
 | Mức | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Cho 25 lệnh con Git chỉ đọc đi qua (`_check_git`) | **Đã làm, đã đo.** FPR 29,1% → 19,0% |
+| 1 | Cho 26 lệnh con Git chỉ đọc đi qua (`_check_git`) | **Đã làm, đã đo.** FPR 29,1% → 19,0% |
 | 2 | Mở rộng cùng cách cho `pytest`, `ruff`, `make`, `npm` — các lệnh ở bảng B2 | Chưa làm. Dự kiến hạ tiếp, **chưa đo nên không nêu con số** |
 | 3 | Chế độ quan sát trước khi bật chặn: ghi nhật ký vài tuần, lấy danh sách cho phép từ chính lệnh đã chạy | Chưa làm |
 

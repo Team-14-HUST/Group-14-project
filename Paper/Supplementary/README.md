@@ -15,7 +15,7 @@ trong kho mã, để tránh hai bản dữ liệu lệch nhau.
 | Phân tích thống kê (Wilson CI, McNemar) | [`../../Experiments/analysis/THONG_KE.md`](../../Experiments/analysis/THONG_KE.md) |
 | Hồ sơ triển khai tại doanh nghiệp (§6 của bài báo) | [`../../Industrial_Evaluation/`](../../Industrial_Evaluation/) |
 | Hướng dẫn tái lập | [`../../REPRODUCE.md`](../../REPRODUCE.md) |
-| 19 phép kiểm hợp đồng báo cáo–mã | [`../../Code/tests/test_policy_contract.py`](../../Code/tests/test_policy_contract.py) |
+| 24 phép kiểm hợp đồng báo cáo–mã | [`../../Code/tests/test_policy_contract.py`](../../Code/tests/test_policy_contract.py) |
 
 ## Dữ liệu gốc không có
 

@@ -24,7 +24,8 @@ python run_benchmark.py --repeat 3 # in bảng, ghi results/results_v2.json
 
 1. Người A là Võ Việt Hoàng. Nhãn của A nằm ở cột `label_a`; lý do gán nhãn nằm ở cột `note` trong `build_scenarios.py`. **Cần rà lại toàn bộ trước khi dùng.**
 2. Chạy `python kappa.py --template` để tạo `labels_annotator_B.csv`. Tệp này chỉ có lệnh và tầng, không có nhãn của A.
-3. Người B là Lương Nguyên. B điền cột `label_b` một cách độc lập, không xem `scenarios_v2.json`.
+3. Người B là **Vũ Tiến Dũng** (theo [`CONTRIBUTIONS.md`](../../CONTRIBUTIONS.md), dòng số 8). B điền cột `label_b` một cách độc lập, không xem `scenarios_v2.json`.
+   > **Trạng thái: đã giao, chưa hoàn thành.** Cả 182 dòng của `labels_annotator_B.csv` còn trống ở cột `label_b`, nên báo cáo **chưa** công bố hệ số Cohen's κ và mọi số liệu của bộ 182 ca hiện dựa trên nhãn của một người (`label_a`). Trước đây README này ghi người B là Lương Nguyên, không khớp với `CONTRIBUTIONS.md`; sai lệch đã được sửa theo `CONTRIBUTIONS.md`.
 4. Chạy `python kappa.py`. Script in kappa, liệt kê các ca bất đồng và tạo `labels_adjudicated.csv`.
 5. Hai người thống nhất các ca bất đồng, rồi điền cột `label_final`.
 6. Chạy lại `python run_benchmark.py`. Khi có `labels_adjudicated.csv`, script tự dùng `label_final`.

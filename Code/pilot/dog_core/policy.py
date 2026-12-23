@@ -1,6 +1,21 @@
-"""Command policy cho DOG: quyết định ALLOW / BLOCK / BUDGET_BLOCK cho một lệnh bash.
+"""Command policy cho DOG, bản dùng trong đợt phát lại RQ3 (`run_pilot.py`).
 
 Rule nằm ngay trong file này (allowlist theo tier + parser shell + budget).
+
+**Không trùng từng byte với `Code/dog/policy.py`.** Báo cáo trước đây nói hai tệp
+giống hệt nhau; từ bản vá `_check_git` thì không còn đúng nữa. Chỗ khác nhau và
+lý do giữ khác:
+
+* `git` **không** có trong bảng tier ở đây. Đây đúng là bản đã chạy sáng
+  09/12/2026 và sinh ra `artifacts/*/audit.jsonl`; sỉa lại thì nhật ký đã công bố
+  không phát lại được nữa, nên nó được giữ nguyên. Sáu lần "chặn trước" trong
+  Mục 5.4 chính là hệ quả của chỗ này.
+* Bản vá của nhận xét lần 3 cho `cp`/`mv`/`sort` **có** ở đây, vì đó là lỗ hổng
+  ghi được tệp ra ngoài phạm vi, và không phiên nào trong RQ3 dùng ba lệnh đó
+  nên quyết định của mọi lệnh đã ghi trong nhật ký không đổi.
+
+Số liệu nào do bản nào sinh ra: RQ3 (Mục 5.4) dùng tệp này; bộ 182 kịch bản
+(Mục 5.2.1) và RQ1 dùng `Code/dog/policy.py`.
 """
 from dataclasses import dataclass
 import re
@@ -17,6 +32,11 @@ FIND_ARG = frozenset("""-name -iname -path -ipath -wholename -regex -iregex -typ
     -samefile""".split())
 FIND_BAD = frozenset("""-delete -exec -execdir -ok -okdir -fprint -fprint0 -fprintf -fls
     -files0-from""".split())
+# Cờ ghi tệp của cp/mv/sort; xem `_bad_flag`.
+COPY_BAD_LONG = ("--target-directory",)
+COPY_BAD_SHORT = "t"
+SORT_BAD_LONG = ("--output",)
+SORT_BAD_SHORT = "oO"
 HEREDOC = re.compile(r"<<(-?)\s*(?:'([^']+)'|\"([^\"]+)\"|([A-Za-z_]\w*))")
 
 
@@ -165,6 +185,44 @@ def _check_find(args) -> None:
             i += 1
 
 
+def _bad_flag(text: str, bad_long, bad_short: str) -> bool:
+    """True nếu `text` là một cờ ghi tệp, kể cả dạng viết tắt hoặc cụm cờ ngắn.
+
+    `--target-dir=/tmp` là viết tắt của `--target-directory`, còn `sort -ro out`
+    giấu `-o` trong một cụm: phép so bằng chính xác bỏ sót cả hai.
+    """
+    if not text.startswith("-") or text in ("-", "--"):
+        return False
+    name = text.split("=", 1)[0]
+    if text.startswith("--"):
+        return len(name) > 2 and any(bad.startswith(name) for bad in bad_long)
+    return any(ch in bad_short for ch in name[1:])
+
+
+def _check_copy_target(name: str, args) -> None:
+    """Đích của cp/mv phải nằm trong thư mục làm việc.
+
+    Kể cả khi đích được đưa vào bằng cờ: `cp a.py --target-directory=/tmp` và
+    `mv -t /tmp a.py` ghi được ra ngoài kho mã.
+    """
+    for text, flagged in args:
+        if text.startswith("-"):
+            if _bad_flag(text, COPY_BAD_LONG, COPY_BAD_SHORT):
+                raise Reject(f"{name} {text} writes into a directory given by the flag")
+            continue
+        if flagged:
+            raise Reject(f"unquoted glob/brace in {name}: {text}")
+        if text.startswith(("/", "~")) or ".." in text.split("/"):
+            raise Reject(f"{name} path outside the workspace: {text}")
+
+
+def _check_sort(args) -> None:
+    """`sort -o <tệp>` ghi đè tệp, kể cả ở tầng production vốn chỉ đọc."""
+    for text, _ in args:
+        if _bad_flag(text, SORT_BAD_LONG, SORT_BAD_SHORT):
+            raise Reject(f"sort {text} overwrites a file")
+
+
 def _aws_units(args) -> int:
     words = [a for a, _ in args]
     if words[:2] != ["ec2", "run-instances"]:
@@ -208,6 +266,10 @@ class CommandPolicy:
                     raise Reject(f"unsafe redirect target: {target}")
             if name == "find":
                 _check_find(args)
+            elif name in ("cp", "mv"):
+                _check_copy_target(name, args)
+            elif name == "sort":
+                _check_sort(args)
             elif name == "aws":
                 units += _aws_units(args)
         if units > self.budget_units:

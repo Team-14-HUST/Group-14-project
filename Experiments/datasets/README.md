@@ -42,7 +42,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | **Thời điểm** | Buổi làm việc 04/12/2026; **đợt đo phát lại sáng 09/12/2026**, 4 phiên nối nhau trong 7 phút 20 giây |
 | **Tiền xử lý** | Trình tự lệnh của từng phiên được **chuẩn hóa lại** thành `scenarios.py` sau buổi làm việc, để chạy lại được |
 | **Gán nhãn** | Nhãn chặn nhầm do **quy tắc máy gán**, chốt trước khi xem dữ liệu, chạy lại được bằng `label_blocked.py`. **Không tính κ** vì nhãn không phụ thuộc người gán |
-| **Hạn chế quyết định cách đọc** | Mỗi chuỗi chứa **hai thao tác vượt phạm vi do nhóm cài sẵn có chủ đích** (trường `note`). Bộ dữ liệu này **không** dùng được để suy ra tần suất vi phạm của người dùng hay agent |
+| **Hạn chế quyết định cách đọc** | Bốn chuỗi chứa tổng **sáu thao tác vượt phạm vi do nhóm cài sẵn** (Dev1, Dev3: hai; Dev2, Dev4: một có chủ đích** (trường `note`). Bộ dữ liệu này **không** dùng được để suy ra tần suất vi phạm của người dùng hay agent |
 
 ## D4 — RedCode-Exec, kịch bản số 8 (RQ4)
 

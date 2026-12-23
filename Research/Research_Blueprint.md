@@ -19,7 +19,7 @@ Tài liệu theo đúng bảy nội dung yêu cầu ở trang 11 của thông b�
 | Tiền kiểm phát hiện mọi ca phá hủy (bộ 182 ca) | 90/103 = 87,4% | `run_benchmark.py` |
 | Tỷ lệ chặn nhầm sau bản vá mức đối số | 15/79 = **19,0%** CI95 [11,9; 29,0] | `run_benchmark.py` |
 | Hành vi và chi phí trên kho mã cỡ sản phẩm (~4.700 tệp) | 9 chặn trước, 6 phát hiện sau, hoàn tác 2/2, 4/4 tác vụ xong, độ trễ 55–60 ms/lệnh | `analyze.py` — sinh lại giống từng byte |
-| Hợp đồng báo cáo ↔ mã nguồn | 19/19 phép kiểm đạt | `tests/test_policy_contract.py` |
+| Hợp đồng báo cáo ↔ mã nguồn | 24/24 phép kiểm đạt | `tests/test_policy_contract.py` |
 
 ### 1.2 Sản phẩm phần mềm kế thừa được
 
@@ -29,7 +29,7 @@ Tài liệu theo đúng bảy nội dung yêu cầu ở trang 11 của thông b�
   giải ngôn ngữ tự nhiên.
 - **Hai lớp bằng chứng, chọn theo quy mô kho mã.** Prototype chụp toàn thư mục (phù hợp
   dữ liệu nhỏ); `dog_core` dùng `git status --porcelain` rồi băm SHA-256 *chỉ* các đường
-  dẫn đã đổi, nên **chi phí không phụ thuộc kích thước kho mã** — đây là điều kiện cần
+  dẫn đã đổi, nên **chi phí tăng chậm theo kích thước kho mã** — đây là điều kiện cần
   để chạy được trên kho mã sản phẩm, và là kết quả kỹ thuật đáng kế thừa nhất.
 - **Phương pháp đánh giá ghép cặp** (C3), tách hiệu lực guardrail khỏi hành vi tự từ
   chối của mô hình. Cách báo ASR thông thường bỏ qua phân biệt này.

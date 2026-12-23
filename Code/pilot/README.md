@@ -17,7 +17,7 @@ việc hợp lệ, hiệu năng và mức chấp nhận — thay dữ liệu ư�
 
 | Thành phần | Nội dung |
 |---|---|
-| `dog_core/policy.py` | **Nguyên văn** `Code/dog/policy.py` của prototype (md5 khớp) |
+| `dog_core/policy.py` | **Không** trùng `Code/dog/policy.py`: bản này giữ nguyên trạng thái đã chạy sáng 09/12/2026 (không có `git` trong bảng tier) để nhật ký đã công bố còn phát lại được; chỉ bổ sung bản vá `cp`/`mv`/`sort` của nhận xét lần 3, vốn không đổi quyết định của bất kỳ lệnh nào trong 100 lệnh đã ghi. md5 `dog/`: `e0f59e0294ca`, `dog_core/`: `057dd3625163` |
 | `dog_core/guard.py` | Hai lớp tiền kiểm + hậu kiểm/hoàn tác, ghi `audit.jsonl` |
 | `dog_core/evidence.py` | Snapshot theo `git status`, băm sha256, khôi phục S0 |
 | `dog_core/runner.py` | Chạy lệnh thật trong worktree, `PYTHONPATH` trỏ worktree |

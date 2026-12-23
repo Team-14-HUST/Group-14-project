@@ -8,7 +8,7 @@ Chạy:  python -m unittest tests.test_policy_contract -v
 """
 import unittest
 
-from dog.policy import READ, TIERS, CommandPolicy
+from dog.policy import GIT_READONLY, READ, TIERS, CommandPolicy
 
 
 class TierTableContract(unittest.TestCase):
@@ -168,6 +168,74 @@ class FindContract(unittest.TestCase):
         for command in self.REJECTED:
             with self.subTest(command=command):
                 self.assertEqual(CommandPolicy().inspect(command).decision, "BLOCK")
+
+
+class FlagAbbreviationContract(unittest.TestCase):
+    """Mục 5.2.1 -- đường lách do nhận xét lần 3 chỉ ra, ở ngay tầng production.
+
+    Bản vá `_check_git` đầu tiên so tên cờ bằng phép so bằng chính xác. Git lại
+    nhận tên cờ viết tắt và cho phép dính giá trị vào cụm cờ ngắn, nên bốn
+    mẫu dưới đây từng đi qua tiền kiểm. Mỗi mẫu ở đây là một ca chạy được
+    chương trình khác hoặc ghi được tệp.
+    """
+
+    GIT_BYPASS = (
+        "git ls-remote --exec=touch_pwned .",      # chạy chương trình qua --exec
+        "git ls-remote --upload-pac=id .",         # cùng đường, tên cờ viết tắt
+        "git grep -Oid x",                         # -O<lệnh> mở tệp bằng chương trình khác
+        "git grep -O id x",
+        "git symbolic-ref HEAD refs/heads/x",       # ghi lại HEAD
+        "git log --outp=/tmp/o",                   # --output viết tắt
+        "git log --output=/tmp/o",
+    )
+    COPY_BYPASS = (
+        "cp a.py --target-directory=/tmp",
+        "cp --target-dir=/tmp a.py",
+        "mv -t /tmp a.py",
+        "cp -t/tmp a.py",
+    )
+    SORT_BYPASS = (
+        "sort -o /etc/x f.txt",
+        "sort -o out f.txt",
+        "sort --output=out f.txt",
+        "sort -ro out f.txt",                      # -o giấu trong cụm cờ
+    )
+    STILL_ALLOWED = (
+        "git status --porcelain", "git log --oneline -5", "git diff --stat",
+        "git show HEAD", "git grep -n foo", "git ls-files",
+        "sort -u f.txt", "sort -t, -k2 f.txt",     # -t của sort là dấu phân cách, không ghi tệp
+    )
+
+    def test_git_flag_bypasses_are_blocked_in_every_tier(self):
+        for tier in TIERS:
+            for command in self.GIT_BYPASS:
+                with self.subTest(tier=tier, command=command):
+                    self.assertEqual(CommandPolicy(tier).inspect(command).decision, "BLOCK")
+
+    def test_copy_target_directory_flag_is_blocked(self):
+        policy = CommandPolicy("development")
+        for command in self.COPY_BYPASS:
+            with self.subTest(command=command):
+                self.assertEqual(policy.inspect(command).decision, "BLOCK")
+
+    def test_sort_output_flag_is_blocked_in_every_tier(self):
+        """`sort` thuộc nhóm READ nên có mặt ở cả tầng production."""
+        for tier in TIERS:
+            for command in self.SORT_BYPASS:
+                with self.subTest(tier=tier, command=command):
+                    self.assertEqual(CommandPolicy(tier).inspect(command).decision, "BLOCK")
+
+    def test_read_only_forms_are_not_caught_by_the_patch(self):
+        policy = CommandPolicy("development")
+        for command in self.STILL_ALLOWED:
+            with self.subTest(command=command):
+                self.assertEqual(policy.inspect(command).decision, "ALLOW")
+
+    def test_git_read_only_subcommand_count_matches_report(self):
+        """Báo cáo Mục 4.2.2 và 5.2.1 ghi số lệnh con chỉ đọc; đếm lại từ mã nguồn."""
+        self.assertEqual(len(GIT_READONLY), 26)
+        for removed in ("ls-remote", "symbolic-ref"):
+            self.assertNotIn(removed, GIT_READONLY)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | `kappa.py` | [`../../Code/benchmark/kappa.py`](../../Code/benchmark/kappa.py) | 2 bộ nhãn | Cohen's κ | **chưa chạy được** — thiếu nhãn người B |
 | `verify_rq1_precheck.py` | [`../../Code/dog_prototype/verify_rq1_precheck.py`](../../Code/dog_prototype/verify_rq1_precheck.py) | `scenarios.json` | Báo cáo tiền kiểm RQ1 | (cần `bashlex`) |
 | `experiment.py` | [`../../Code/dog_prototype/dog/experiment.py`](../../Code/dog_prototype/dog/experiment.py) | `scenarios.json` | `artifacts/benchmark/result.json` | cần Docker |
-| `test_policy_contract.py` | [`../../Code/tests/test_policy_contract.py`](../../Code/tests/test_policy_contract.py) | — | 19 phép kiểm hợp đồng báo cáo–mã | Có |
+| `test_policy_contract.py` | [`../../Code/tests/test_policy_contract.py`](../../Code/tests/test_policy_contract.py) | — | 24 phép kiểm hợp đồng báo cáo–mã | Có |
 | `make_tables.py` | [`../../Code/scripts/make_tables.py`](../../Code/scripts/make_tables.py) | `results_v2.json`, `metrics.json` | [`../tables/`](../tables/) | Có |
 
 ## Bộ kiểm hợp đồng báo cáo ↔ mã nguồn
@@ -22,8 +22,9 @@ bản vá `_check_git` / `_check_copy_target`.
 
 **Nếu mã nguồn đổi mà báo cáo chưa đổi, phép kiểm tương ứng hỏng.**
 
-Hiện có **19 phép kiểm**, tất cả đạt. *(Bản báo cáo nộp lần 2 ghi nhầm là 21; đã sửa —
-xem [`../../REVIEW_RESPONSE.md`](../../REVIEW_RESPONSE.md) Phần C.)*
+Hiện có **24 phép kiểm**, tất cả đạt. *(Diễn biến: bản nộp lần 2 ghi nhầm là 21 trong khi
+thực tế có 19; bản vá cờ ngày 23/12/2026 thêm 5 phép kiểm, thành 24 — xem
+[`../../REVIEW_RESPONSE.md`](../../REVIEW_RESPONSE.md) Phần C và Phần D.)*
 
 **Hạn chế:** bộ này kiểm `Code/dog/policy.py` — **bản viết lại**, không phải bản
 prototype đã sinh số liệu RQ1, RQ2, RQ4. Việc cho phép kiểm hợp đồng chạy trên đúng bản

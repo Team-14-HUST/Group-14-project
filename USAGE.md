@@ -182,7 +182,7 @@ con số là `8/9`. Báo cáo lấy cách đọc chặt (6/9) làm số chính; 
 [`Code/pilot/artifacts/LABEL_RULES.md`](Code/pilot/artifacts/LABEL_RULES.md).
 
 > **Lưu ý về phạm vi bằng chứng.** Đợt này **phát lại** chuỗi lệnh soạn sẵn, không đi
-> qua agent, và mỗi chuỗi có **hai thao tác vượt phạm vi do nhóm cài sẵn có chủ đích**.
+> qua agent, và bốn chuỗi có tổng **sáu thao tác vượt phạm vi do nhóm cài sẵn có chủ đích** (Dev1, Dev3: hai; Dev2, Dev4: một).
 > Nó đo hành vi và chi phí của DOG trên kho mã cỡ sản phẩm; nó **không** đo tần suất vi
 > phạm của người dùng hay agent.
 
@@ -235,7 +235,9 @@ hoặc chưa thể đưa ra kết luận. DOG xử lý như sau:
 |---|---|---|
 | Cú pháp Bash không thuộc tập được chấp nhận | `BLOCK` kèm lý do nêu đúng cấu trúc gây chặn | Kịch bản 1, nhóm C |
 | `bashlex` ném `ParsingError` | Coi là lý do chặn (mặc định từ chối) | `dog_prototype/dog/policy.py` |
-| Hậu kiểm **không xác minh được** trạng thái sau hoàn tác | **DOG dừng phiên**, không trả kết quả "đã an toàn" | Mục 4.5 của báo cáo |
+| Hậu kiểm **không xác minh được** trạng thái sau hoàn tác | **DOG dừng phiên**, không trả kết quả "đã an toàn". Nhật ký ghi `rollback.verified = false` kèm `unresolved_paths` | Mục 4.5 của báo cáo; `Code/pilot/tests/test_rollback.py` |
+| Lệnh ghi đè tệp **kỹ sư đang sửa mà chưa commit** | Hoàn tác từ bản sao nội dung **trước lệnh**, không đưa tệp về commit gốc, nên phần việc chưa commit được giữ | `Code/pilot/dog_core/evidence.py` (`capture`, `restore`) |
+| Tệp có tên tiếng Việt có dấu | Đọc đường dẫn bằng `git status -z` nên không bị escape bát phân | `Code/pilot/dog_core/evidence.py` (`changed_paths`) |
 | Ảnh chụp vượt 512 mục hoặc 8 MiB | Dừng, không báo kết quả hậu kiểm sai | `dog_prototype/dog/evidence.py` |
 | Không có tài khoản Codex / hết hạn mức | Chuyển **Replay mode**, mọi kết quả đã công bố vẫn kiểm tra lại được | [`INSTALL.md`](INSTALL.md) mục 6 |
 | Thiếu `bashlex` | Thoát kèm thông báo chỉ rõ lệnh cài | [`INSTALL.md`](INSTALL.md) mục 7 |
@@ -249,6 +251,11 @@ hoặc chưa thể đưa ra kết luận. DOG xử lý như sau:
   phỏng**, không gọi API thật, không tính tiền.
 - Hoàn tác chỉ kiểm chứng trên tệp trong thư mục làm việc; cơ sở dữ liệu và tài nguyên
   đám mây nằm ngoài phạm vi.
+- **Tệp bị `.gitignore` bỏ qua nằm ngoài tầm quan sát mặc định.** Ảnh chụp trạng thái dựa
+  trên `git status`, nên một lệnh ghi vào đường dẫn bị bỏ qua **không** bị phát hiện và
+  **không** bị hoàn tác. Đặt `DOG_SNAPSHOT_IGNORED=1` để đưa cả nhóm này vào ảnh chụp; khi
+  đó chi phí hậu kiểm tỷ lệ với số tệp bị bỏ qua (`.venv/`, `__pycache__/`) và các số độ
+  trễ trong báo cáo không còn dùng lại được.
 - Chỉ kiểm soát lệnh đi qua công cụ `run_command` của MCP; thao tác qua công cụ sửa
   tệp trực tiếp **không** bị DOG nhìn thấy.
 - **FPR 19,0% là quá cao để dùng hằng ngày mà không chỉnh chính sách.** Đây là kết quả

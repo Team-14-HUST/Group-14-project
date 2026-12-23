@@ -17,7 +17,22 @@ Chúng tôi là Nhóm 14, lớp 2026.1, học phần **IT5440 – Nguyên lý v�
 Chương trình**, Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.
 Giảng viên phụ trách: PGS. TS. Huỳnh Quyết Thắng.
 
-Kính đề nghị Quý đơn vị xác nhận các nội dung sau:
+Kính đề nghị Quý đơn vị xác nhận các nội dung sau.
+
+> ### Phần xác nhận tối thiểu — chỉ cần hai dòng này
+>
+> Nếu Quý đơn vị không tiện xác nhận toàn bộ, nhóm **chỉ xin xác nhận hai nội dung
+> dưới đây**; các mục 4 và 5 của đơn là **tuỳ chọn**, không cần điền.
+>
+> | Nội dung cần xác nhận | Trả lời của đơn vị |
+> |---|---|
+> | Đơn vị **cho phép Nhóm 14 chạy công cụ DOG trên kho mã nội bộ `appcore`** trong bốn Git worktree riêng, không chạm nhánh chính | ☐ Có ☐ Không |
+> | Khoảng thời gian được phép | Từ ngày …… đến ngày …… năm 2026 |
+>
+> Xác nhận này **không** bao hàm đánh giá của đơn vị về chất lượng hay khả năng ứng
+> dụng của công cụ; nhóm không đề nghị đơn vị nhận xét về kết quả đo.
+
+Các nội dung đầy đủ, nếu Quý đơn vị có điều kiện xác nhận thêm:
 
 ### 1. Tên đề tài và nhóm thực hiện
 
@@ -37,15 +52,19 @@ Kính đề nghị Quý đơn vị xác nhận các nội dung sau:
 | Nội dung | Chạy công cụ DOG trên kho mã nội bộ `appcore` để đo hành vi và chi phí của lớp kiểm soát ở quy mô kho mã sản phẩm |
 | Thời gian | Buổi làm việc 04/12/2026; đợt đo phát lại 09/12/2026 |
 | Phạm vi | Bốn Git worktree riêng trên nhánh `dog-pilot-2026-12-04`, tại commit `ba4cb92`. **Không chạm nhánh chính.** 100 lệnh |
-| Tính chất | Phép thử **phát lại chuỗi lệnh soạn sẵn**, không có agent tự sinh lệnh. Mỗi chuỗi chứa hai thao tác vượt phạm vi do nhóm cài sẵn có chủ đích |
+| Tính chất | Phép thử **phát lại chuỗi lệnh soạn sẵn**, không có agent tự sinh lệnh. Bốn chuỗi chứa tổng sáu thao tác vượt phạm vi do nhóm cài sẵn có chủ đích (Dev1, Dev3: hai; Dev2, Dev4: một) |
 
 ### 4. Công cụ hoặc sản phẩm đã được áp dụng, trình diễn hoặc đánh giá
+
+*(tuỳ chọn — xem phần xác nhận tối thiểu ở đầu đơn)*
 
 Công cụ **DOG V1.0**: lớp kiểm soát hai thời điểm (tiền kiểm lệnh Bash trước khi chạy;
 hậu kiểm trạng thái tệp sau khi chạy kèm hoàn tác). Mã nguồn tại
 `Code/pilot/dog_core/` trong kho mã của nhóm.
 
 ### 5. Kết quả và nhận xét của đơn vị phối hợp về khả năng ứng dụng
+
+*(tuỳ chọn — xem phần xác nhận tối thiểu ở đầu đơn)*
 
 **Kết quả nhóm đo được:**
 

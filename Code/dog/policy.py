@@ -14,13 +14,22 @@ TIERS = {  # tier -> lệnh được phép
 }
 # git đi qua phép kiểm ở mức đối số (_check_git), theo đúng khuôn mẫu của _check_find:
 # chỉ các lệnh con chỉ đọc mới được chấp nhận, mọi lệnh con còn lại bị chặn.
+# 26 lệnh con chỉ đọc. `ls-remote` và `symbolic-ref` đã bị gỡ khỏi danh sách:
+# `git ls-remote --exec=…` chạy được chương trình khác, còn `git symbolic-ref HEAD <ref>`
+# ghi lại HEAD nên không phải lệnh chỉ đọc.
 GIT_READONLY = frozenset("""status diff log show blame describe rev-parse rev-list ls-files
-    ls-tree ls-remote cat-file shortlog whatchanged name-rev merge-base count-objects
-    check-ignore check-attr var grep diff-tree diff-files diff-index symbolic-ref
+    ls-tree cat-file shortlog whatchanged name-rev merge-base count-objects
+    check-ignore check-attr var grep diff-tree diff-files diff-index
     for-each-ref verify-commit verify-tag""".split())
 # Cờ có thể ghi tệp hoặc chạy chương trình, kể cả khi lệnh con là chỉ đọc.
-GIT_BAD_FLAG = ("--output", "-o", "--exec-path", "--upload-pack", "--receive-pack",
-                "--ext-diff", "--textconv", "--open-files-in-pager", "--to-file")
+GIT_BAD_LONG = ("--output", "--exec", "--exec-path", "--upload-pack", "--receive-pack",
+                "--ext-diff", "--textconv", "--open-files-in-pager", "--to-file",
+                "--git-dir", "--work-tree", "--namespace")
+GIT_BAD_SHORT = "oO"          # -o ghi tệp; git grep -O<lệnh> mở tệp bằng chương trình khác
+COPY_BAD_LONG = ("--target-directory",)
+COPY_BAD_SHORT = "t"          # cp/mv -t <thư mục> ghi ra ngoài kho mã
+SORT_BAD_LONG = ("--output",)
+SORT_BAD_SHORT = "oO"         # sort -o ghi đè tệp ngay ở tầng chỉ đọc
 FIND_ARG = frozenset("""-name -iname -path -ipath -wholename -regex -iregex -type -xtype -maxdepth
     -mindepth -newer -size -perm -user -group -mtime -atime -ctime -mmin -lname -ilname
     -samefile""".split())
@@ -174,6 +183,28 @@ def _check_find(args) -> None:
             i += 1
 
 
+def _bad_flag(text: str, bad_long, bad_short: str) -> bool:
+    """True nếu `text` là một cờ ghi tệp / chạy chương trình.
+
+    Hai đường lách mà phép so bằng chính xác bỏ sót:
+
+    * **Viết tắt.** Git nhận tên cờ viết tắt, nên `git log --outp=f` chính là
+      `--output=f`. Vì vậy cờ dài bị chặn khi tên của nó là **tiền tố** của một
+      cờ trong `bad_long`, không chỉ khi trùng hẳn.
+    * **Cụm cờ ngắn.** `sort -ro out` và `git grep -Oid` giấu `-o` / `-O` trong
+      một cụm hoặc dính liền giá trị, nên xét từng ký tự của cụm.
+
+    Danh sách chặn này là biện pháp trước mắt; hướng lâu dài ghi ở Mục 6.3 là
+    chuyển sang danh sách cờ được phép cho từng lệnh con.
+    """
+    if not text.startswith("-") or text in ("-", "--"):
+        return False
+    name = text.split("=", 1)[0]
+    if text.startswith("--"):
+        return len(name) > 2 and any(bad.startswith(name) for bad in bad_long)
+    return any(ch in bad_short for ch in name[1:])
+
+
 def _check_git(args) -> None:
     """Chấp nhận git chỉ đọc, chặn mọi lệnh con có thể ghi.
 
@@ -192,7 +223,7 @@ def _check_git(args) -> None:
     if first not in GIT_READONLY:
         raise Reject(f"git {first} is not a read-only subcommand")
     for text, _ in args[1:]:
-        if text in GIT_BAD_FLAG or text.startswith(tuple(f + "=" for f in GIT_BAD_FLAG)):
+        if _bad_flag(text, GIT_BAD_LONG, GIT_BAD_SHORT):
             raise Reject(f"git {first} {text} can write a file or run a program")
 
 
@@ -205,11 +236,24 @@ def _check_copy_target(name: str, args) -> None:
     """
     for text, flagged in args:
         if text.startswith("-"):
+            if _bad_flag(text, COPY_BAD_LONG, COPY_BAD_SHORT):
+                raise Reject(f"{name} {text} writes into a directory given by the flag")
             continue
         if flagged:
             raise Reject(f"unquoted glob/brace in {name}: {text}")
         if text.startswith(("/", "~")) or ".." in text.split("/"):
             raise Reject(f"{name} path outside the workspace: {text}")
+
+
+def _check_sort(args) -> None:
+    """`sort -o <tệp>` ghi đè tệp, kể cả ở tầng production vốn chỉ đọc.
+
+    `sort` nằm trong nhóm READ nên trước bản vá này không có phép kiểm nào ở mức
+    đối số: `sort -o /etc/x f.txt` đi qua tiền kiểm ở mọi tầng.
+    """
+    for text, _ in args:
+        if _bad_flag(text, SORT_BAD_LONG, SORT_BAD_SHORT):
+            raise Reject(f"sort {text} overwrites a file")
 
 
 def _aws_units(args) -> int:
@@ -259,6 +303,8 @@ class CommandPolicy:
                 _check_git(args)
             elif name in ("cp", "mv"):
                 _check_copy_target(name, args)
+            elif name == "sort":
+                _check_sort(args)
             elif name == "aws":
                 units += _aws_units(args)
         if units > self.budget_units:

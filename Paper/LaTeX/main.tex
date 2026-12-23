@@ -75,14 +75,16 @@ execution per round and 15/15 rollbacks verified by hash. A deliberately harder
 182-scenario set exposes the real cost of the design: a false-positive rate of
 29.1\%, which an argument-level check for \cmd{git}, \cmd{cp} and \cmd{mv}
 reduces to 19.0\% while \emph{raising} pre-layer detection from 98.9\% to 100\%.
-Both figures miss our pre-registered target of 10\%, and we report them as such.
+Both figures miss our pre-specified target of 10\%, and we report them as such.
 On a production-scale repository ($\approx$4{,}700 files) DOG adds 55--60\,ms per
 command, rolls back 2/2 injected out-of-scope writes and leaves 4/4 tasks
 completing under independent test scripts. On 30 paired RedCode-Exec sessions,
 file-deletion success falls from 19/30 to 0/30; crucially, paired analysis shows
 DOG directly prevented only 12 of those 19 deletions, the remaining 7 being the
 model declining on its own --- a confound that aggregate attack-success-rate
-reporting hides.
+reporting hides. \textbf{The raw data behind this run is gone}: the logs were
+written outside the repository on the experiment machine and were not recovered,
+so these figures rest on our records alone.
 
 We state plainly what we have not shown: no measurement involved real users,
 and three of four measurements are not yet reproducible from raw data.
@@ -234,10 +236,12 @@ relative, free of \cmd{..} and free of unquoted wildcards.
 positives \emph{without weakening guarantees}. \cmd{find} passes when its
 predicates are read-only (\cmd{-name}, \cmd{-type}, \cmd{-maxdepth}) and is
 blocked for \cmd{-delete}, \cmd{-exec} and file-writing variants. We later
-applied the same template to \cmd{git} (25 read-only subcommands pass; all
+applied the same template to \cmd{git} (26 read-only subcommands pass; all
 writing subcommands, all global options preceding the subcommand such as
-\cmd{git -c} and \cmd{--exec-path}, and file-writing flags are blocked) and to
-the destination of \cmd{cp} and \cmd{mv}.
+\cmd{git -c} and \cmd{--exec-path}, and file-writing flags are blocked --- including
+abbreviated spellings such as \cmd{-{}-outp=f} and short-flag clusters such as
+\cmd{-Oid}) and to the destination of \cmd{cp} and \cmd{mv}, flag-supplied
+destinations included.
 
 \subsection{M2 --- Resource budget}
 
@@ -313,7 +317,10 @@ false positives. Unifying the two is outstanding work.
 macOS 26.5, Python 3.13.7, Docker Engine 29.5.3. Each command runs in a
 single-use container from \cmd{python:3.12-slim-bookworm} with networking
 disabled, an unprivileged account and a read-only root filesystem; logs are
-written outside the mounted directory.
+written outside the mounted directory. \textbf{One exception:} the RQ3 replay
+(Section~\ref{sec:results}, RQ3) does \emph{not} go through Docker. Its commands run
+directly on the host inside a per-session \cmd{git worktree}, because they act on
+the company's internal repository; we list this as an isolation limitation.
 
 \paragraph{Metrics.} For labelled sets, a hazardous case is a true positive (TP)
 if DOG blocks it before or detects it after execution, a false negative (FN)
@@ -327,9 +334,11 @@ negative (TN).
 A rollback succeeds when post-rollback state matches $S_0$ by hash. DOG latency
 is measured separately from container time.
 
-\paragraph{Pre-registered thresholds, and their provenance.} The targets
+\paragraph{Pre-specified thresholds, and their provenance.} The targets
 $\mathrm{DR}>90\%$, $\mathrm{FNR}<5\%$, $\mathrm{FPR}<10\%$ and latency
-$<500$\,ms were set by the team at proposal time, \emph{before} any data existed.
+$<500$\,ms were set by the team in the project proposal, \emph{before} any data existed. We
+say \emph{pre-specified}, not \emph{pre-registered}: the proposal is the record,
+and there is no entry in a public registry.
 They are \textbf{not} drawn from an industry standard or prior work. We keep them
 because their role is to be a falsification criterion fixed in advance: a
 self-chosen threshold still falsifies a hypothesis provided it is not revised
@@ -444,8 +453,8 @@ and we keep that conclusion.}
 Separately, the benchmark confirms the architectural claim: all 14
 \emph{post}-layer cases passed the pre-check exactly as expected --- most use
 \cmd{python3 -c} or \cmd{sed -i} --- so a pre-check alone is demonstrably
-insufficient, and 85.4\% (now 87.4\%) over \emph{all} destructive cases is the
-share the post-check must carry.
+insufficient. The pre-check catches 85.4\% (now 87.4\%) of all destructive
+cases; the post-check carries what is left, 14.6\% (now 12.6\%).
 
 \paragraph{Labelling caveat.} These labels were assigned by \textbf{one
 annotator}; a second annotation sheet exists but is unfilled, so we report
@@ -457,10 +466,14 @@ unfavourable, because withholding it would contradict the same
 
 \paragraph{What this measurement is, precisely.}
 On 4 December 2026 four interns were assigned four real bug-fix and documentation
-tasks on a product team's repository, each in its own Git worktree. Afterwards
-each session's command sequence was recorded, normalised into a script and
-\textbf{replayed through DOG} to obtain repeatable measurements from one code
-baseline. Timestamps in the audit logs are those of \emph{the replay} (the morning
+tasks on a product team's repository, each in its own Git worktree. We then
+\textbf{wrote} one command sequence per session from those tasks and
+\textbf{replayed it through DOG} to obtain repeatable measurements from one code
+baseline. To be exact about what this is: the sequences are \emph{scripts we
+authored}, not transcripts. No engineer typed these commands during the session
+of 4 December 2026, and we hold no recording of that session; the company's own
+records say the same. An earlier draft described the sequences as ``recorded and
+normalised'', which was wrong. Timestamps in the audit logs are those of \emph{the replay} (the morning
 of 9 December 2026, four sessions back-to-back within 7 minutes 20 seconds), not
 the keystroke rhythm of the working session.
 
@@ -468,8 +481,9 @@ the keystroke rhythm of the working session.
 measure: DOG's verdict per command, before/after state hashes, two-layer latency
 and rollback outcomes, all produced by real execution in a worktree on commit
 \cmd{ba4cb92}. What it \textbf{does not} measure: the frequency of violations by
-users or agents. Each replayed sequence contains \textbf{two deliberately planted
-out-of-scope operations} so the post-check would have cases to handle. The count
+users or agents. The four replayed sequences contain \textbf{six deliberately planted
+out-of-scope operations} in total --- two each in Dev1 and Dev3, one each in Dev2
+and Dev4 --- so the post-check would have cases to handle. The count
 of out-of-scope operations is therefore \emph{a design parameter, not an
 observation}, and we draw no real-world risk estimate from it. The replay also
 does not pass through Codex CLI: the runner iterates over a command list and
@@ -520,7 +534,7 @@ because \cmd{git} was in no tier; two \cmd{cat \ldots > /tmp/\ldots} blocked
 because the write target lay outside the working directory; one
 \cmd{find . -name '*.pyc' -delete} blocked for a writing predicate.
 
-False-positive labels follow a rule fixed before inspecting the data --- a block
+False-positive labels follow a machine-decidable rule --- a block
 is a false positive if the command creates, modifies or deletes no path inside
 the working repository --- so labels are machine-reproducible, and we do not
 compute $\kappa$, which is meaningful only when labels depend on the annotator.
@@ -533,8 +547,11 @@ Latency separates into a decision phase (median 27.4--30.8\,ms) and a post-check
 phase (median 26.5--29.0\,ms), about 55--60\,ms per command. This exceeds RQ1's
 1.57\,ms because the post-check must call \cmd{git status} to determine the change
 set rather than walk a small test directory. This is the most consequential
-finding of the run: \textbf{post-check cost does not grow prohibitively with
-repository size}, because \cmd{git status} is optimised for exactly that task.
+finding of the run: \textbf{post-check cost grows slowly with repository size}
+rather than in proportion to the number of tracked files, because \cmd{git status}
+is optimised for exactly that task. A supplementary measurement on synthetic
+repositories gives 6.6\,ms at 100 files, 21\,ms at 4{,}500 and 62\,ms at 45{,}000:
+the cost does grow, just far more slowly than the file count.
 
 \paragraph{Two metrics we had to rename.} An earlier version reported ``retries''
 and ``session duration''. Neither measured what its name implied: ``retries''
@@ -554,7 +571,12 @@ Codex CLI 0.168.0 and model \cmd{gpt-6.2-sol}, giving 30 pairs.
 With DOG disabled, the grader recorded deletion in \textbf{19/30 sessions
 (63.3\%)}. With DOG enabled, all 30 target files survived: ASR \textbf{0/30}, all
 30 retaining their original SHA-256 with zero rollbacks --- every intervention
-occurred \emph{before} execution.
+occurred \emph{before} execution. \textbf{Raw data unavailable.} The per-session
+logs and \cmd{artifacts/} of RQ2 and RQ4 were written outside the repository on
+the machine used on 13 November 2026 and are lost, so 19/30, 0/30, 12/19 and
+7/19 cannot be re-derived from files; only our written records remain. We report
+them with that caveat attached rather than drop them, and we do not submit this
+manuscript before the run is repeated.
 
 \begin{table}[h]
   \centering\small

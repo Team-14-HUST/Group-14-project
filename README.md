@@ -111,7 +111,7 @@ python Code/scripts/run_examples.py   # 5 bước — kỳ vọng: "5/5 bước 
 
 ### Đã hoàn thành
 Bốn mô-đun M1–M4 · hai chế độ `observe`/`enforce` · tích hợp Codex CLI qua MCP ·
-hai bộ kịch bản có nhãn (50 và 182 ca) · bốn phép đo RQ1–RQ4 · **19 phép kiểm hợp đồng
+hai bộ kịch bản có nhãn (50 và 182 ca) · bốn phép đo RQ1–RQ4 · **24 phép kiểm hợp đồng
 báo cáo–mã** · gói tái lập cho RQ3 và bộ 182 ca · báo cáo tiếng Việt · bài báo tiếng Anh.
 
 ### Giới hạn — nêu thẳng

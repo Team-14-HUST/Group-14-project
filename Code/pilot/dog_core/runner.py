@@ -36,6 +36,8 @@ def run_command(workspace, command: str, *, timeout: float = 300.0, max_output: 
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="surrogateescape",
             timeout=timeout,
         )
         rc, out, err = proc.returncode, proc.stdout, proc.stderr
