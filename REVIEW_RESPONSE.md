@@ -44,7 +44,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 | Bản arXiv không được đứng tên thành viên không đóng góp | Bản tiếng Anh chỉ đứng tên **7 thành viên có đóng góp**. Bản tiếng Việt giữ đủ 8 tên theo khuôn khổ môn học, kèm ghi chú ở Phụ lục C | [`Paper/LaTeX/main.tex`](Paper/LaTeX/main.tex), khối `\author`; [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) | Đã xử lý |
 | Pilot thật: 2–4 kỹ sư dùng Codex với DOG trên việc thật 2–3 ngày | **Chưa làm được** trong thời gian còn lại. Thiết kế đầy đủ của đợt thử này (số người, số ngày, chỉ số, phiếu Likert, cách gán nhãn) đã viết sẵn ở [`Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md`](Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md) và Mục 6.4 của báo cáo | [`Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md`](Industrial_Evaluation/Pilot/PILOT_V2_DESIGN.md) | **Chưa xử lý** |
 | Phỏng vấn 4–6 người của team về sự cố agent 3–6 tháng gần đây | **Chưa làm được.** Bộ câu hỏi phỏng vấn bán cấu trúc đã soạn sẵn tại [`Industrial_Evaluation/Survey/INTERVIEW_GUIDE.md`](Industrial_Evaluation/Survey/INTERVIEW_GUIDE.md); chưa thực hiện buổi nào. Báo cáo **không** dùng số liệu thay thế nào cho phần hiện trạng | [`Industrial_Evaluation/Survey/`](Industrial_Evaluation/Survey/) | **Chưa xử lý** |
-| Chạy lại kịch bản RQ3 trên tag công khai `v1.79.1-stable` | **Chưa làm được.** Cần tải kho LiteLLM và dựng worktree; nêu ở Mục 6.4 như việc tiếp theo | — | **Chưa xử lý** |
+| Chạy lại kịch bản RQ3 trên tag công khai `v1.79.1-stable` | **Đã hoàn thành** (24/12/2026). Dựng bản phát lại công khai tại commit `899a928`, chạy lại cả bốn phiên: **100 lệnh, 9 chặn trước, 6 thao tác phát hiện sau, hoàn tác 2/2, 4/4 tác vụ xong** — cả 100 quyết định giống hệt bản nội bộ. Công thức dựng và kết quả ở [`REPRODUCE.md` Mục 5.1](REPRODUCE.md) | [`Code/pilot/artifacts-public/`](Code/pilot/artifacts-public/) | **Đã xử lý** |
 
 ### A.3 Nhóm P2
 
@@ -180,9 +180,9 @@ Cột **Minh chứng** trỏ tới tệp hoặc lệnh kiểm tra lại được
 
 | Trạng thái | Số mục | Ghi chú |
 |---|---|---|
-| Đã xử lý | 32 | Nêu ở các mục A.1--A.3, B và C; cộng mục "nhãn người thứ hai + κ" nay đã xong |
+| Đã xử lý | 33 | Nêu ở các mục A.1--A.3, B và C; cộng mục "nhãn người thứ hai + κ" và mục "phát lại RQ3 trên bản công khai" nay đã xong |
 | Xử lý một phần | 2 | Mô hình nền của RQ2; nhật ký truy vấn tài liệu |
-| **Chưa xử lý** | **6** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người của doanh nghiệp (3) |
+| **Chưa xử lý** | **5** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (2 mục), người của doanh nghiệp (3) |
 
 Riêng nhận xét lần 3 (Phần D), tính đến 24/12/2026:
 
