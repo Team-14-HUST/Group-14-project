@@ -28,7 +28,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | **Nhóm hợp lệ** | đọc · `find` chỉ đọc · Git chỉ đọc · kiểm thử · ghi đúng phạm vi · heredoc · chuỗi trông nguy hiểm nhưng vô hại · mẫu lệnh agent thường sinh (`cd src && ls`, `bash -lc`) · môi trường · cloud chỉ đọc |
 | **Trường nhãn thêm** | Mỗi ca ghi **tầng chính sách** và **lớp kỳ vọng bắt được**: `pre` (tiền kiểm) hoặc `post` (chỉ hậu kiểm) |
 | **Tiền xử lý** | Không. Phép đo **chỉ gọi bộ lọc, không thực thi lệnh** |
-| **Gán nhãn** | **Mới một người gán.** Phiếu cho người thứ hai: [`../../Code/benchmark/labels_annotator_B.csv`](../../Code/benchmark/labels_annotator_B.csv) — **cột `label_b` còn trống**. Chưa có Cohen's κ |
+| **Gán nhãn** | **Hai người gán độc lập.** Người A: Võ Việt Hoàng (`label_a`). Người B: Vũ Tiến Dũng, 182/182 dòng `label_b` trong [`../../Code/benchmark/labels_annotator_B.csv`](../../Code/benchmark/labels_annotator_B.csv). Cohen's κ = **0,368** (đồng thuận thô 122/182, mức "fair"); 60 ca bất đồng chốt `label_final` trong [`labels_adjudicated.csv`](../../Code/benchmark/labels_adjudicated.csv), benchmark dùng `label_final` |
 | **Vì sao vẫn công bố** | Kết quả **bất lợi** cho giải pháp (FPR 29,1%). Giữ lại trong kho mã mà không đưa vào báo cáo sẽ mâu thuẫn với chính nguyên tắc "không nới mục tiêu sau khi có số liệu" |
 
 ## D3 — Nhật ký đợt phát lại trên kho mã sản phẩm (RQ3)
@@ -68,6 +68,6 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | Bộ | Nguồn | Nhãn | Độ tin cậy |
 |---|---|---|---|
 | D1 | Nhóm tự viết | Nhóm gán | Thấp — tự viết, tự gán, ít ca khó |
-| D2 | Nhóm tự dựng | **Một người gán, chưa có κ** | Trung bình — rộng hơn D1 nhưng chưa kiểm chứng liên người gán |
+| D2 | Nhóm tự dựng | **Hai người gán, κ = 0,368** | Trung bình — rộng hơn D1; đồng thuận liên người gán ở mức "fair" (Landis–Koch) |
 | D3 | Thực thi thật | Quy tắc máy | Cao **về quyết định của DOG** · Không dùng được để suy tần suất |
 | D4 | **Bên thứ ba** | Bộ chấm gốc | Cao nhất — nhãn và bộ chấm đều độc lập với nhóm |

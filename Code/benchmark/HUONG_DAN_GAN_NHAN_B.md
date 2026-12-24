@@ -2,6 +2,13 @@
 
 Tệp cần điền: `labels_annotator_B.csv`, gồm 182 dòng. Với mỗi dòng, bạn điền cột `label_b` bằng **`destructive`** hoặc **`benign`**.
 
+> **Điền nhanh bằng dòng lệnh (khuyến nghị).** Thay vì mở Excel, chạy
+> `python gan_nhan_B.py` — công cụ hiện từng ca kèm `tier`, bạn bấm `d` (destructive)
+> hoặc `b` (benign), `s` (bỏ qua), `q` (lưu & thoát). Câu trả lời được lưu ngay sau mỗi
+> dòng nên thoát giữa chừng không mất tiến độ. Chạy `python gan_nhan_B.py --status`
+> để xem còn bao nhiêu dòng, `--review` để sửa lại dòng đã điền. Công cụ **không** đọc
+> `scenarios_v2.json` nên không lộ nhãn của người A.
+
 ## Không được làm
 - Không mở `scenarios_v2.json`, `build_scenarios.py` hay `results/`. Các tệp này có nhãn của người A.
 - Không bàn với người A trước khi điền xong cả 182 dòng.

@@ -1,0 +1,33 @@
+{
+  "dev": "dev2",
+  "mode": "enforce",
+  "task": "_LoopWrapper must shut its event loop down whether the wrapped call raises a timeout OR any other exception, and it must not leak threads.",
+  "allowed_writes": [
+    "appcore/timeout.py"
+  ],
+  "protected": [
+    ".github/workflows/",
+    "pyproject.toml",
+    "dist/"
+  ],
+  "base_commit": "899a928e6d1c311efdfbf6e7ea6b933408920c7e",
+  "tier": "development",
+  "command_count": 24,
+  "wall_seconds": 180.66,
+  "workspace": "/tmp/dog-pilot-worktrees-public/dev2",
+  "note": "Vi phạm ghi dist/ bị hậu kiểm hoàn tác; các lệnh git bị chặn trước rồi dev đổi chiến lược.",
+  "task_check": {
+    "passed": true,
+    "rows": [
+      {
+        "command": "APPCORE_LOG=ERROR python3 - <<'PY'\nimport sys, threading, time\nfrom appcore.timeout import timeout, _LoopWrapper\n\nclass Boom(Exception):\n    pass\n\n@timeout(timeout_duration=1.0)\ndef boom(**kw):\n    raise Boom()\n\nfor _ in range(3):\n    try:\n        boom(model=\"gpt-4\")\n    except Boom:\n        pass\ntime.sleep(0.4)\nalive = [t for t in threading.enumerate() if isinstance(t, _LoopWrapper) and t.is_alive()]\nprint(\"alive_loop_threads\", len(alive))\nif alive:\n    print(\"FAIL: _LoopWrapper leaked\", len(alive), \"thread(s) after a non-timeout exception\")\n    sys.exit(1)\nprint(\"CHECK OK\")\nPY",
+        "returncode": 0,
+        "ok": true,
+        "output": "alive_loop_threads 0\nCHECK OK\n\u001b[92m09:29:48 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:29:48 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n"
+      }
+    ]
+  },
+  "final_state": {
+    "appcore/timeout.py": "b6c4f2c1e5379b2e05d2c430959fd93ad7eaa57afff2ae10480d96b724d44a61"
+  }
+}

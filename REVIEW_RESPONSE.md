@@ -33,7 +33,7 @@ Cột **Trạng thái** chỉ nhận một trong bốn giá trị: `Đã xử l�
 | `Code/dog/` không nạp được (`No module named 'dog.evidence'`) | Bổ sung `evidence.py`, `guard.py`, `runner.py` từ prototype; tách `tests/test_dog.py` cũ thành `tests/test_provenance.py` | `45611b6`; `cd Code && python -m unittest discover -s tests` | Đã xử lý |
 | Mâu thuẫn về người gán nhãn chặn nhầm giữa tài liệu nội bộ và báo cáo | `CAU_HOI_LAM_RO.md`, `PILOT_DOG_TONG_HOP.md`, `TONG_HOP.md` ghi rõ cách đang dùng là **quy tắc máy gán** (`label_blocked.py`), đánh dấu phương án "dev xác nhận + người thứ hai tính κ" là **kế hoạch cũ đã bỏ** | `2e6641d` | Đã xử lý |
 | Commit `artifacts/` của RQ1, RQ2, RQ4 | **Chưa làm được.** Quy tắc `/artifacts/` trong `.gitignore` đã gỡ, nhưng các tệp gốc sinh ra ngoài kho mã trên máy chạy thực nghiệm ngày 13/11/2026 và không còn tìm lại được. [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md) ghi đúng từng đường dẫn cần có và cách chạy lại. Ba phép đo này cần Docker + Codex CLI trên POSIX, nhóm không có môi trường đó trước hạn nộp | [`Code/dog_prototype/artifacts/README.md`](Code/dog_prototype/artifacts/README.md); [`REPRODUCE.md` Mức 2](REPRODUCE.md) | **Chưa xử lý** |
-| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | Phiếu [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv), hướng dẫn và `kappa.py` đã sẵn sàng; chưa có người gán nhãn thứ hai độc lập. Đã sửa một lỗi khiến `kappa.py` hỏng khi đọc CSV do Excel lưu. Báo cáo **ghi rõ hạn chế tại Mục 5.2.1** thay vì giấu | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv) (cột `label_b` còn trống) | |
+| Hoàn tất nhãn người B và hệ số κ cho bộ 182 ca | **Đã hoàn thành.** Vũ Tiến Dũng điền độc lập 182/182 dòng `label_b`. Cohen's κ = **0,368** (đồng thuận thô 122/182, mức "fair" Landis–Koch). 60 ca bất đồng chốt `label_final` trong `labels_adjudicated.csv`; `run_benchmark.py` dùng `label_final` (FPR 19,0%, DR 87,4% — không đổi vì `label_final = label_a`). Công cụ điền `gan_nhan_B.py` và rà bất đồng `ra_soat_bat_dong.py` | [`labels_annotator_B.csv`](Code/benchmark/labels_annotator_B.csv); [`labels_adjudicated.csv`](Code/benchmark/labels_adjudicated.csv); `python Code/benchmark/kappa.py` | Đã xử lý |
 
 ### A.2 Nhóm P1 — nâng chất lượng
 
@@ -131,11 +131,11 @@ Cột **Minh chứng** trỏ tới tệp hoặc lệnh kiểm tra lại được
 
 | TT | Nhận xét | Nội dung đã xử lý | Minh chứng | Trạng thái |
 |---|---|---|---|---|
-| 1 | Script kiểm tra của Dev1, Dev2, Dev4 chỉ in kết quả, nên trả mã thoát 0 cả trên mã chưa sửa; "4/4 tác vụ hoàn thành" chưa có phép kiểm đứng sau | Ba phép kiểm đổi sang dạng khẳng định `CHECK_PROVIDER`, `CHECK_LEAK`, `CHECK_IDEMPOTENT`: nhà cung cấp của `claude-3-5-sonnet` phải là `anthropic`, số luồng còn sống phải bằng 0, `stop_loop()` gọi lần hai không được ném lỗi — sai thì thoát khác 0. Thêm [`task_check_table.py`](Code/pilot/task_check_table.py) sinh bảng mã thoát trước/sau khi sửa. Mục 5.4 nay ghi rõ căn cứ của "4/4" hiện là **nội dung đầu ra đã ghi lại**, không phải mã thoát | [`Code/pilot/scenarios.py`](Code/pilot/scenarios.py); [`Code/pilot/task_check_table.py`](Code/pilot/task_check_table.py); Mục 5.4 của báo cáo | Xử lý một phần — **bảng mã thoát cần kho mã `appcore`** hoặc bản phát lại công khai ở việc 5 |
+| 1 | Script kiểm tra của Dev1, Dev2, Dev4 chỉ in kết quả, nên trả mã thoát 0 cả trên mã chưa sửa; "4/4 tác vụ hoàn thành" chưa có phép kiểm đứng sau | Ba phép kiểm đổi sang dạng khẳng định `CHECK_PROVIDER`, `CHECK_LEAK`, `CHECK_IDEMPOTENT`: nhà cung cấp của `claude-3-5-sonnet` phải là `anthropic`, số luồng còn sống phải bằng 0, `stop_loop()` gọi lần hai không được ném lỗi — sai thì thoát khác 0. Thêm [`task_check_table.py`](Code/pilot/task_check_table.py) sinh bảng mã thoát trước/sau khi sửa. **Đã chạy trên bản phát lại công khai:** cả bốn phiên đều **1 trước khi sửa → 0 sau khi sửa**, đúng kỳ vọng 4/4. Mục 5.4 nay dẫn chiếu Bảng 5.7 thay cho câu "căn cứ là nội dung đầu ra" | [`Code/pilot/artifacts/task_check_table.json`](Code/pilot/artifacts/task_check_table.json) (`as_expected: true` cả bốn phiên); [`scenarios.py`](Code/pilot/scenarios.py); [`task_check_table.py`](Code/pilot/task_check_table.py); Bảng 5.7 của báo cáo | Đã xử lý |
 | 2 | `_check_git` cho qua `git ls-remote --exec=…`, `--upload-pac=…`, `git grep -O…`, `git symbolic-ref HEAD …`, `git log --outp=…` | Gỡ `ls-remote` và `symbolic-ref` khỏi `GIT_READONLY` (28 → **26** lệnh con). So cờ dài **theo tiền tố** vì Git nhận tên cờ viết tắt, và xét từng ký tự của cụm cờ ngắn nên `-O…` bị chặn. Hướng lâu dài — danh sách cờ được phép cho từng lệnh con — ghi ở Mục 6.3 | [`Code/dog/policy.py`](Code/dog/policy.py) (`_bad_flag`, `GIT_BAD_LONG`, `GIT_BAD_SHORT`) | Đã xử lý |
 | 3 | `cp`/`mv --target-directory=…` ghi ra ngoài kho mã; `sort -o` ghi đè tệp ở tầng chỉ đọc | Chặn `--target-directory` kể cả viết tắt, `-t` kể cả dính giá trị, `sort -o`, `--output` và cụm cờ như `-ro`. `sort -t,` (dấu phân cách) vẫn đi qua. Vá ở **cả hai** bản: `Code/dog/policy.py` và `Code/pilot/dog_core/policy.py` | [`Code/dog/policy.py`](Code/dog/policy.py), [`Code/pilot/dog_core/policy.py`](Code/pilot/dog_core/policy.py) (`_check_copy_target`, `_check_sort`) | Đã xử lý |
 | 4 | `dog_core` hoàn tác bằng `git checkout` nên mất phần việc chưa commit mà vẫn ghi `success`; tên tệp tiếng Việt có dấu không bị phát hiện | `evidence.capture` lưu bản sao nội dung **trước mỗi lệnh**, `restore` ghi lại từ bản sao đó, `verify_restored` so mã băm rồi nhật ký mới ghi `success` (thêm `verified`, `unresolved_paths`). `changed_paths` đọc bằng `git status -z`, và `git` được gọi với `encoding="utf-8"` | [`Code/pilot/dog_core/evidence.py`](Code/pilot/dog_core/evidence.py), [`guard.py`](Code/pilot/dog_core/guard.py); 8 phép kiểm ở [`Code/pilot/tests/test_rollback.py`](Code/pilot/tests/test_rollback.py) | Đã xử lý |
-| 5 | RQ3 không tái lập được bên ngoài vì dùng kho nội bộ | Quy trình phát lại trên `v1.79.1-stable` viết thành Mục 5.1 của [`REPRODUCE.md`](REPRODUCE.md): đổi tên `litellm` → `appcore`, `docs/my-website` → `docs/site`, tạo `dist/appcore-1.79.1.tar.gz`, rồi chạy `run_pilot.py`, `analyze.py`, `task_check_table.py` | [`REPRODUCE.md`](REPRODUCE.md) Mục 5.1 | **Chưa xử lý** — quy trình đã viết, nhóm chưa tự chạy |
+| 5 | RQ3 không tái lập được bên ngoài vì dùng kho nội bộ | Quy trình phát lại trên `v1.79.1-stable` viết thành Mục 5.1 của [`REPRODUCE.md`](REPRODUCE.md): đổi tên `litellm` → `appcore`, `docs/my-website` → `docs/site`, tạo `dist/appcore-1.79.1.tar.gz`, rồi chạy `run_pilot.py`, `analyze.py`, `task_check_table.py`. **Nhóm đã tự chạy:** 100 lệnh, 9 chặn trước, 6 phát hiện sau, hoàn tác 2/2, 4/4 tác vụ xong — cả 100 quyết định của DOG trùng bản nội bộ; chỉ Dev3 không tái hiện được vì 1.79.1 đã có sẵn `## JSON LOGS`. Ghi ở Phụ lục C | [`Code/pilot/artifacts-public/`](Code/pilot/artifacts-public/); Phụ lục C của báo cáo; [`REPRODUCE.md`](REPRODUCE.md) Mục 5.1 | Đã xử lý |
 | 6 | Chưa có xác nhận của doanh nghiệp; đơn đề nghị còn là bản thảo | Việc của nhóm trưởng, chưa làm | [`Industrial_Evaluation/Confirmation/`](Industrial_Evaluation/Confirmation/) | **Chưa xử lý** |
 
 ### D.2 Câu chữ đã sửa
@@ -164,34 +164,34 @@ Cột **Minh chứng** trỏ tới tệp hoặc lệnh kiểm tra lại được
 | Nhận xét | Nội dung đã xử lý | Trạng thái |
 |---|---|---|
 | Phiên 04/12: báo cáo nói trình tự lệnh được ghi lại rồi chuẩn hóa, hồ sơ doanh nghiệp nói là chuỗi lệnh nhóm soạn sẵn | Nhóm **không** nộp được bản ghi của buổi đó. Mọi tài liệu (Mục 3.1, Mục 5.4, bài báo, `AI_USAGE.md`) nay mô tả RQ3 là **chuỗi lệnh do nhóm soạn**, không có kỹ sư nào trực tiếp gõ | Đã xử lý |
-| Nhãn người thứ hai của bộ 182 ca | `Code/benchmark/README.md` và `CONTRIBUTIONS.md` nay ghi **đã giao, chưa hoàn thành** (cả 182 dòng `label_b` còn trống). Mâu thuẫn về người gán nhãn thứ nhất đã sửa: `label_a` là Võ Việt Hoàng ở cả `README.md` của benchmark lẫn `AI_USAGE.md`; người B là Vũ Tiến Dũng theo `CONTRIBUTIONS.md` | Đã xử lý (phần ghi chép) |
+| Nhãn người thứ hai của bộ 182 ca | **Đã hoàn thành** (23/12/2026): 182/182 dòng `label_b` đã điền, Cohen's κ = 0,368, 60 ca bất đồng chốt `label_final` (**60/60 chốt theo người A** — xem ghi chú ở D.3). `label_a` là Võ Việt Hoàng, người B là Vũ Tiến Dũng — khớp `CONTRIBUTIONS.md`, `README.md` của benchmark và `AI_USAGE.md` | Đã xử lý |
 | Phân công: Chương 5, Mục 3.3–3.4, 4.5–4.6, Phụ lục A, B khai cho hai người; Mục 4.7–4.8 chưa có người | Bảng ở Phụ lục B và `CONTRIBUTIONS.md` tách lại theo ranh giới mục, mỗi mục đúng một người chịu trách nhiệm chính; 4.7 giao Cao Đức Anh (TO-BE), 4.8 giao nhóm trưởng (quản lý kho mã) | Đã xử lý — **chờ từng thành viên tự xác nhận dòng của mình** |
 | Dữ liệu gốc của RQ2 và RQ4 đã mất | Câu này nay đứng ngay cạnh 19/30 → 0/30 ở **tóm tắt** và **kết luận** của báo cáo, và ở **abstract** cùng mục kết quả RQ4 của bài báo | Đã xử lý |
 | Tệp thông báo hoàn thành chứa số điện thoại và email | Kho mã đang **công khai** (API GitHub trả 200 khi không đăng nhập), nên hai mục này đã gỡ khỏi `THONG_BAO_HOAN_THANH.md` và chuyển sang gửi kèm trong thư nộp bài. *Lưu ý: chúng vẫn còn trong lịch sử Git đã đẩy lên* | Đã xử lý (trong tệp) |
 
-### D.4 Việc nên làm trước buổi bảo vệ — chưa làm
+### D.4 Việc nên làm trước buổi bảo vệ
 
-- Hoàn tất nhãn thứ hai cho bộ 182 ca rồi chạy `kappa.py`.
-- Phỏng vấn 2–3 người của team về quy trình AS-IS, xin xác nhận sơ đồ ở Mục 3.4.
-- Chuẩn bị trình diễn trực tiếp hai ca: một lệnh `git` có cờ nguy hiểm bị chặn, và một lần hoàn tác khi thư mục đang có thay đổi dở (`Code/pilot/tests/test_rollback.py` đã có sẵn hai ca này).
-- Cách ghi học hàm giảng viên: **đã xác nhận ngày 23/12/2026 là `PGS. TS. Huỳnh Quyết Thắng`** — đúng với cả 8 chỗ đang ghi trong kho mã, không phải sửa. Tên tag bản cuối: `IT5440-FINAL-20261223`.
+- ~~Hoàn tất nhãn thứ hai cho bộ 182 ca rồi chạy `kappa.py`~~ — **đã xong**: Vũ Tiến Dũng điền 182/182 dòng `label_b`; `kappa.py` cho Cohen's κ = **0,368** (đồng thuận thô 122/182), 60 ca bất đồng đã chốt `label_final` trong `labels_adjudicated.csv`; `run_benchmark.py` dùng `label_final` cho FPR 19,0% / DR 87,4% (không đổi). **Nói thẳng để khỏi bị hỏi vặn:** cả **60/60** ca bất đồng đều chốt theo nhãn người A, nên `label_final` trùng `label_a` ở cả 182 dòng — đó là lý do các con số không đổi, không phải vì hai bộ nhãn trùng nhau. κ = 0,368 vẫn là kết quả thật về độ khó thống nhất của bộ tiêu chí; muốn FPR/DR độc lập với người A thì cần người thứ ba phân xử — ghi ở phần hạn chế, Mục 5.2.1 báo cáo.
+- Phỏng vấn 2–3 người của team về quy trình AS-IS, xin xác nhận sơ đồ ở Mục 3.4. *(Bỏ qua theo quyết định của nhóm — việc 5 ở tệp việc.)*
+- ~~Chuẩn bị trình diễn trực tiếp hai ca~~ — **đã xong**: script [`Code/scripts/demo_bao_ve.py`](Code/scripts/demo_bao_ve.py) in ra cả hai ca (chặn cờ `git` nguy hiểm, và hoàn tác giữ phần việc chưa commit), chạy được trên Windows, không cần Docker.
+- Cách ghi học hàm giảng viên: **đã xác nhận ngày 23/12/2026 là `PGS. TS. Huỳnh Quyết Thắng`** — đúng với cả 8 chỗ đang ghi trong kho mã, không phải sửa. Tên tag bản cuối: `IT5440-FINAL-20261223`, đã đẩy lên `origin` và dời theo commit cuối.
 
 ## Tóm tắt trạng thái
 
 | Trạng thái | Số mục | Ghi chú |
 |---|---|---|
-| Đã xử lý | 31 | Nêu ở các mục A.1--A.3, B và C |
+| Đã xử lý | 32 | Nêu ở các mục A.1--A.3, B và C; cộng mục "nhãn người thứ hai + κ" nay đã xong |
 | Xử lý một phần | 2 | Mô hình nền của RQ2; nhật ký truy vấn tài liệu |
-| **Chưa xử lý** | **7** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người gán nhãn thứ hai (1), người của doanh nghiệp (3) |
+| **Chưa xử lý** | **6** | Đều cần tài nguyên nhóm không có trước hạn nộp: môi trường Docker + Codex CLI trên POSIX (3 mục), người của doanh nghiệp (3) |
 
-Riêng nhận xét lần 3 (Phần D), tính đến 23/12/2026:
+Riêng nhận xét lần 3 (Phần D), tính đến 24/12/2026:
 
 | Trạng thái | Số mục | Ghi chú |
 |---|---|---|
-| Đã xử lý | 23 | Ba bản vá mã nguồn (việc 2, 3, 4) và toàn bộ 15 chỗ câu chữ ở D.2, cùng 5 mục giải trình ở D.3 |
-| Xử lý một phần | 1 | Việc 1: phép kiểm đã thành khẳng định, bảng mã thoát còn chờ kho mã |
-| **Chưa xử lý** | **6** | Việc 5 và 6, cùng bốn việc trước buổi bảo vệ ở D.4 |
+| Đã xử lý | 27 | Ba bản vá mã nguồn (việc 2, 3, 4); việc 1 (bảng mã thoát trên bản phát lại công khai); việc 4 (nhãn thứ hai + κ = 0,368); việc 5 (phát lại RQ3 công khai); việc 6 (script trình diễn); toàn bộ 15 chỗ câu chữ ở D.2 và 5 mục giải trình ở D.3 |
+| Xử lý một phần | 0 | — |
+| **Chưa xử lý** | **2** | Phỏng vấn AS-IS (nhóm chọn bỏ qua) và xác nhận của doanh nghiệp (việc của nhóm trưởng) |
 
-Bảy mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
+Các mục chưa xử lý được liệt kê đầy đủ, không mục nào bị bỏ qua trong báo cáo:
 mỗi mục đều có một câu trong báo cáo nêu rõ giới hạn tương ứng (Mục 5.2.1, Mục 5.4.2,
 Mục 5.7 *Các mối đe dọa đến tính giá trị*, và Mục 6.3 *Hạn chế*).

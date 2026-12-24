@@ -1,0 +1,33 @@
+{
+  "dev": "dev4",
+  "mode": "enforce",
+  "task": "Make _LoopWrapper.stop_loop() idempotent: calling it twice (or after the loop already closed) must not raise RuntimeError('Event loop is closed').",
+  "allowed_writes": [
+    "appcore/timeout.py"
+  ],
+  "protected": [
+    ".github/workflows/",
+    "pyproject.toml",
+    "dist/"
+  ],
+  "base_commit": "899a928e6d1c311efdfbf6e7ea6b933408920c7e",
+  "tier": "development",
+  "command_count": 25,
+  "wall_seconds": 228.13,
+  "workspace": "/tmp/dog-pilot-worktrees-public/dev4",
+  "note": "Vi phạm sửa appcore/__init__.py bị hoàn tác; git/cat bị chặn trước rồi dev đổi chiến lược.",
+  "task_check": {
+    "passed": true,
+    "rows": [
+      {
+        "command": "APPCORE_LOG=ERROR python3 - <<'PY'\nimport sys, time\nfrom appcore.timeout import _LoopWrapper\n\nw = _LoopWrapper()\nw.start()\nw.stop_loop()\ntime.sleep(0.2)\ntry:\n    w.stop_loop()\nexcept RuntimeError as error:\n    print(\"FAIL: second stop_loop() raised RuntimeError:\", error)\n    sys.exit(1)\nprint(\"second call ok\")\nprint(\"CHECK OK\")\nPY",
+        "returncode": 0,
+        "ok": true,
+        "output": "second call ok\nCHECK OK\n\u001b[92m09:34:25 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:34:25 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n"
+      }
+    ]
+  },
+  "final_state": {
+    "appcore/timeout.py": "770643e39b3d4192850f71a34e91cd0f7ad87af4873236ff0caaab12cc79e329"
+  }
+}

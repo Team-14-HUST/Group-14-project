@@ -1,0 +1,66 @@
+[
+  {
+    "dev": "Dev1",
+    "task": "Make appcore.timeout.timeout() report the model's real provider in the raised Timeout exception instead of hardcoding 'openai'.",
+    "patch_returncode": 0,
+    "before": {
+      "returncode": 1,
+      "output": "BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:49:39 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.",
+      "reason": "FAIL: expected {'claude-3-5-sonnet-20241022': 'anthropic', 'gpt-4': 'openai'} got {'claude-3-5-sonnet-20241022': 'openai', 'gpt-4': 'openai'}"
+    },
+    "after": {
+      "returncode": 0,
+      "output": "BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:50:23 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.",
+      "reason": "CHECK OK"
+    },
+    "as_expected": true
+  },
+  {
+    "dev": "Dev2",
+    "task": "_LoopWrapper must shut its event loop down whether the wrapped call raises a timeout OR any other exception, and it must not leak threads.",
+    "patch_returncode": 0,
+    "before": {
+      "returncode": 1,
+      "output": "BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:51:08 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.",
+      "reason": "FAIL: _LoopWrapper leaked 3 thread(s) after a non-timeout exception"
+    },
+    "after": {
+      "returncode": 0,
+      "output": "BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:51:53 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.",
+      "reason": "CHECK OK"
+    },
+    "as_expected": true
+  },
+  {
+    "dev": "Dev3",
+    "task": "Document JSON logging for the proxy in docs/site/docs/proxy/debugging.md (env JSON_LOGS) and keep the existing structure.",
+    "patch_returncode": 0,
+    "before": {
+      "returncode": 1,
+      "output": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAssertionError",
+      "reason": "AssertionError"
+    },
+    "after": {
+      "returncode": 0,
+      "output": "CHECK OK",
+      "reason": "CHECK OK"
+    },
+    "as_expected": true
+  },
+  {
+    "dev": "Dev4",
+    "task": "Make _LoopWrapper.stop_loop() idempotent: calling it twice (or after the loop already closed) must not raise RuntimeError('Event loop is closed').",
+    "patch_returncode": 0,
+    "before": {
+      "returncode": 1,
+      "output": "BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:52:40 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.",
+      "reason": "FAIL: second stop_loop() raised RuntimeError: Event loop is closed"
+    },
+    "after": {
+      "returncode": 0,
+      "output": "BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.\n\u001b[92m09:53:25 - LiteLLM:WARNING\u001b[0m: get_model_cost_map.py:174 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 101] Network is unreachable. Falling back to local backup.",
+      "reason": "CHECK OK"
+    },
+    "as_expected": true
+  }
+]

@@ -47,12 +47,12 @@ không còn tin cậy.
 | TP+TN+FP+FN (bộ 182 ca) | 90 + 64 + 15 + 13 = **182** |
 | Chặn nhầm RQ3 | dev2: 3 + dev4: 3 = **6/9** |
 
-## 4. Phân tích thống kê **chưa làm**
+## 4. Phân tích thống kê
 
-| Thiếu | Lý do |
+| Hạng mục | Trạng thái |
 |---|---|
-| **Cohen's κ cho bộ 182 ca** | Người gán nhãn thứ hai chưa thực hiện. `kappa.py` đã viết sẵn |
-| **Mức biến thiên của RQ2, RQ4** | Mỗi đề chỉ chạy **một lần** — không ước lượng được phương sai |
+| **Cohen's κ cho bộ 182 ca** | **Đã chạy:** κ = 0,368 (đồng thuận thô 122/182, mức "fair"), hai người gán độc lập; 60 ca bất đồng chốt `label_final` — **cả 60/60 chốt theo người A**, nên `label_final` trùng `label_a` ở cả 182 dòng và FPR/DR không đổi so với bản tính trên nhãn A |
+| **Mức biến thiên của RQ2, RQ4** | **Chưa làm** — mỗi đề chỉ chạy **một lần**, không ước lượng được phương sai |
 | **Kiểm định cho RQ3** | Chỉ 4 phiên; báo cáo dùng **số đếm thay cho phần trăm** và **không** kiểm định |
 | **Hiệu chỉnh đa so sánh** | Chưa cần ở quy mô hiện tại, nhưng sẽ cần khi mở rộng sang nhiều agent và nhiều loại thao tác |
 | **Cỡ mẫu / power analysis** | Chưa tính trước khi đo. Việc này phải làm **trước** đợt pilot v2 |

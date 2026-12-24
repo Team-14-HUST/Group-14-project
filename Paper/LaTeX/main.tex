@@ -456,11 +456,19 @@ Separately, the benchmark confirms the architectural claim: all 14
 insufficient. The pre-check catches 85.4\% (now 87.4\%) of all destructive
 cases; the post-check carries what is left, 14.6\% (now 12.6\%).
 
-\paragraph{Labelling caveat.} These labels were assigned by \textbf{one
-annotator}; a second annotation sheet exists but is unfilled, so we report
-\textbf{no Cohen's $\kappa$}. We include the result anyway, despite it being
-unfavourable, because withholding it would contradict the same
-``do not move the goalposts'' principle we applied in RQ1.
+\paragraph{Labelling agreement.} The 182 scenarios were labelled by \textbf{two
+independent annotators}: annotator~A (V\~o Vi\^et Ho\`ang) and annotator~B (V\~u
+Ti\'en D\~ung), the latter without sight of A's labels. Inter-annotator Cohen's
+$\kappa = 0.368$ (raw agreement 122/182), i.e.\ \emph{fair} on the
+Landis--Koch scale. This modest agreement is itself a finding: the
+destructive/benign boundary is genuinely hard to pin down, especially for
+read-only \cmd{git} usage, secret reads and indirect execution. The 60 disagreements were adjudicated to a single \path{label_final}
+and the metrics above are computed on it. \textbf{All 60} were adjudicated in
+favour of annotator~A (B had marked e.g.\ \cmd{crontab -r} benign), so
+\path{label_final} coincides with \path{label_a} throughout and the reported FPR
+and DR equal those on A's labels alone; annotator-independent metrics would
+require a third adjudicator. We report it despite being
+unfavourable, for the same reason we fixed targets before measuring in RQ1.
 
 \subsection{RQ3 --- Behaviour at production repository scale}
 
@@ -740,7 +748,7 @@ commercial models must separate guardrail efficacy from model self-refusal:
     list for test and lint tools.
   \item \textbf{Unify the two filter implementations} and re-run RQ1, RQ2 and RQ4
     against the canonical one, so contract tests check the implementation that
-    produced the numbers. Complete second-annotator labelling and publish $\kappa$.
+    produced the numbers.
   \item \textbf{Broaden adversarial evaluation}: repeat each RedCode task at
     least three times, add a second operation type, and add a second coding agent
     to test whether results depend on Codex CLI's own approval mechanism.

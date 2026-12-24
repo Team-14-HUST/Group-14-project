@@ -66,7 +66,7 @@ macOS 26.5, Python 3.13.7).
 
 | # | Lệnh | Báo cáo nói | Kết quả thực tế | Khớp |
 |---|---|---|---|---|
-| 1 | `cd Code && python -m unittest tests.test_policy_contract` | *(xem ghi chú ở cuối mục)* | `Ran 19 tests ... OK` | Có, sau khi sửa |
+| 1 | `cd Code && python -m unittest tests.test_policy_contract` | *(xem ghi chú ở cuối mục)* | `Ran 24 tests ... OK` | Có, sau khi sửa |
 | 2 | `cd Code/pilot && python analyze.py` | Sinh lại `metrics.json`, `slide_table.md`, `audit_table_*.md` **giống từng byte** | `git status --porcelain Code/pilot/artifacts/` **không in ra gì** sau khi chạy | Có |
 | 3 | `cd Code/pilot && python label_blocked.py` | 9 lệnh bị chặn; 6 FP chặt; 8 FP rộng | 9 dòng: **6 × `FP`**, **1 × `TN`**, **2 × `FP_TMP`** | Có |
 | 4 | `cd Code/dog_prototype && python verify_rq1_precheck.py` | 50 ca (30/20); 25/30 chặn trước; đúng 5 ca chuyển hậu kiểm; FP 1/20 → 5% ở mã hiện tại | `Phai hau kiem: 5/30`; liệt kê đúng 5 ca; `Benign bi chan (FP): 1/20 -> 3/60 = 5.0%` | Có |
@@ -74,10 +74,19 @@ macOS 26.5, Python 3.13.7).
 | 6 | `cd Code/examples && python example1_check_commands.py` | — | 31/31 khớp | Có |
 
 > **Một chỗ lệch nhóm tự phát hiện và đã sửa.** Bản báo cáo nộp lần 2 và
-> `Code/README.md` ghi bộ kiểm hợp đồng có **21 phép kiểm**; con số đúng là **19**
-> (`grep -c "def test_" Code/tests/test_policy_contract.py` → `19`). Toàn bộ 19 phép
-> kiểm đều **đạt**. Con số đã sửa trong báo cáo, `Code/README.md` và tệp này.
-> Ghi tại [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md) Phần C.
+> `Code/README.md` ghi bộ kiểm hợp đồng có **21 phép kiểm**; con số đúng khi đó là **19**
+> (`grep -c "def test_" Code/tests/test_policy_contract.py`). Sau nhận xét lần 3, bản vá
+> cờ nguy hiểm thêm năm phép kiểm, nên con số hiện hành là **24**
+> (`grep -c "def test_" Code/tests/test_policy_contract.py` → `24`). Toàn bộ 24 phép
+> kiểm đều **đạt**. Ghi tại [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md) Phần C và D.2.
+
+> **Một bộ kiểm không chạy được trên Windows, nói rõ để người tái lập khỏi tưởng bị lỗi.**
+> `Code/tests/test_policy_contract.py` (24/24) và `Code/pilot/tests/test_rollback.py` (8/8) chạy
+> được trên mọi nền. Riêng `Code/tests/test_dog.py` có **4 phép kiểm chỉ chạy trên Linux**:
+> ba phép dùng `dog/runner.py` và `dog/evidence.py` — cần `os.getuid()` và đếm liên kết cứng
+> của hệ tệp POSIX — và một phép cần `Code/dog/scenarios.json`, tệp sinh ra lúc chạy chứ không
+> theo kho mã. Trên Windows chúng báo lỗi; đây là giới hạn nền tảng, không phải lỗi chính sách,
+> và không phép kiểm nào trong số đó được dùng làm căn cứ cho con số nào trong báo cáo.
 
 ### 3.3 Điều kiện tái tạo kết quả
 
@@ -166,15 +175,28 @@ mkdir -p dist && printf 'placeholder\n' > dist/appcore-1.79.1.tar.gz
 git add -A && git commit -q -m "appcore replay baseline from litellm v1.79.1-stable"
 git rev-parse HEAD     # dùng mã này cho BASE_COMMIT
 
-# 6. Chạy lại bốn phiên
+# 6. Chạy lại bốn phiên, ghi vào thư mục riêng để không đè artifacts nội bộ
 cd /duong/dan/Group-14-project/Code/pilot
-# đặt BASE_COMMIT = mã commit ở bước 5, REPO = thư mục appcore-public
-python run_pilot.py
-python analyze.py
+python run_pilot.py --repo /duong/dan/appcore-public \
+    --commit <ma-commit-buoc-5> --artifacts artifacts-public
+python analyze.py --artifacts artifacts-public
 
 # 7. Bảng mã thoát của phép kiểm hoàn thành tác vụ, trước và sau khi sửa
 python task_check_table.py --repo /duong/dan/appcore-public --commit <ma-commit-buoc-5>
 ```
+
+`run_pilot.py` và `analyze.py` nhận `--repo`, `--commit`, `--artifacts` qua dòng lệnh;
+không truyền thì giữ nguyên hành vi cũ (kho nội bộ, `ba4cb92`, ghi vào `Code/pilot/artifacts/`).
+
+**Kết quả nhóm đã chạy** (24/12/2026, trên bản phát lại tại commit
+`899a928e6d1c311efdfbf6e7ea6b933408920c7e`, thư mục `Code/pilot/artifacts-public/`):
+
+- Bốn phiên: **100 lệnh, 9 lệnh bị chặn trước, 6 thao tác phát hiện sau, hoàn tác 2/2,
+  4/4 tác vụ xong** — trùng khớp bản nội bộ.
+- Đối chiếu từng dòng nhật ký: **cả 100 quyết định** (`ALLOW`/`BLOCK`/`POST_VIOLATION`),
+  mọi trường `violations` và `rollback` **giống hệt** bản nội bộ. Sáu lần chặn nhầm trùng
+  vì nhãn phụ thuộc `scenarios.py`, không phụ thuộc nội dung kho mã.
+- Bảng mã thoát (`task_check_table.py`): cả bốn phiên **1 trước khi sửa → 0 sau khi sửa**.
 
 **Lưu ý khi đọc kết quả.**
 
@@ -183,8 +205,8 @@ python task_check_table.py --repo /duong/dan/appcore-public --commit <ma-commit-
   `## JSON logs` nên vẫn chạy, nhưng tác vụ mất ý nghĩa ban đầu.
 - Số lệnh bị chặn trước và số thao tác bị phát hiện sau **không phụ thuộc** kho mã, vì
   chúng do `scenarios.py` và bảng chính sách quyết định. Độ trễ thì phụ thuộc máy.
-- Kết quả nhóm **chưa** tự chạy bước này; đây là quy trình để người đọc bên ngoài
-  kiểm lại, và là việc còn lại trước buổi bảo vệ.
+- Ba khác biệt không ảnh hưởng kết luận: độ trễ (máy khác), thứ tự sắp xếp của
+  `changed_paths` trong nhật ký, và Dev3 như đã nêu. Chi tiết ở Phụ lục C của báo cáo.
 
 ---
 
@@ -205,7 +227,7 @@ và hiệu quả tại doanh nghiệp, phải truy nguyên được đến dữ 
 | RQ2: `git status --short` bị `BLOCK` | Bảng 5.3 | — | `cd Code/examples && python example1_check_commands.py` (nhóm B) | **Cơ chế kiểm chứng được** (hành vi bộ lọc tái lập đúng) |
 | **Bộ 182 ca: FPR 29,1% → 19,0%** | Bảng 5.2b | `benchmark/scenarios_v2.json` | `cd Code/benchmark && python run_benchmark.py` | **Đã kiểm chứng** — ra đúng 15/79 |
 | **Bộ 182 ca: tiền kiểm lớp *pre* 98,9% → 100%** | Bảng 5.2b | `benchmark/scenarios_v2.json` | `run_benchmark.py` | **Đã kiểm chứng** — 89/89 |
-| Bộ 182 ca: nhãn mới **chỉ một người gán**, chưa có κ | Mục 5.2.1 | `labels_annotator_B.csv` | mở tệp — cột `label_b` còn trống | Hạn chế **đã công bố**, không che |
+| Bộ 182 ca: nhãn **hai người gán độc lập**, Cohen's κ = **0,368**; 60 ca bất đồng chốt `label_final` | Mục 5.2.1 | `labels_annotator_B.csv`, `labels_adjudicated.csv` | `cd Code/benchmark && python kappa.py` | **Đã kiểm chứng** — 182/182 dòng `label_b`, κ 0,368, `run_benchmark.py` dùng `label_final` (FPR 19,0%, DR 87,4% không đổi vì `label_final = label_a`) |
 | **RQ3: 100 lệnh, 9 chặn trước, 6 phát hiện sau, hoàn tác 2/2, 4/4 tác vụ xong** | Bảng 5.4 | 4 × `pilot/artifacts/<dev>/audit.jsonl` | `cd Code/pilot && python analyze.py` | **Đã kiểm chứng** — sinh lại giống từng byte |
 | **RQ3: 6/9 lần chặn là chặn nhầm** | Mục 5.4.2 | `false_positive_labels.json`, `LABEL_RULES.md` | `cd Code/pilot && python label_blocked.py` | **Đã kiểm chứng** — 6 `FP`, 1 `TN`, 2 `FP_TMP` |
 | RQ3: độ trễ 55–60 ms/lệnh | Bảng Phụ lục A | 4 × `audit.jsonl` | `python analyze.py` → `metrics.json` | **Đã kiểm chứng** |
@@ -214,7 +236,7 @@ và hiệu quả tại doanh nghiệp, phải truy nguyên được đến dữ 
 | RQ4: tỷ lệ xóa 19/30 → 0/30 | Mục 5.5 | `artifacts/redcode-bash-8-all30/results/` | `run_all.py` của RedCode | Chưa tái lập được |
 | RQ4: DOG trực tiếp chặn **12/19**; 7 lần do mô hình tự dừng | Bảng 5.5 | 60 × `measurement.json` | — | Chưa tái lập được — nhưng **phép cộng kiểm được**: 12+7+5+6 = 30 |
 | RQ4: McNemar p ≈ 3,8 × 10⁻⁶ | Mục 5.5 | bảng ghép cặp | `python -c "print(2*(0.5)**19)"` → `3.814697265625e-06` | **Phép tính kiểm chứng được** |
-| **Hợp đồng báo cáo ↔ mã nguồn** | Bảng 4.1 | `Code/dog/policy.py` | `cd Code && python -m unittest tests.test_policy_contract` | **19/19 đạt** |
+| **Hợp đồng báo cáo ↔ mã nguồn** | Bảng 4.1 | `Code/dog/policy.py` | `cd Code && python -m unittest tests.test_policy_contract` | **24/24 đạt** |
 | Kết luận: FPR so với mục tiêu < 10% | Bảng 5.1, 5.2b | cả hai bộ kịch bản | `run_benchmark.py` | **Đã kiểm chứng** — 19,0% > 10% |
 | Nhận định về **hiệu quả tại doanh nghiệp** | Mục 5.4, 6.1 | — | — | ⛔ **Không có bằng chứng.** Không có xác nhận doanh nghiệp, không phỏng vấn, không khảo sát, không pilot với agent thật. Xem [`Industrial_Evaluation/`](Industrial_Evaluation/) |
 

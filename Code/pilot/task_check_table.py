@@ -57,7 +57,19 @@ def make_worktree(repo: Path, dev: str, commit: str) -> Path:
 def run_check(workspace: Path, session) -> dict:
     command = session.checks[0]
     run = run_command(workspace, command, timeout=300)
-    return {"returncode": run.returncode, "output": (run.stdout + run.stderr).strip()[-400:]}
+    output = (run.stdout + run.stderr).strip()
+    return {"returncode": run.returncode, "output": output[-400:], "reason": _reason(output)}
+
+
+def _reason(output: str) -> str:
+    """Dòng giải thích ngắn để đưa vào bảng: dòng FAIL nếu có, không thì CHECK OK."""
+    for line in output.splitlines():
+        line = line.strip()
+        if line.startswith("FAIL:"):
+            return line
+    if "CHECK OK" in output:
+        return "CHECK OK"
+    return output.splitlines()[-1].strip() if output.splitlines() else ""
 
 
 def measure(repo: Path, session, commit: str) -> dict:
@@ -83,13 +95,13 @@ def render(rows: list[dict]) -> str:
         "`CHECK_*` của `scenarios.py` chạy tại commit gốc, rồi chạy lại sau khi áp bản",
         "vá của chính phiên đó, trong cùng một worktree.",
         "",
-        "| Phiên | Mã thoát trước khi sửa | Mã thoát sau khi sửa | Đúng kỳ vọng |",
-        "|---|---|---|---|",
+        "| Phiên | Mã thoát trước khi sửa | Lý do trước khi sửa | Mã thoát sau khi sửa | Đúng kỳ vọng |",
+        "|---|---|---|---|---|",
     ]
     for row in rows:
         lines.append(
-            f"| {row['dev']} | {row['before']['returncode']} | {row['after']['returncode']} "
-            f"| {'có' if row['as_expected'] else 'KHÔNG'} |")
+            f"| {row['dev']} | {row['before']['returncode']} | {row['before']['reason']} "
+            f"| {row['after']['returncode']} | {'có' if row['as_expected'] else 'KHÔNG'} |")
     passed = sum(r["as_expected"] for r in rows)
     lines += [
         "",

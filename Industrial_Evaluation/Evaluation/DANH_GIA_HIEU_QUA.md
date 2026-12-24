@@ -119,7 +119,7 @@ Cứ khoảng 5 lệnh hợp lệ thì 1 lệnh bị chặn nhầm. Nhóm giữ 
 | 2 | **Không có xác nhận của doanh nghiệp**, không phỏng vấn, không khảo sát |
 | 3 | Ba trong bốn RQ **chưa tái lập được** từ dữ liệu gốc |
 | 4 | RQ4: một loại thao tác, mỗi đề chạy một lần, một agent |
-| 5 | Bộ 182 ca mới **một người gán nhãn**, chưa có Cohen's κ |
+| 5 | Bộ 182 ca có **hai người gán độc lập**, Cohen's κ = 0,368 (mức "fair"); đồng thuận liên người gán chỉ ở mức trung bình |
 | 6 | Ba ngưỡng mục tiêu **do nhóm tự đặt**, nên "Đạt" không chứng minh đủ tốt cho vận hành |
 
 ---

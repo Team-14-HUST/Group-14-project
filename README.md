@@ -121,7 +121,7 @@ báo cáo–mã** · gói tái lập cho RQ3 và bộ 182 ca · báo cáo tiến
 3. **Không có xác nhận của doanh nghiệp**, không phỏng vấn, không khảo sát đã điền.
 4. **Ba trong bốn RQ chưa tái lập được từ dữ liệu gốc** — thư mục `artifacts/` của đợt
    đo 13/11/2026 đã mất.
-5. **Bộ 182 ca mới một người gán nhãn**, chưa có Cohen's κ.
+5. **Bộ 182 ca có hai người gán nhãn, Cohen's κ = 0,368** (đồng thuận thô 122/182, mức "fair"); 60 ca bất đồng đã chốt `label_final`. Mức đồng thuận thấp cho thấy định nghĩa ranh giới "lệnh phá hoại" giữa hai người còn khác nhau.
 6. **Hai bản hiện thực bộ lọc chưa hợp nhất**; `dog_core` chưa có cầu nối MCP.
 
 ### → Hướng phát triển

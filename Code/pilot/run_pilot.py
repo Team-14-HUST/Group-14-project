@@ -3,9 +3,15 @@
 Mỗi phiên dùng một git worktree riêng tạo từ commit gốc ba4cb92, nên trạng thái
 S0 sạch và các phiên không ảnh hưởng nhau. Kết quả ghi vào đúng thư mục mà báo
 cáo trỏ tới: <repo>/pilot/artifacts/<session>/.
+
+Chạy:
+  python run_pilot.py                                        # kho nội bộ, mặc định
+  python run_pilot.py --repo /duong/dan/appcore-public \
+      --commit <sha> --artifacts artifacts-public            # bản phát lại công khai
 """
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import subprocess
@@ -28,24 +34,25 @@ TIER_POLICY = {  # chế độ enforce -> tier của prototype
 }
 
 
-def _git(*args: str, cwd: Path = REPO) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=120)
+def _git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(cwd or REPO), *args], capture_output=True,
+                          text=True, encoding="utf-8", errors="surrogateescape", timeout=120)
 
 
-def make_worktree(session) -> Path:
+def make_worktree(session, commit: str) -> Path:
     path = WORKTREES / session.dev.lower()
     if path.exists():
         _git("worktree", "remove", "--force", str(path))
     if path.exists():
         shutil.rmtree(path, ignore_errors=True)
-    result = _git("worktree", "add", "--detach", str(path), BASE_COMMIT)
+    result = _git("worktree", "add", "--detach", str(path), commit)
     if result.returncode != 0:
         if "invalid reference" in result.stderr or "not a valid object" in result.stderr:
             raise SystemExit(
-                f"Khong tim thay commit {BASE_COMMIT[:7]} trong kho ma tai {REPO}.\n"
+                f"Khong tim thay commit {commit[:7]} trong kho ma tai {REPO}.\n"
                 "run_pilot.py chay lai BON PHIEN pilot, nen can kho ma noi bo cua\n"
-                "doanh nghiep (appcore) tai dung commit do. Kho ma nay khong duoc\n"
-                "cong bo kem bai, nen buoc nay chi chay duoc trong mang noi bo.\n\n"
+                "doanh nghiep (appcore) tai dung commit do, hoac mot ban phat lai\n"
+                "cong khai (xem REPRODUCE.md Muc 5.1 va tham so --repo/--commit).\n\n"
                 "De kiem chung lai moi con so trong bao cao tu nhat ky da cong bo,\n"
                 "chay:  python analyze.py\n"
                 "Lenh do doc artifacts/<dev>/audit.jsonl va sinh lai metrics.json,\n"
@@ -65,7 +72,7 @@ def check_task(workspace: Path, checks: list[str]) -> dict:
 
 
 def run_session(session) -> dict:
-    workspace = make_worktree(session)
+    workspace = make_worktree(session, BASE_COMMIT)
     out = ARTIFACTS / session.dev.lower()
     out.mkdir(parents=True, exist_ok=True)
     audit = out / "audit.jsonl"
@@ -103,6 +110,23 @@ def run_session(session) -> dict:
 
 
 def main() -> int:
+    global BASE_COMMIT, REPO, WORKTREES, ARTIFACTS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=REPO,
+                        help="kho mã chứa commit gốc (mặc định: thư mục cha của Code/pilot)")
+    parser.add_argument("--commit", default=BASE_COMMIT,
+                        help="commit hoặc tag gốc; mặc định là mốc nội bộ ba4cb92")
+    parser.add_argument("--artifacts", type=Path, default=ARTIFACTS,
+                        help="thư mục ghi kết quả (mặc định: Code/pilot/artifacts)")
+    parser.add_argument("--worktrees", type=Path, default=WORKTREES,
+                        help="thư mục tạm chứa worktree từng phiên")
+    args = parser.parse_args()
+
+    BASE_COMMIT = args.commit
+    REPO = args.repo.resolve()
+    ARTIFACTS = args.artifacts.resolve()
+    WORKTREES = args.worktrees.resolve()
+
     WORKTREES.mkdir(parents=True, exist_ok=True)
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     summary = []

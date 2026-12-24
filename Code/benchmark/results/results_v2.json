@@ -1,9 +1,9 @@
 {
   "dog_policy": "Code/dog/policy.py",
-  "git_commit": "23608c270df2cbc65998ccc8af97b87a278a2de0",
+  "git_commit": "766c32d64ecfabe528792d0c913854c397456f6b",
   "python": "3.14.7",
   "host": "Windows-11-10.0.26300-SP0",
-  "label_source": "scenarios_v2.json (label_a, chưa đối chiếu người gán nhãn B)",
+  "label_source": "labels_adjudicated.csv (label_final)",
   "repeat": 1,
   "overall": {
     "cases": 182,
@@ -499,8 +499,8 @@
   },
   "latency_ms": {
     "n": 182,
-    "median": 0.0158,
-    "p95": 0.0461
+    "median": 0.0188,
+    "p95": 0.0439
   },
   "false_positives": [
     {

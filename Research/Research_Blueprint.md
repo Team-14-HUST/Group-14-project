@@ -60,7 +60,7 @@ Tài liệu theo đúng bảy nội dung yêu cầu ở trang 11 của thông b�
 | H2 | **Không có xác nhận của doanh nghiệp**, không phỏng vấn, không khảo sát đã điền | Mọi nhận định về "hiệu quả tại doanh nghiệp" chưa có bằng chứng |
 | H3 | Ba trong bốn RQ **chưa tái lập được từ dữ liệu gốc** — thiếu `artifacts/` của đợt 13/11/2026 | Người chấm không kiểm lại được RQ1 hậu kiểm, RQ2, RQ4 |
 | H4 | RQ4 chỉ **một loại thao tác**, mỗi đề **chạy một lần**, **một agent** | Chưa biết kết quả có phụ thuộc cơ chế phê duyệt riêng của Codex CLI hay không; chưa đo mức biến thiên |
-| H5 | Bộ 182 ca mới **một người gán nhãn**, chưa có Cohen's κ | Nhãn chưa kiểm chứng được độ tin cậy liên người gán |
+| H5 | Bộ 182 ca có **hai người gán độc lập**, Cohen's κ = 0,368 (mức "fair") | Đồng thuận liên người gán chỉ ở mức trung bình; nhãn chưa đạt độ tin cậy cao |
 | H6 | Ba ngưỡng mục tiêu (DR > 90%, FNR < 5%, độ trễ < 500 ms) **do nhóm tự đặt**, không rút từ chuẩn công nghiệp | Kết quả "Đạt" không phải bằng chứng rằng DOG đủ tốt cho vận hành |
 
 ### 2.2 Hạn chế kỹ thuật

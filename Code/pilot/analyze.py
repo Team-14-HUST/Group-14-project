@@ -28,8 +28,21 @@ import sys
 ROOT = Path(__file__).resolve().parent
 ARTIFACTS = ROOT / "artifacts"
 
+# Nhãn chặn nhầm được gán theo seq trong trình tự lệnh của scenarios.py, nên
+# dùng lại được cho thư mục artifacts phát lại khác: nếu thư mục đó không có
+# false_positive_labels.json thì đọc bản đã công bố ở Code/pilot/artifacts/.
 _FP_FILE = ARTIFACTS / "false_positive_labels.json"
-_FP_RAW = json.loads(_FP_FILE.read_text(encoding="utf-8")) if _FP_FILE.exists() else {}
+_PUBLISHED_FP_FILE = ROOT.parent / "pilot" / "artifacts" / "false_positive_labels.json"
+
+
+def _load_fp_raw() -> dict:
+    for path in (_FP_FILE, _PUBLISHED_FP_FILE):
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    return {}
+
+
+_FP_RAW = _load_fp_raw()
 
 
 def _fp_labels(strict: bool = True) -> dict[str, list[int]]:
@@ -174,6 +187,15 @@ def audit_table(dev: str) -> str:
 
 
 def main() -> int:
+    global ARTIFACTS, DEV_FALSE_POSITIVE_LABELS, DEV_FALSE_POSITIVE_LABELS_LOOSE
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--artifacts", type=Path, default=ARTIFACTS,
+                        help="thư mục chứa sessions.json và audit.jsonl (mặc định: Code/pilot/artifacts)")
+    args = parser.parse_args()
+    ARTIFACTS = args.artifacts.resolve()
+
     sessions = json.loads((ARTIFACTS / "sessions.json").read_text(encoding="utf-8"))
     metrics = [session_metrics(row) for row in sessions]
     (ARTIFACTS / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")

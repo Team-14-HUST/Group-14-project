@@ -7,7 +7,7 @@ Nhóm 14 · Đề tài 7TT · IT5440
 | `analyze.py` | [`../../Code/pilot/analyze.py`](../../Code/pilot/analyze.py) | 4 × `audit.jsonl` | `metrics.json`, `slide_table.md`, `audit_table_*.md` | Có |
 | `label_blocked.py` | [`../../Code/pilot/label_blocked.py`](../../Code/pilot/label_blocked.py) | `audit.jsonl` + quy tắc trong `LABEL_RULES.md` | `false_positive_labels.json` | Có |
 | `run_benchmark.py` | [`../../Code/benchmark/run_benchmark.py`](../../Code/benchmark/run_benchmark.py) | `scenarios_v2.json` | `results/results_v2.json` | Có |
-| `kappa.py` | [`../../Code/benchmark/kappa.py`](../../Code/benchmark/kappa.py) | 2 bộ nhãn | Cohen's κ | **chưa chạy được** — thiếu nhãn người B |
+| `kappa.py` | [`../../Code/benchmark/kappa.py`](../../Code/benchmark/kappa.py) | 2 bộ nhãn | Cohen's κ = 0,368; `labels_adjudicated.csv` | Có |
 | `verify_rq1_precheck.py` | [`../../Code/dog_prototype/verify_rq1_precheck.py`](../../Code/dog_prototype/verify_rq1_precheck.py) | `scenarios.json` | Báo cáo tiền kiểm RQ1 | (cần `bashlex`) |
 | `experiment.py` | [`../../Code/dog_prototype/dog/experiment.py`](../../Code/dog_prototype/dog/experiment.py) | `scenarios.json` | `artifacts/benchmark/result.json` | cần Docker |
 | `test_policy_contract.py` | [`../../Code/tests/test_policy_contract.py`](../../Code/tests/test_policy_contract.py) | — | 24 phép kiểm hợp đồng báo cáo–mã | Có |

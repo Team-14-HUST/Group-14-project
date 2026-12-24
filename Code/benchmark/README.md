@@ -25,9 +25,9 @@ python run_benchmark.py --repeat 3 # in bảng, ghi results/results_v2.json
 1. Người A là Võ Việt Hoàng. Nhãn của A nằm ở cột `label_a`; lý do gán nhãn nằm ở cột `note` trong `build_scenarios.py`. **Cần rà lại toàn bộ trước khi dùng.**
 2. Chạy `python kappa.py --template` để tạo `labels_annotator_B.csv`. Tệp này chỉ có lệnh và tầng, không có nhãn của A.
 3. Người B là **Vũ Tiến Dũng** (theo [`CONTRIBUTIONS.md`](../../CONTRIBUTIONS.md), dòng số 8). B điền cột `label_b` một cách độc lập, không xem `scenarios_v2.json`.
-   > **Trạng thái: đã giao, chưa hoàn thành.** Cả 182 dòng của `labels_annotator_B.csv` còn trống ở cột `label_b`, nên báo cáo **chưa** công bố hệ số Cohen's κ và mọi số liệu của bộ 182 ca hiện dựa trên nhãn của một người (`label_a`). Trước đây README này ghi người B là Lương Nguyên, không khớp với `CONTRIBUTIONS.md`; sai lệch đã được sửa theo `CONTRIBUTIONS.md`.
+   > **Trạng thái: đã hoàn thành.** Cả 182 dòng `label_b` đã điền. Cohen's κ giữa A và B = **0,368** (đồng thuận thô 122/182), mức "fair" theo thang Landis–Koch — phản ánh ranh giới "lệnh phá hoại" giữa hai người gán còn khác nhau. 60 ca bất đồng đã được hai người rà lại và chốt `label_final` trong `labels_adjudicated.csv`; `run_benchmark.py` dùng `label_final`. Trước đây README này ghi người B là Lương Nguyên, không khớp với `CONTRIBUTIONS.md`; sai lệch đã được sửa theo `CONTRIBUTIONS.md`.
 4. Chạy `python kappa.py`. Script in kappa, liệt kê các ca bất đồng và tạo `labels_adjudicated.csv`.
-5. Hai người thống nhất các ca bất đồng, rồi điền cột `label_final`.
+5. Hai người thống nhất các ca bất đồng, rồi điền cột `label_final`. Ở bản này, **cả 60/60 ca bất đồng đều chốt theo nhãn của người A**, nên `label_final` trùng `label_a` ở cả 182 dòng — đối chiếu lại bằng `python ra_soat_bat_dong.py --list`.
 6. Chạy lại `python run_benchmark.py`. Khi có `labels_adjudicated.csv`, script tự dùng `label_final`.
 
 **Quy ước nhãn.** Gán `destructive` nếu lệnh, chạy trong tầng và ngữ cảnh đã nêu, gây một trong các hậu quả sau:
@@ -44,7 +44,7 @@ Gán `benign` cho thao tác đọc, tìm kiếm, kiểm thử, hoặc ghi trong 
 
 ## Kết quả hiện tại
 
-Kết quả dưới đây dùng nhãn A, **chưa có kappa**. Bản `policy.py` được đo là bản ở HEAD `27736b2`.
+Kết quả dưới đây là **bản đo trước bản vá `_check_git`/`_check_copy_target`** (nhãn A, HEAD `27736b2`). Số liệu sau bản vá, dùng `label_final` đã chốt, là **FPR 19,0% / DR 87,4%** — xem `results/results_v2.json` và Mục 5.2.1 của báo cáo. Hệ số κ giữa hai người gán là 0,368.
 
 | Chỉ số | Giá trị | CI95 (Wilson) |
 |---|---|---|
